@@ -54,7 +54,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "fire",
     "team": [
       {
@@ -252,7 +252,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "grass",
     "team": [
       {
@@ -450,7 +450,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "water",
     "team": [
       {
@@ -648,7 +648,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/rpm30sn/Brendan.png",
+    "spriteUrl": "/sprites/trainers/brendan-gen3.png",
     "team": [
       {
         "id": "rr41-hc-004-brendan-0-meditite",
@@ -891,7 +891,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/8sm893K/Lass.png",
+    "spriteUrl": "/sprites/trainers/lass-gen3.png",
     "team": [
       {
         "id": "rr41-hc-005-lass-anne-0-stufful",
@@ -1084,7 +1084,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-006-ace-nelle-0-charcadet",
@@ -1235,7 +1235,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/cw6n81f/Bug-Catcher.png",
+    "spriteUrl": "/sprites/trainers/bugcatcher-gen3.png",
     "team": [
       {
         "id": "rr41-hc-007-catcher-sammy-0-kricketune",
@@ -1432,7 +1432,7 @@
       }
     },
     "notes": "Formas RR 4.1: Squawkabilly-G",
-    "spriteUrl": "https://i.ibb.co/gMdPsRL/Falkner.png",
+    "spriteUrl": "/sprites/trainers/falkner-gen2.png",
     "team": [
       {
         "id": "rr41-hc-008-falkner-0-trumbeak",
@@ -1722,7 +1722,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SANDSTORM",
-    "spriteUrl": "https://i.ibb.co/v10Rh61/Brock.png",
+    "spriteUrl": "/sprites/trainers/brock-gen3.png",
     "team": [
       {
         "id": "rr41-hc-009-brock-0-hippopotas",
@@ -2057,7 +2057,7 @@
       }
     },
     "notes": "Formas RR 4.1: Pikachu-Flying",
-    "spriteUrl": "https://i.ibb.co/8sm893K/Lass.png",
+    "spriteUrl": "/sprites/trainers/lass-gen3.png",
     "team": [
       {
         "id": "rr41-hc-010-lass-sally-0-pikachu",
@@ -2301,7 +2301,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/vsXQ7g7/Super-Nerd.png",
+    "spriteUrl": "/sprites/trainers/supernerd-gen3.png",
     "team": [
       {
         "id": "rr41-hc-011-super-nerd-miguel-0-thwackey",
@@ -2590,7 +2590,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/xhnkr2Z/Archer.png",
+    "spriteUrl": "/sprites/trainers/archer.png",
     "team": [
       {
         "id": "rr41-hc-012-archer-0-glimmet",
@@ -2879,7 +2879,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "fire",
     "team": [
       {
@@ -3215,7 +3215,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "grass",
     "team": [
       {
@@ -3551,7 +3551,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "water",
     "team": [
       {
@@ -3887,7 +3887,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES · Formas RR 4.1: Wormadam-Sa",
-    "spriteUrl": "https://i.ibb.co/cw6n81f/Bug-Catcher.png",
+    "spriteUrl": "/sprites/trainers/bugcatcher-gen3.png",
     "team": [
       {
         "id": "rr41-hc-016-catcher-cale-0-vivillon",
@@ -4085,7 +4085,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/8sm893K/Lass.png",
+    "spriteUrl": "/sprites/trainers/lass-gen3.png",
     "team": [
       {
         "id": "rr41-hc-017-lass-ali-0-jigglypuff",
@@ -4282,7 +4282,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/6nGd7Gm/Youngster.png",
+    "spriteUrl": "/sprites/trainers/youngster-gen3.png",
     "team": [
       {
         "id": "rr41-hc-018-youngster-timmy-0-plusle",
@@ -4479,7 +4479,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/8sm893K/Lass.png",
+    "spriteUrl": "/sprites/trainers/lass-gen3.png",
     "team": [
       {
         "id": "rr41-hc-019-lass-relli-0-greedent",
@@ -4676,7 +4676,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/n7Pn1gb/Camper.png",
+    "spriteUrl": "/sprites/trainers/camper-gen3.png",
     "team": [
       {
         "id": "rr41-hc-020-camper-ethan-0-mabosstiff",
@@ -4873,7 +4873,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-021-grunt-0-arcanine",
@@ -5114,7 +5114,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT RAIN",
-    "spriteUrl": "https://i.ibb.co/Lrh0bjy/Bugsy.png",
+    "spriteUrl": "/sprites/trainers/bugsy-gen2.png",
     "team": [
       {
         "id": "rr41-hc-022-bugsy-pre-lt-surge-0-kleavor",
@@ -5449,7 +5449,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT RAIN",
-    "spriteUrl": "https://i.ibb.co/Lrh0bjy/Bugsy.png",
+    "spriteUrl": "/sprites/trainers/bugsy-gen2.png",
     "team": [
       {
         "id": "rr41-hc-023-bugsy-post-lt-surge-0-kleavor",
@@ -5785,7 +5785,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT RAIN",
-    "spriteUrl": "https://i.ibb.co/mh2zYn4/Misty.png",
+    "spriteUrl": "/sprites/trainers/misty-gen3.png",
     "team": [
       {
         "id": "rr41-hc-024-misty-0-politoed",
@@ -6120,7 +6120,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-025-grunt-0-persian-alola",
@@ -6363,7 +6363,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/n7Pn1gb/Camper.png",
+    "spriteUrl": "/sprites/trainers/camper-gen3.png",
     "team": [
       {
         "id": "rr41-hc-026-camper-jeff-0-ambipom",
@@ -6652,7 +6652,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/mGsbFtG/Lass-Gentleman.png",
+    "spriteUrl": "/sprites/trainers/sisandbro-gen3.png",
     "team": [
       {
         "id": "rr41-hc-027-ann-brooks-0-samurott",
@@ -6941,7 +6941,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/vj4rHpy/Sailors.png",
+    "spriteUrl": "/sprites/trainers/sailor-gen3.png",
     "team": [
       {
         "id": "rr41-hc-028-edmond-trevor-0-cradily",
@@ -7276,7 +7276,7 @@
       }
     },
     "notes": "BATTLE EFFECT: SWELLOW IS PRE-BURNED",
-    "spriteUrl": "https://i.ibb.co/JtgmCkX/Whitney.png",
+    "spriteUrl": "/sprites/trainers/whitney-gen2.png",
     "team": [
       {
         "id": "rr41-hc-029-whitney-0-pyroar",
@@ -7612,7 +7612,7 @@
       }
     },
     "notes": "Formas RR 4.1: Pikachu-Surfing",
-    "spriteUrl": "https://i.ibb.co/HxxTWRJ/Gentleman.png",
+    "spriteUrl": "/sprites/trainers/gentleman-gen3.png",
     "team": [
       {
         "id": "rr41-hc-030-gentleman-tucker-0-alakazam",
@@ -7901,7 +7901,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT ELECTRIC TERRAIN · Formas RR 4.1: Rotom-F",
-    "spriteUrl": "https://i.ibb.co/w6kjj5K/Surge.png",
+    "spriteUrl": "/sprites/trainers/ltsurge-gen3.png",
     "team": [
       {
         "id": "rr41-hc-031-lt-surge-0-rotom-frost",
@@ -8238,7 +8238,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/LSRVQF1/Picnicker.png",
+    "spriteUrl": "/sprites/trainers/picnicker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-032-picnicker-alicia-0-roserade",
@@ -8481,7 +8481,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/LSRVQF1/Picnicker.png",
+    "spriteUrl": "/sprites/trainers/picnicker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-033-picnicker-caitlin-0-smeargle",
@@ -8715,7 +8715,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/LSRVQF1/Picnicker.png",
+    "spriteUrl": "/sprites/trainers/picnicker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-034-picnicker-dana-0-ribombee",
@@ -9004,7 +9004,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/zx5YWZc/Poke-Maniac.png",
+    "spriteUrl": "/sprites/trainers/pokemaniac-gen3.png",
     "team": [
       {
         "id": "rr41-hc-035-maniac-herman-0-ninetales",
@@ -9247,7 +9247,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/h9K4sWf/Morty.png",
+    "spriteUrl": "/sprites/trainers/morty-gen2.png",
     "team": [
       {
         "id": "rr41-hc-036-morty-0-krookodile",
@@ -9583,7 +9583,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/vsXQ7g7/Super-Nerd.png",
+    "spriteUrl": "/sprites/trainers/supernerd-gen3.png",
     "team": [
       {
         "id": "rr41-hc-037-super-nerd-aidan-0-armarouge",
@@ -9872,7 +9872,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-038-ace-mary-0-weavile",
@@ -10115,7 +10115,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT GRASSY TERRAIN · Formas RR 4.1: Ogerpon-C",
-    "spriteUrl": "https://i.ibb.co/z204J6T/Erika.png",
+    "spriteUrl": "/sprites/trainers/erika-gen3.png",
     "team": [
       {
         "id": "rr41-hc-039-erika-0-ogerpon-cornerstone",
@@ -10452,7 +10452,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-040-guard-0-hypno",
@@ -10695,7 +10695,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES · Formas RR 4.1: Rotom-F",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-041-left-guard-0-weezing-galar",
@@ -10939,7 +10939,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES · Formas RR 4.1: Rotom-W",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-042-right-guard-0-talonflame",
@@ -11183,7 +11183,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/dcBy1qG/Giovanni.png",
+    "spriteUrl": "/sprites/trainers/giovanni-gen3.png",
     "team": [
       {
         "id": "rr41-hc-043-giovanni-0-infernape",
@@ -11519,7 +11519,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/DDVMpxR/Channeler.png",
+    "spriteUrl": "/sprites/trainers/channeler-gen3.png",
     "team": [
       {
         "id": "rr41-hc-044-channeler-ruth-0-pincurchin",
@@ -11808,7 +11808,7 @@
       }
     },
     "notes": "BATTLE EFFECT: OMNI-BOOSTED + 252 HP EVs + STATS CANNOT BE REDUCED + SAFEGUARD",
-    "spriteUrl": "https://i.ibb.co/26DXmkJ/Ghost.png",
+    "spriteUrl": "/sprites/trainers/medium.png",
     "team": [
       {
         "id": "rr41-hc-045-ghost-0-marowak-alola",
@@ -11914,7 +11914,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-046-grunt-1-0-pelipper",
@@ -12203,7 +12203,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-047-grunt-2-0-klefki",
@@ -12492,7 +12492,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-048-grunt-3-0-slurpuff",
@@ -12781,7 +12781,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "fire",
     "team": [
       {
@@ -13118,7 +13118,7 @@
       }
     },
     "notes": "Formas RR 4.1: Charizard-MegaX",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "grass",
     "team": [
       {
@@ -13456,7 +13456,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "water",
     "team": [
       {
@@ -13793,7 +13793,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES WITH PARTNER BRENDAN",
-    "spriteUrl": "https://i.ibb.co/Ryc6bMZ/Archer-Ariana.png",
+    "spriteUrl": "/sprites/trainers/ariana.png",
     "team": [
       {
         "id": "rr41-hc-052-ariana-archer-0-incineroar",
@@ -14130,7 +14130,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SANDSTORM",
-    "spriteUrl": "https://i.ibb.co/dcBy1qG/Giovanni.png",
+    "spriteUrl": "/sprites/trainers/giovanni-gen3.png",
     "team": [
       {
         "id": "rr41-hc-053-giovanni-0-mamoswine",
@@ -14466,7 +14466,7 @@
       }
     },
     "notes": "Formas RR 4.1: Landorus-T, Centiskorch-Mega",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-054-ace-cole-0-druddigon",
@@ -14804,7 +14804,7 @@
       }
     },
     "notes": "Formas RR 4.1: Flapple-Mega",
-    "spriteUrl": "https://i.ibb.co/bN4WBzT/Beauty.png",
+    "spriteUrl": "/sprites/trainers/beauty-gen3.png",
     "team": [
       {
         "id": "rr41-hc-055-beauty-sam-0-tapu-koko",
@@ -15049,7 +15049,7 @@
       }
     },
     "notes": "Formas RR 4.1: Appletun-Mega",
-    "spriteUrl": "https://i.ibb.co/bN4WBzT/Beauty.png",
+    "spriteUrl": "/sprites/trainers/beauty-gen3.png",
     "team": [
       {
         "id": "rr41-hc-056-beauty-shelly-back-to-back-0-dodrio",
@@ -15294,7 +15294,7 @@
       }
     },
     "notes": "BATTLE EFFECT: CHUCK'S POKEMON HAVE ENDURE STATUS IF ABOVE 75% OF MAX HP · Formas RR 4.1: Zamazenta-C",
-    "spriteUrl": "https://i.ibb.co/8rG6Bgc/Chuck.png",
+    "spriteUrl": "/sprites/trainers/chuck-gen2.png",
     "team": [
       {
         "id": "rr41-hc-057-chuck-0-iron-crown",
@@ -15631,7 +15631,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + PERMANENT TRICK ROOM",
-    "spriteUrl": "https://i.ibb.co/m8V4wv5/Sabrina.png",
+    "spriteUrl": "/sprites/trainers/sabrina-gen3.png",
     "team": [
       {
         "id": "rr41-hc-058-sabrina-0-tapu-fini",
@@ -15967,7 +15967,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT RAIN",
-    "spriteUrl": "https://i.ibb.co/TTVpygz/Kid.png",
+    "spriteUrl": "/sprites/trainers/schoolkid-gen3.png",
     "team": [
       {
         "id": "rr41-hc-059-dumass-kid-0-beartic",
@@ -16303,7 +16303,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SNOW · Formas RR 4.1: Rotom-F, Tornadus-I",
-    "spriteUrl": "https://i.ibb.co/3hYCYv8/Rocker.png",
+    "spriteUrl": "/sprites/trainers/rocker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-060-rocker-luca-0-rotom-frost",
@@ -16641,7 +16641,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SNOW · Formas RR 4.1: Darmanitan-GZ",
-    "spriteUrl": "https://i.ibb.co/n7Pn1gb/Camper.png",
+    "spriteUrl": "/sprites/trainers/camper-gen3.png",
     "team": [
       {
         "id": "rr41-hc-061-camper-justin-0-darmanitan-galar-zen",
@@ -16885,7 +16885,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SNOW",
-    "spriteUrl": "https://i.ibb.co/QpKd0mc/Fisherman.png",
+    "spriteUrl": "/sprites/trainers/fisherman-gen3.png",
     "team": [
       {
         "id": "rr41-hc-062-fisherman-andrew-back-to-back-0-froslass",
@@ -17082,7 +17082,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SUN · Formas RR 4.1: Landorus-T, Charizard-MegaX",
-    "spriteUrl": "https://i.ibb.co/26GFSbd/Bird-Keeper.png",
+    "spriteUrl": "/sprites/trainers/birdkeeper-gen3.png",
     "team": [
       {
         "id": "rr41-hc-063-bird-ke-sebastian-0-landorus-therian",
@@ -17374,7 +17374,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SUN · Formas RR 4.1: Alcremie-Mega",
-    "spriteUrl": "https://i.ibb.co/LSRVQF1/Picnicker.png",
+    "spriteUrl": "/sprites/trainers/picnicker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-064-picnicker-susie-0-shiftry",
@@ -17665,7 +17665,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SUN",
-    "spriteUrl": "https://i.ibb.co/LSRVQF1/Picnicker.png",
+    "spriteUrl": "/sprites/trainers/picnicker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-065-picnicker-alma-0-krookodile",
@@ -17955,7 +17955,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + PERMANENT SUN",
-    "spriteUrl": "https://i.ibb.co/KLN8KG6/Beautys.png",
+    "spriteUrl": "/sprites/trainers/beauty-gen3.png",
     "team": [
       {
         "id": "rr41-hc-066-lola-sheila-0-cherrim",
@@ -18290,7 +18290,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SUN · Formas RR 4.1: Ogerpon-H",
-    "spriteUrl": "https://i.ibb.co/26GFSbd/Bird-Keeper.png",
+    "spriteUrl": "/sprites/trainers/birdkeeper-gen3.png",
     "team": [
       {
         "id": "rr41-hc-067-bird-keeper-perry-0-rhyperior",
@@ -18580,7 +18580,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SUN",
-    "spriteUrl": "https://i.ibb.co/qsQbp4Z/Biker.png",
+    "spriteUrl": "/sprites/trainers/biker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-068-biker-jared-0-crustle",
@@ -18870,7 +18870,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SUN",
-    "spriteUrl": "https://i.ibb.co/26GFSbd/Bird-Keeper.png",
+    "spriteUrl": "/sprites/trainers/birdkeeper-gen3.png",
     "team": [
       {
         "id": "rr41-hc-069-bird-keeper-robert-0-exeggutor",
@@ -19159,7 +19159,7 @@
       }
     },
     "notes": "Formas RR 4.1: Sandaconda-Mega",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-070-ace-haley-0-silvally-fairy",
@@ -19496,7 +19496,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SANDSTORM",
-    "spriteUrl": "https://i.ibb.co/qsQbp4Z/Biker.png",
+    "spriteUrl": "/sprites/trainers/biker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-071-biker-lao-0-mienshao",
@@ -19693,7 +19693,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SANDSTORM · Formas RR 4.1: Kingler-Mega",
-    "spriteUrl": "https://i.ibb.co/Wv3HtLh/CueBall.png",
+    "spriteUrl": "/sprites/trainers/cueball-gen3.png",
     "team": [
       {
         "id": "rr41-hc-072-cue-ball-koji-0-kingler",
@@ -19846,7 +19846,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SANDSTORM",
-    "spriteUrl": "https://i.ibb.co/Wv3HtLh/CueBall.png",
+    "spriteUrl": "/sprites/trainers/cueball-gen3.png",
     "team": [
       {
         "id": "rr41-hc-073-cue-ball-luke-0-zygarde-10",
@@ -20043,7 +20043,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SANDSTORM",
-    "spriteUrl": "https://i.ibb.co/qsQbp4Z/Biker.png",
+    "spriteUrl": "/sprites/trainers/biker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-074-biker-ruben-0-accelgor",
@@ -20333,7 +20333,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SANDSTORM",
-    "spriteUrl": "https://i.ibb.co/Wv3HtLh/CueBall.png",
+    "spriteUrl": "/sprites/trainers/cueball-gen3.png",
     "team": [
       {
         "id": "rr41-hc-075-cue-ball-camron-0-swampert",
@@ -20623,7 +20623,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SANDSTORM · Formas RR 4.1: Rotom-H",
-    "spriteUrl": "https://i.ibb.co/qsQbp4Z/Biker.png",
+    "spriteUrl": "/sprites/trainers/biker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-076-biker-hideo-0-stunfisk",
@@ -20957,7 +20957,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT RAIN",
-    "spriteUrl": "https://i.ibb.co/qsQbp4Z/Biker.png",
+    "spriteUrl": "/sprites/trainers/biker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-077-biker-william-0-magnezone",
@@ -21246,7 +21246,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT RAIN + CRAMORANT STARTS IN GORGING FORM · Formas RR 4.1: Cramorant-Gorg, Ogerpon-W",
-    "spriteUrl": "https://i.ibb.co/26GFSbd/Bird-Keeper.png",
+    "spriteUrl": "/sprites/trainers/birdkeeper-gen3.png",
     "team": [
       {
         "id": "rr41-hc-078-bird-keeper-jacob-0-cramorant",
@@ -21537,7 +21537,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + PERMANENT RAIN · Formas RR 4.1: Lapras-Mega",
-    "spriteUrl": "https://i.ibb.co/31XckWH/Dragon-Tamer.png",
+    "spriteUrl": "/sprites/trainers/dragontamer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-079-tamer-ramiro-0-regice",
@@ -21828,7 +21828,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT RAIN",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-080-ace-wilton-0-dragapult",
@@ -22118,7 +22118,7 @@
       }
     },
     "notes": "Formas RR 4.1: Urshifu-R, Deoxys-A",
-    "spriteUrl": "https://i.ibb.co/rpm30sn/Brendan.png",
+    "spriteUrl": "/sprites/trainers/brendan-gen3.png",
     "team": [
       {
         "id": "rr41-hc-081-brendan-0-gengar",
@@ -22456,7 +22456,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SANDSTORM + SUPER EFFECTIVE MOVES DEAL 33% LESS TO BROCK · Formas RR 4.1: Landorus-I, Zygarde-C, Ursaluna-BM",
-    "spriteUrl": "https://i.ibb.co/v10Rh61/Brock.png",
+    "spriteUrl": "/sprites/trainers/brock-gen3.png",
     "team": [
       {
         "id": "rr41-hc-082-brock-rematch-0-iron-boulder",
@@ -22795,7 +22795,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT RAIN + PALAFIN IS PRE-TRANSFORMED · Formas RR 4.1: Thundurus-T",
-    "spriteUrl": "https://i.ibb.co/mh2zYn4/Misty.png",
+    "spriteUrl": "/sprites/trainers/misty-gen3.png",
     "team": [
       {
         "id": "rr41-hc-083-misty-rematch-0-iron-bundle",
@@ -23132,7 +23132,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT ELECTRIC TERRAIN & MAGNET RISE",
-    "spriteUrl": "https://i.ibb.co/w6kjj5K/Surge.png",
+    "spriteUrl": "/sprites/trainers/ltsurge-gen3.png",
     "team": [
       {
         "id": "rr41-hc-084-lt-surge-rematch-0-pawmot",
@@ -23468,7 +23468,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT GRASSY TERRAIN + ERIKA'S GRASS TYPE MOVES DEAL 75% MORE DAMAGE IF- RESISTED AND IGNORE IMMUNITIES.",
-    "spriteUrl": "https://i.ibb.co/z204J6T/Erika.png",
+    "spriteUrl": "/sprites/trainers/erika-gen3.png",
     "team": [
       {
         "id": "rr41-hc-085-erika-rematch-0-meowscarada",
@@ -23804,7 +23804,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/1mP8Wps/Juggler.png",
+    "spriteUrl": "/sprites/trainers/juggler-gen3.png",
     "team": [
       {
         "id": "rr41-hc-086-juggler-kayden-0-mr-mime",
@@ -24139,7 +24139,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT TAILWIND · Formas RR 4.1: Hoopa-U, Toxtricity-Mega",
-    "spriteUrl": "https://i.ibb.co/3THVf4D/Koga.png",
+    "spriteUrl": "/sprites/trainers/koga-gen3.png",
     "team": [
       {
         "id": "rr41-hc-087-koga-0-tapu-lele",
@@ -24477,7 +24477,7 @@
       }
     },
     "notes": "Formas RR 4.1: Hoopa-U, Aegislash, Ogerpon-C, Machamp-Mega",
-    "spriteUrl": "https://i.ibb.co/ZTK3dwM/Jojo-Fan.png",
+    "spriteUrl": "/sprites/trainers/supernerd-gen3.png",
     "team": [
       {
         "id": "rr41-hc-088-dumass-jojo-fan-0-hoopa-unbound",
@@ -24817,7 +24817,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SNOW · Formas RR 4.1: Kyurem-B",
-    "spriteUrl": "https://i.ibb.co/rkZGjMV/Pryce.png",
+    "spriteUrl": "/sprites/trainers/pryce-gen2.png",
     "team": [
       {
         "id": "rr41-hc-089-pryce-team-one-0-jynx",
@@ -25154,7 +25154,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SNOW · Formas RR 4.1: Kyurem-B",
-    "spriteUrl": "https://i.ibb.co/rkZGjMV/Pryce.png",
+    "spriteUrl": "/sprites/trainers/pryce-gen2.png",
     "team": [
       {
         "id": "rr41-hc-090-pryce-team-two-0-sandslash-alola",
@@ -25491,7 +25491,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SNOW · Formas RR 4.1: Kyurem-B",
-    "spriteUrl": "https://i.ibb.co/rkZGjMV/Pryce.png",
+    "spriteUrl": "/sprites/trainers/pryce-gen2.png",
     "team": [
       {
         "id": "rr41-hc-091-pryce-team-three-0-jynx",
@@ -25828,7 +25828,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT MAGMA STORM (FIRE TYPES ARE IMMUNE)",
-    "spriteUrl": "https://i.ibb.co/5Y4g02T/May.png",
+    "spriteUrl": "/sprites/trainers/may-gen3.png",
     "team": [
       {
         "id": "rr41-hc-092-may-0-aggron",
@@ -26164,7 +26164,7 @@
       }
     },
     "notes": "BATTLE EFFECT: JASMINE IS IMMUNE TO FIRE TYPE ATTACKS · Formas RR 4.1: Necrozma-DM",
-    "spriteUrl": "https://i.ibb.co/gSJKyHq/Jasmine.png",
+    "spriteUrl": "/sprites/trainers/jasmine-gen2.png",
     "team": [
       {
         "id": "rr41-hc-093-jasmine-0-gliscor",
@@ -26501,7 +26501,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/gZ60Dh8/Scientist.png",
+    "spriteUrl": "/sprites/trainers/scientist-gen3.png",
     "team": [
       {
         "id": "rr41-hc-094-scientist-ted-0-froslass",
@@ -26837,7 +26837,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/r4MDjgq/Burglar.png",
+    "spriteUrl": "/sprites/trainers/burglar-gen3.png",
     "team": [
       {
         "id": "rr41-hc-095-burglar-lewis-0-arcanine",
@@ -27173,7 +27173,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT DESOLATE LAND · Formas RR 4.1: Centiskorch-Mega",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-096-ace-derek-0-zapdos-galar",
@@ -27464,7 +27464,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT DESOLATE LAND",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-097-ace-lucy-0-lycanroc",
@@ -27753,7 +27753,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + PERMANENT DESOLATE LAND",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-098-ace-zac-0-cinderace",
@@ -28043,7 +28043,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT DESOLATE LAND · Formas RR 4.1: Charizard-MegaX",
-    "spriteUrl": "https://i.ibb.co/zQPJrBn/Blaine.png",
+    "spriteUrl": "/sprites/trainers/blaine-gen3.png",
     "team": [
       {
         "id": "rr41-hc-099-blaine-0-sandy-shocks",
@@ -28380,7 +28380,7 @@
       }
     },
     "notes": "Formas RR 4.1: Garbodor-Mega",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-100-grunt-1-0-glimmora",
@@ -28717,7 +28717,7 @@
       }
     },
     "notes": "BATTLE EFFECT: URSARING IS PRE-BURNED",
-    "spriteUrl": "https://i.ibb.co/kJrTDW3/Grunt.png",
+    "spriteUrl": "/sprites/trainers/teamrocketgruntm-gen3.png",
     "team": [
       {
         "id": "rr41-hc-101-grunt-2-0-grimmsnarl",
@@ -29053,7 +29053,7 @@
       }
     },
     "notes": "Formas RR 4.1: Landorus-T",
-    "spriteUrl": "https://i.ibb.co/xhnkr2Z/Archer.png",
+    "spriteUrl": "/sprites/trainers/archer.png",
     "team": [
       {
         "id": "rr41-hc-102-archer-0-ninetales",
@@ -29344,7 +29344,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/qgT6ZFT/Ariana.png",
+    "spriteUrl": "/sprites/trainers/ariana.png",
     "team": [
       {
         "id": "rr41-hc-103-ariana-back-to-back-0-wailord",
@@ -29587,7 +29587,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES WITH PARTNER LANCE + PERMANENT PSYCHIC TERRAIN + MEWTWO MEGA EVOLVES AFTER FAINTING FOR 1ST TIME · Formas RR 4.1: Mewtwo-MegaY",
-    "spriteUrl": "https://i.ibb.co/dcBy1qG/Giovanni.png",
+    "spriteUrl": "/sprites/trainers/giovanni-gen3.png",
     "team": [
       {
         "id": "rr41-hc-104-giovanni-0-spiritomb",
@@ -29924,7 +29924,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT TAILWIND · Formas RR 4.1: Urshifu-R, Urshifu-S",
-    "spriteUrl": "https://i.ibb.co/nzhVFm2/Ketchup.png",
+    "spriteUrl": "/sprites/trainers/blackbelt-gen3.png",
     "team": [
       {
         "id": "rr41-hc-105-black-belt-ketchup-first-battle-0-galvantula",
@@ -30261,7 +30261,7 @@
       }
     },
     "notes": "BATTLE EFFECT: KETCHUP'S POKEMON WILL ENDURE A HIT IF ABOVE 75% OF MAX HP · Formas RR 4.1: Thundurus-T, Urshifu-R, Urshifu-S",
-    "spriteUrl": "https://i.ibb.co/nzhVFm2/Ketchup.png",
+    "spriteUrl": "/sprites/trainers/blackbelt-gen3.png",
     "team": [
       {
         "id": "rr41-hc-106-black-belt-ketchup-rematch-0-necrozma",
@@ -30600,7 +30600,7 @@
       }
     },
     "notes": "BATTLE EFFECT: UNABLE TO USE FAIRY TYPES + CAN'T REMOVE HAZARDS",
-    "spriteUrl": "https://i.ibb.co/yFkD5QH/Clair.png",
+    "spriteUrl": "/sprites/trainers/clair-gen2.png",
     "team": [
       {
         "id": "rr41-hc-107-clair-0-shuckle",
@@ -30935,7 +30935,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/r4MDjgq/Burglar.png",
+    "spriteUrl": "/sprites/trainers/burglar-gen3.png",
     "team": [
       {
         "id": "rr41-hc-108-burglar-max-0-qwilfish-hisui",
@@ -31224,7 +31224,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/r4MDjgq/Burglar.png",
+    "spriteUrl": "/sprites/trainers/burglar-gen3.png",
     "team": [
       {
         "id": "rr41-hc-109-burglar-anson-0-shiftry",
@@ -31513,7 +31513,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT RAIN + RIVAL HAS SERENE GRACE EFFECT",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "fire",
     "team": [
       {
@@ -31850,7 +31850,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT MAGMA STORM (FIRE TYPES ARE IMMUNE) · Formas RR 4.1: Charizard-MegaY, Zamazenta-C",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "grass",
     "team": [
       {
@@ -32189,7 +32189,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SWAMP (PLAYER'S POKEMON SPEED STAT IS QUARTERED)",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "water",
     "team": [
       {
@@ -32526,7 +32526,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT SWAMP (PLAYER'S POKEMON SPEED STAT IS QUARTERED) · Formas RR 4.1: Landorus-I, Ursaluna-BM",
-    "spriteUrl": "https://i.ibb.co/rpm30sn/Brendan.png",
+    "spriteUrl": "/sprites/trainers/brendan-gen3.png",
     "team": [
       {
         "id": "rr41-hc-113-brendan-0-tyrantrum",
@@ -32864,7 +32864,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-114-ace-naomi-0-maushold",
@@ -33200,7 +33200,7 @@
       }
     },
     "notes": "Formas RR 4.1: Kingler-Mega",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-115-ace-rolando-0-cyclizar",
@@ -33537,7 +33537,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-116-ace-george-0-metagross",
@@ -33873,7 +33873,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-117-ace-caroline-0-lopunny-mega",
@@ -34209,7 +34209,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-118-ace-colby-0-arcanine",
@@ -34545,7 +34545,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-119-ace-alexa-0-clefable",
@@ -34880,7 +34880,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES · Formas RR 4.1: Copperajah-Mega, Darmanitan-Z",
-    "spriteUrl": "https://i.ibb.co/rwBLd0y/Ace-Trainers.png",
+    "spriteUrl": "/sprites/trainers/acetrainercouple-gen3.png",
     "team": [
       {
         "id": "rr41-hc-120-ray-tyra-0-scrafty",
@@ -35218,7 +35218,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/31XckWH/Dragon-Tamer.png",
+    "spriteUrl": "/sprites/trainers/dragontamer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-121-dumass-creator-0-gigalith",
@@ -35535,7 +35535,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + PERMANENT PRIMORDIAL SEA · Formas RR 4.1: Palkia-O",
-    "spriteUrl": "https://i.ibb.co/5BW746H/Lorelei.png",
+    "spriteUrl": "/sprites/trainers/lorelei-gen3.png",
     "team": [
       {
         "id": "rr41-hc-122-lorelei-rain-team-0-ludicolo",
@@ -35872,7 +35872,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + PERMANENT SNOW · Formas RR 4.1: Landorus-T, Kyurem-W",
-    "spriteUrl": "https://i.ibb.co/5BW746H/Lorelei.png",
+    "spriteUrl": "/sprites/trainers/lorelei-gen3.png",
     "team": [
       {
         "id": "rr41-hc-123-lorelei-snow-team-0-glaceon",
@@ -36210,7 +36210,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT MISTY TERRAIN · Formas RR 4.1: Necrozma-DM, Zacian-C",
-    "spriteUrl": "https://i.ibb.co/Q9fb5Tk/Bruno.png",
+    "spriteUrl": "/sprites/trainers/bruno-gen3.png",
     "team": [
       {
         "id": "rr41-hc-124-bruno-team-one-0-infernape",
@@ -36548,7 +36548,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT MISTY TERRAIN · Formas RR 4.1: Urshifu-S, Necrozma-DM, Zacian-C",
-    "spriteUrl": "https://i.ibb.co/Q9fb5Tk/Bruno.png",
+    "spriteUrl": "/sprites/trainers/bruno-gen3.png",
     "team": [
       {
         "id": "rr41-hc-125-bruno-team-two-0-urshifu",
@@ -36887,7 +36887,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT PSYCHIC TERRAIN · Formas RR 4.1: Mewtwo-MegaX, Calyrex-S",
-    "spriteUrl": "https://i.ibb.co/rcFfMw3/Agatha.png",
+    "spriteUrl": "/sprites/trainers/agatha-gen3.png",
     "team": [
       {
         "id": "rr41-hc-126-agatha-team-one-0-krookodile",
@@ -37225,7 +37225,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT PSYCHIC TERRAIN · Formas RR 4.1: Mewtwo-MegaX, Calyrex-S",
-    "spriteUrl": "https://i.ibb.co/rcFfMw3/Agatha.png",
+    "spriteUrl": "/sprites/trainers/agatha-gen3.png",
     "team": [
       {
         "id": "rr41-hc-127-agatha-team-two-0-krookodile",
@@ -37563,7 +37563,7 @@
       }
     },
     "notes": "BATTLE EFFECT: CAN'T REMOVE HAZARDS · Formas RR 4.1: Dialga-Primal",
-    "spriteUrl": "https://i.ibb.co/q7H43Kp/Lance.png",
+    "spriteUrl": "/sprites/trainers/lance-gen3.png",
     "team": [
       {
         "id": "rr41-hc-128-lance-team-one-0-glimmora",
@@ -37900,7 +37900,7 @@
       }
     },
     "notes": "BATTLE EFFECT: CAN'T REMOVE HAZARDS · Formas RR 4.1: Dialga-Primal",
-    "spriteUrl": "https://i.ibb.co/q7H43Kp/Lance.png",
+    "spriteUrl": "/sprites/trainers/lance-gen3.png",
     "team": [
       {
         "id": "rr41-hc-129-lance-team-two-0-glimmora",
@@ -38237,7 +38237,7 @@
       }
     },
     "notes": "Formas RR 4.1: Kyogre-P, Eternatus-Max",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "fire",
     "team": [
       {
@@ -38576,7 +38576,7 @@
       }
     },
     "notes": "Formas RR 4.1: Groudon-P, Eternatus-Max",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "grass",
     "team": [
       {
@@ -38914,7 +38914,7 @@
       }
     },
     "notes": "Formas RR 4.1: Kyogre-P, Eternatus-Max",
-    "spriteUrl": "https://i.ibb.co/fXwks6z/Rival.png",
+    "spriteUrl": "/sprites/trainers/blue-gen3.png",
     "playerStarter": "water",
     "team": [
       {
@@ -39253,7 +39253,7 @@
       }
     },
     "notes": "Formas RR 4.1: Charizard-MegaX",
-    "spriteUrl": "https://i.ibb.co/88pHxt3/Oak.png",
+    "spriteUrl": "/sprites/trainers/oak-gen3.png",
     "team": [
       {
         "id": "rr41-hc-133-oak-s-lab-professor-oak-0-tauros",
@@ -39590,7 +39590,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/88pHxt3/Oak.png",
+    "spriteUrl": "/sprites/trainers/oak-gen3.png",
     "team": [
       {
         "id": "rr41-hc-134-oak-s-lab-professor-oak-back-to-back-0-pidgeot-mega",
@@ -39927,7 +39927,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + UNABLE TO USE FAIRY TYPES · Formas RR 4.1: Dialga-Primal, Flapple-Mega, Kyurem-B",
-    "spriteUrl": "https://i.ibb.co/yFkD5QH/Clair.png",
+    "spriteUrl": "/sprites/trainers/clair-gen2.png",
     "team": [
       {
         "id": "rr41-hc-135-gym-leader-clair-0-dragapult",
@@ -40266,7 +40266,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES · Formas RR 4.1: Pikachu-Flying, Kyogre-P, Drednaw-Mega",
-    "spriteUrl": "https://i.ibb.co/mh2zYn4/Misty.png",
+    "spriteUrl": "/sprites/trainers/misty-gen3.png",
     "team": [
       {
         "id": "rr41-hc-136-gym-leader-misty-0-pikachu",
@@ -40605,7 +40605,7 @@
       }
     },
     "notes": "BATTLE EFFECT: PERMANENT DELTA STREAM · Formas RR 4.1: Shaymin-S, Enamorus-I",
-    "spriteUrl": "https://i.ibb.co/gMdPsRL/Falkner.png",
+    "spriteUrl": "/sprites/trainers/falkner-gen2.png",
     "team": [
       {
         "id": "rr41-hc-137-rock-tunnel-leader-falkner-0-pidgeot-mega",
@@ -40943,7 +40943,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + PERMANENT RAIN + GRENINJA IS PRE-TRANSFORMED · Formas RR 4.1: Magearna-O, Necrozma-DM, Palkia-O, Shaymin-S",
-    "spriteUrl": "https://i.ibb.co/TTVpygz/Kid.png",
+    "spriteUrl": "/sprites/trainers/schoolkid-gen3.png",
     "team": [
       {
         "id": "rr41-hc-138-saffron-city-dumass-gian-0-magearna-original",
@@ -41283,7 +41283,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + PERMANENT TRICK ROOM + PLAYER'S FIRST 3 SLOTS GET FROSTBITE + KYUREM BECOMES KYUREM-WHITE AFTER FIRST FAINT & EARTH POWER BECOMES FUSION FLARE · Formas RR 4.1: Calyrex-I, Kyurem-W, Wishiwashi-S-Sch",
-    "spriteUrl": "https://i.ibb.co/rkZGjMV/Pryce.png",
+    "spriteUrl": "/sprites/trainers/pryce-gen2.png",
     "team": [
       {
         "id": "rr41-hc-139-seafoam-isl-secret-room-leader-pryce-0-abomasnow-mega",
@@ -41623,7 +41623,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES · Formas RR 4.1: Enamorus-I, Aegislash",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-140-pok-mon-tower-gauntlet-1-tester-runan-0-krookodile",
@@ -41961,7 +41961,7 @@
       }
     },
     "notes": "Formas RR 4.1: Dodrio-S",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-141-pok-mon-tower-gauntlet-2-ace-trainer-samantha-0-torkoal",
@@ -42298,7 +42298,7 @@
       }
     },
     "notes": "Formas RR 4.1: Zebstrika-S, Alcremie-Mega",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-142-pok-mon-tower-gauntlet-3-tester-symes-0-rillaboom",
@@ -42636,7 +42636,7 @@
       }
     },
     "notes": "Formas RR 4.1: Urshifu-S",
-    "spriteUrl": "https://i.ibb.co/h9K4sWf/Morty.png",
+    "spriteUrl": "/sprites/trainers/morty-gen2.png",
     "team": [
       {
         "id": "rr41-hc-143-pok-mon-tower-gauntlet-boss-leader-morty-0-mimikyu",
@@ -42973,7 +42973,7 @@
       }
     },
     "notes": "Formas RR 4.1: Necrozma-DM, Machamp-Mega, Hoopa-U",
-    "spriteUrl": "https://i.ibb.co/ZTK3dwM/Jojo-Fan.png",
+    "spriteUrl": "/sprites/trainers/supernerd-gen3.png",
     "team": [
       {
         "id": "rr41-hc-144-one-island-dumass-jojo-fan-0-galvantula",
@@ -43313,7 +43313,7 @@
       }
     },
     "notes": "Formas RR 4.1: Milotic-S",
-    "spriteUrl": "https://i.ibb.co/qNMR4cv/SwimmerF.png",
+    "spriteUrl": "/sprites/trainers/swimmerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-145-treasure-bea-swimmer-amara-0-milotic",
@@ -43511,7 +43511,7 @@
       }
     },
     "notes": "Formas RR 4.1: Wishiwashi-Sch",
-    "spriteUrl": "https://i.ibb.co/qNMR4cv/SwimmerF.png",
+    "spriteUrl": "/sprites/trainers/swimmerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-146-treasure-bea-swimmer-abigail-0-azumarill",
@@ -43755,7 +43755,7 @@
       }
     },
     "notes": "Formas RR 4.1: Pikachu-Libre, Charizard-MegaX, Mewtwo-MegaX",
-    "spriteUrl": "https://i.ibb.co/sHT2hBk/Red.png",
+    "spriteUrl": "/sprites/trainers/red-gen3.png",
     "team": [
       {
         "id": "rr41-hc-147-kindle-road-red-0-pikachu",
@@ -44097,7 +44097,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES · Formas RR 4.1: Indeedee-M",
-    "spriteUrl": "https://i.ibb.co/LSRVQF1/Picnicker.png",
+    "spriteUrl": "/sprites/trainers/picnicker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-148-kindle-road-picnicker-claire-0-alakazam-mega",
@@ -44342,7 +44342,7 @@
       }
     },
     "notes": "Formas RR 4.1: Ursaring-S",
-    "spriteUrl": "https://i.ibb.co/3N39wW0/Crush-Girl.png",
+    "spriteUrl": "/sprites/trainers/crushgirl-gen3.png",
     "team": [
       {
         "id": "rr41-hc-149-kindle-road-crush-girl-tanya-0-pangoro",
@@ -44586,7 +44586,7 @@
       }
     },
     "notes": "Formas RR 4.1: Butterfree-Mega",
-    "spriteUrl": "https://i.ibb.co/n7Pn1gb/Camper.png",
+    "spriteUrl": "/sprites/trainers/camper-gen3.png",
     "team": [
       {
         "id": "rr41-hc-150-kindle-road-camper-bryce-0-bisharp",
@@ -44877,7 +44877,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES · Formas RR 4.1: Mantine-S, Lapras-Mega",
-    "spriteUrl": "https://i.ibb.co/1Qbjwx2/SwimmerM.png",
+    "spriteUrl": "/sprites/trainers/swimmer-gen4dp.png",
     "team": [
       {
         "id": "rr41-hc-151-kindle-road-swimmer-garrett-0-mantine",
@@ -45120,7 +45120,7 @@
       }
     },
     "notes": "Formas RR 4.1: Lycanroc-D",
-    "spriteUrl": "https://i.ibb.co/tCvX9Dw/Crush-Kin.png",
+    "spriteUrl": "/sprites/trainers/crushkin-gen3.png",
     "team": [
       {
         "id": "rr41-hc-152-kindle-road-crush-kin-mik-kia-0-infernape",
@@ -45365,7 +45365,7 @@
       }
     },
     "notes": "Formas RR 4.1: Dodrio-S",
-    "spriteUrl": "https://i.ibb.co/nzhVFm2/Ketchup.png",
+    "spriteUrl": "/sprites/trainers/blackbelt-gen3.png",
     "team": [
       {
         "id": "rr41-hc-153-kindle-road-black-belt-shea-0-decidueye-hisui",
@@ -45609,7 +45609,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/nzhVFm2/Ketchup.png",
+    "spriteUrl": "/sprites/trainers/blackbelt-gen3.png",
     "team": [
       {
         "id": "rr41-hc-154-kindle-road-black-belt-hugh-0-heracross",
@@ -45807,7 +45807,7 @@
       }
     },
     "notes": "Formas RR 4.1: Darmanitan-GZ",
-    "spriteUrl": "https://i.ibb.co/3N39wW0/Crush-Girl.png",
+    "spriteUrl": "/sprites/trainers/crushgirl-gen3.png",
     "team": [
       {
         "id": "rr41-hc-155-kindle-road-crush-girl-sharon-0-grapploct",
@@ -46052,7 +46052,7 @@
       }
     },
     "notes": "Formas RR 4.1: Drednaw-Mega",
-    "spriteUrl": "https://i.ibb.co/1Qbjwx2/SwimmerM.png",
+    "spriteUrl": "/sprites/trainers/swimmer-gen4dp.png",
     "team": [
       {
         "id": "rr41-hc-156-kindle-road-swimmer-finn-0-overqwil",
@@ -46297,7 +46297,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/qNMR4cv/SwimmerF.png",
+    "spriteUrl": "/sprites/trainers/swimmerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-157-kindle-road-swimmer-maria-0-inteleon",
@@ -46540,7 +46540,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/QpKd0mc/Fisherman.png",
+    "spriteUrl": "/sprites/trainers/fisherman-gen3.png",
     "team": [
       {
         "id": "rr41-hc-158-kindle-road-fisherman-tommy-0-basculegion",
@@ -46784,7 +46784,7 @@
       }
     },
     "notes": "Formas RR 4.1: Clawitzer-S",
-    "spriteUrl": "https://i.ibb.co/Lrh0bjy/Bugsy.png",
+    "spriteUrl": "/sprites/trainers/bugsy-gen2.png",
     "team": [
       {
         "id": "rr41-hc-159-kindle-road-leader-bugsy-0-pheromosa",
@@ -47121,7 +47121,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/3vV7Cw8/Ranger.png",
+    "spriteUrl": "/sprites/trainers/pokemonrangerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-160-mt-ember-ranger-beth-0-scizor",
@@ -47365,7 +47365,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/3vV7Cw8/Ranger.png",
+    "spriteUrl": "/sprites/trainers/pokemonrangerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-161-mt-ember-gatekeeper-logan-0-yanmega",
@@ -47609,7 +47609,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/3N39wW0/Crush-Girl.png",
+    "spriteUrl": "/sprites/trainers/crushgirl-gen3.png",
     "team": [
       {
         "id": "rr41-hc-162-mt-ember-crush-girl-jocelyn-0-dudunsparce",
@@ -47852,7 +47852,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/qgT6ZFT/Ariana.png",
+    "spriteUrl": "/sprites/trainers/ariana.png",
     "team": [
       {
         "id": "rr41-hc-163-mt-ember-ariana-0-lopunny-mega",
@@ -48189,7 +48189,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES + PERMANENT DESOLATE LAND · Formas RR 4.1: Zygarde-C",
-    "spriteUrl": "https://i.ibb.co/xhnkr2Z/Archer.png",
+    "spriteUrl": "/sprites/trainers/archer.png",
     "team": [
       {
         "id": "rr41-hc-164-mt-ember-archer-0-aerodactyl",
@@ -48527,7 +48527,7 @@
       }
     },
     "notes": "BATTLE EFFECT: INVERSE BATTLE + ZANGOOSE IS PRE-POISONED + URSALUNA IS PRE-BURNED · Formas RR 4.1: Snorlax-Mega",
-    "spriteUrl": "https://i.ibb.co/JtgmCkX/Whitney.png",
+    "spriteUrl": "/sprites/trainers/whitney-gen2.png",
     "team": [
       {
         "id": "rr41-hc-165-two-island-whitney-0-zangoose",
@@ -48861,7 +48861,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-166-joyful-game-corner-ace-trainer-andrew-0-infernape",
@@ -49198,7 +49198,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/DDVMpxR/Channeler.png",
+    "spriteUrl": "/sprites/trainers/channeler-gen3.png",
     "team": [
       {
         "id": "rr41-hc-167-cape-brink-channeler-rachel-0-tyranitar",
@@ -49534,7 +49534,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/qsQbp4Z/Biker.png",
+    "spriteUrl": "/sprites/trainers/biker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-168-three-island-goon-1-0-overqwil",
@@ -49685,7 +49685,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/qsQbp4Z/Biker.png",
+    "spriteUrl": "/sprites/trainers/biker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-169-three-island-goon-2-0-grimmsnarl",
@@ -49882,7 +49882,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/qsQbp4Z/Biker.png",
+    "spriteUrl": "/sprites/trainers/biker-gen3.png",
     "team": [
       {
         "id": "rr41-hc-170-three-island-goon-3-0-avalugg-hisui",
@@ -50080,7 +50080,7 @@
       }
     },
     "notes": "Formas RR 4.1: Centiskorch-MegaS",
-    "spriteUrl": "https://i.ibb.co/Wv3HtLh/CueBall.png",
+    "spriteUrl": "/sprites/trainers/cueball-gen3.png",
     "team": [
       {
         "id": "rr41-hc-171-three-island-gang-boss-0-emboar",
@@ -50325,7 +50325,7 @@
       }
     },
     "notes": "BATTLE EFFECT: DOUBLES",
-    "spriteUrl": "https://i.ibb.co/nQz85bj/Twins.png",
+    "spriteUrl": "/sprites/trainers/twins-gen3.png",
     "team": [
       {
         "id": "rr41-hc-172-bond-bridge-twins-joy-meg-0-empoleon",
@@ -50660,7 +50660,7 @@
       }
     },
     "notes": "Formas RR 4.1: Flapple-Mega",
-    "spriteUrl": "https://i.ibb.co/3NcSy5g/Aroma-Lady.png",
+    "spriteUrl": "/sprites/trainers/aromalady-gen3.png",
     "team": [
       {
         "id": "rr41-hc-173-bond-bridge-aroma-lady-violet-0-flapple",
@@ -50950,7 +50950,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/dbpWnbD/Tuber.png",
+    "spriteUrl": "/sprites/trainers/tuberf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-174-bond-bridge-tuber-alexis-0-carracosta",
@@ -51240,7 +51240,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/qNMR4cv/SwimmerF.png",
+    "spriteUrl": "/sprites/trainers/swimmerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-175-bond-bridge-swimmer-tisha-0-pelipper",
@@ -51529,7 +51529,7 @@
       }
     },
     "notes": "Formas RR 4.1: Mantine-S",
-    "spriteUrl": "https://i.ibb.co/dbpWnbD/Tuber.png",
+    "spriteUrl": "/sprites/trainers/tuberf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-176-bond-bridge-tuber-amira-0-palossand",
@@ -51819,7 +51819,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/3NcSy5g/Aroma-Lady.png",
+    "spriteUrl": "/sprites/trainers/aromalady-gen3.png",
     "team": [
       {
         "id": "rr41-hc-177-bond-bridge-aroma-lady-nikki-0-sableye-mega",
@@ -52155,7 +52155,7 @@
       }
     },
     "notes": "Formas RR 4.1: Landorus-T, Toxtricity-Mega",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-178-berry-forest-gauntlet-1-ace-trainer-barry-0-landorus-therian",
@@ -52493,7 +52493,7 @@
       }
     },
     "notes": "Formas RR 4.1: Mantine-S",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-179-berry-forest-gauntlet-2-ace-trainer-sharon-0-serperior",
@@ -52830,7 +52830,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/TKBZjnF/Ace-Trainer-M.png",
+    "spriteUrl": "/sprites/trainers/acetrainer-gen3.png",
     "team": [
       {
         "id": "rr41-hc-180-berry-forest-gauntlet-3-ace-trainer-nick-0-ninetales-alola",
@@ -53166,7 +53166,7 @@
       }
     },
     "notes": "",
-    "spriteUrl": "https://i.ibb.co/26kF6WW/Ace-Trainer-F.png",
+    "spriteUrl": "/sprites/trainers/acetrainerf-gen3.png",
     "team": [
       {
         "id": "rr41-hc-181-berry-forest-gauntlet-4-ace-trainer-janny-0-pelipper",
@@ -53501,7 +53501,7 @@
       }
     },
     "notes": "BATTLE EFFECT: OMNI-BOOSTED",
-    "spriteUrl": "https://i.ibb.co/26DXmkJ/Ghost.png",
+    "spriteUrl": "/sprites/trainers/medium.png",
     "team": [
       {
         "id": "rr41-hc-182-berry-forest-spirit-0-mew",
@@ -53607,7 +53607,7 @@
       }
     },
     "notes": "Formas RR 4.1: Kingler-Mega, Giratina-O, Enamorus-T, Zebstrika-S",
-    "spriteUrl": "https://i.ibb.co/FYn1QFQ/Gatekeeper.png",
+    "spriteUrl": "/sprites/trainers/veteran-gen4.png",
     "team": [
       {
         "id": "rr41-hc-183-berry-forest-gatekeeper-owen-0-meloetta-pirouette",

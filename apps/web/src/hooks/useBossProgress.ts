@@ -66,7 +66,12 @@ export function useBossProgress() {
       byId.set(seed.id, seed);
     }
     for (const custom of customBosses) {
-      byId.set(custom.id, { ...custom, isCustom: true });
+      const seedMatch = byId.get(custom.id);
+      const spriteUrl =
+        custom.spriteUrl && !custom.spriteUrl.includes('i.ibb.co')
+          ? custom.spriteUrl
+          : (seedMatch?.spriteUrl ?? custom.spriteUrl);
+      byId.set(custom.id, { ...custom, spriteUrl, isCustom: true });
     }
     return [...byId.values()].sort((a, b) => a.order - b.order);
   }, [customBosses]);
