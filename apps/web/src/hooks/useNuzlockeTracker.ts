@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PokemonInstance } from '@rr41/shared';
 import type { LiveRamTelemetry } from '../components/emulator/WebEmulatorPanel';
+import { KANTO_ROUTES } from '../data/kantoRoutes';
 
 export type EncounterStatus = 'caught' | 'missed' | 'dead';
 
@@ -110,28 +111,64 @@ export function useNuzlockeTracker(
     }
   }, []);
 
-  // 1. Registro automático do Inicial (Pallet Town) quando party[0] aparece
+  // 1. Registro automático do Inicial (Pallet Town) e de qualquer novo Pokémon capturado na party/box
   useEffect(() => {
-    if (!enabled || party.length === 0) return;
+    if (!enabled) return;
+    const allOwned = [...party, ...pcBox];
+    if (allOwned.length === 0) return;
 
     setEncounters((prev) => {
-      if (prev['Pallet Town']) return prev;
-      const starter = party[0];
-      const next: Record<string, NuzlockeEncounter> = {
-        ...prev,
-        'Pallet Town': {
+      const next = { ...prev };
+      let changed = false;
+
+      const isAlreadyRegistered = (mon: PokemonInstance) =>
+        Object.values(next).some(
+          (e) =>
+            e.species.toLowerCase() === mon.species.toLowerCase() &&
+            (!e.nickname || !mon.nickname || e.nickname.toLowerCase() === mon.nickname.toLowerCase()),
+        );
+
+      // 1a. Inicial em Pallet Town
+      if (!next['Pallet Town'] && party[0]) {
+        const starter = party[0];
+        next['Pallet Town'] = {
           route: 'Pallet Town',
           species: starter.species,
           nickname: starter.nickname,
           level: starter.level,
           status: starter.currentHp === 0 ? 'dead' : 'caught',
           updatedAt: new Date().toISOString(),
-        },
-      };
-      persist(next);
-      return next;
+        };
+        changed = true;
+      }
+
+      // 1b. Qualquer novo Pokémon capturado na party/box que ainda não foi registrado:
+      // usa a rota atual lida da RAM (se disponível e livre), ou a próxima rota livre como fallback
+      for (const mon of allOwned) {
+        if (isAlreadyRegistered(mon)) continue;
+
+        const targetRoute =
+          telemetry?.currentRoute && !next[telemetry.currentRoute]
+            ? telemetry.currentRoute
+            : KANTO_ROUTES.find((r) => !next[r]);
+
+        if (targetRoute) {
+          next[targetRoute] = {
+            route: targetRoute,
+            species: mon.species,
+            nickname: mon.nickname,
+            level: mon.level,
+            status: mon.currentHp === 0 ? 'dead' : 'caught',
+            updatedAt: new Date().toISOString(),
+          };
+          changed = true;
+        }
+      }
+
+      if (changed) persist(next);
+      return changed ? next : prev;
     });
-  }, [enabled, party, persist]);
+  }, [enabled, party, pcBox, telemetry?.currentRoute, persist]);
 
   // 2. Rastreamento automático de primeiro encontro selvagem por rota REAL (capturado ou perdido/fugiu)
   useEffect(() => {

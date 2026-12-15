@@ -1,5 +1,6 @@
 export const KANTO_ROUTES: readonly string[] = [
   'Pallet Town',
+  'Route 21',
   'Route 1',
   'Viridian City',
   'Route 22',
@@ -43,7 +44,6 @@ export const KANTO_ROUTES: readonly string[] = [
   'Seafoam Islands',
   'Cinnabar Island',
   'Pokémon Mansion',
-  'Route 21',
   'Route 23',
   'Victory Road',
   'Cerulean Cave',
