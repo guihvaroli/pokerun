@@ -233,7 +233,7 @@ export function parseRadRed41PartyEntry(
   }
 
   const rawSpecies = tables.species[speciesId - 1]?.trim();
-  if (!rawSpecies) return null;
+  if (!rawSpecies || !/[A-Za-z]{2,}/.test(rawSpecies)) return null;
 
   const { species, customForm } = normalizeSpeciesName(rawSpecies);
   const heldItemId = view.getUint16(34, true);
@@ -392,7 +392,7 @@ export function parseRadRed41BoxMon(
   if (personalId === 0 || speciesId === 0) return null;
 
   const rawSpecies = tables.species[speciesId - 1]?.trim();
-  if (!rawSpecies) return null;
+  if (!rawSpecies || !/[A-Za-z]{2,}/.test(rawSpecies)) return null;
 
   const ivsData = view.getUint32(0x32, true);
   const isEgg = (ivsData >>> 30) & 0x01;
@@ -426,6 +426,8 @@ export function parseRadRed41BoxMon(
     const mvName = resolveMove(mvId);
     if (mvName) moves.push(mvName);
   }
+  // Todo Pokémon real na PC Box possui ao menos 1 golpe válido (filtra lixo de boxNames/wallpapers)
+  if (moves.length === 0) return null;
 
   const evHp = view.getUint8(0x2c);
   const evAtk = view.getUint8(0x2d);
@@ -514,7 +516,8 @@ function parsePcBoxesFromSlot(
     }
   }
 
-  const maxSlots = Math.floor((pcBuf.length - 4) / RR41_COMPRESSED_BOX_MON_SIZE);
+  // Limita a 540 slots (18 boxes x 30) para não invadir a região de boxNames/boxWallpapers no final do PC buffer
+  const maxSlots = Math.min(540, Math.floor((pcBuf.length - 4) / RR41_COMPRESSED_BOX_MON_SIZE));
   const result: PokemonInstance[] = [];
   for (let i = 0; i < maxSlots; i++) {
     const mon = parseRadRed41BoxMon(
