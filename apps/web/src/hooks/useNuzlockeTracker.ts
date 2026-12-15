@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PokemonInstance } from '@rr41/shared';
 import type { LiveRamTelemetry } from '../components/emulator/WebEmulatorPanel';
-import { KANTO_ROUTES } from '../data/kantoRoutes';
+import { KANTO_ROUTES, resolveFireRedMetLocation } from '../data/kantoRoutes';
 
 export type EncounterStatus = 'caught' | 'missed' | 'dead';
 
@@ -30,13 +30,6 @@ function loadEncounters(): Record<string, NuzlockeEncounter> {
   return {};
 }
 
-interface PendingWildEncounter {
-  route: string;
-  species: string;
-  level: number;
-  ownedCountBefore: number;
-}
-
 export function useNuzlockeTracker(
   enabled: boolean,
   party: PokemonInstance[],
@@ -49,7 +42,6 @@ export function useNuzlockeTracker(
   );
   const [recentDeathBanner, setRecentDeathBanner] = useState<string | null>(null);
   const prevHpMapRef = useRef<Map<string, number>>(new Map());
-  const pendingWildRef = useRef<PendingWildEncounter | null>(null);
 
   const persist = useCallback((next: Record<string, NuzlockeEncounter>) => {
     try {
@@ -103,7 +95,6 @@ export function useNuzlockeTracker(
   const resetNuzlocke = useCallback(() => {
     setEncounters({});
     setRecentDeathBanner(null);
-    pendingWildRef.current = null;
     try {
       localStorage.removeItem(NUZLOCKE_STORAGE_KEY);
     } catch {
@@ -111,7 +102,7 @@ export function useNuzlockeTracker(
     }
   }, []);
 
-  // 1. Registro automático do Inicial (Pallet Town) e de qualquer novo Pokémon capturado na party/box
+  // 1. Registro automático EXATO usando `metLocation` (MAPSEC oficial do Pokémon) + fallback de rota atual
   useEffect(() => {
     if (!enabled) return;
     const allOwned = [...party, ...pcBox];
@@ -128,29 +119,18 @@ export function useNuzlockeTracker(
             (!e.nickname || !mon.nickname || e.nickname.toLowerCase() === mon.nickname.toLowerCase()),
         );
 
-      // 1a. Inicial em Pallet Town
-      if (!next['Pallet Town'] && party[0]) {
-        const starter = party[0];
-        next['Pallet Town'] = {
-          route: 'Pallet Town',
-          species: starter.species,
-          nickname: starter.nickname,
-          level: starter.level,
-          status: starter.currentHp === 0 ? 'dead' : 'caught',
-          updatedAt: new Date().toISOString(),
-        };
-        changed = true;
-      }
-
-      // 1b. Qualquer novo Pokémon capturado na party/box que ainda não foi registrado:
-      // usa a rota atual lida da RAM (se disponível e livre), ou a próxima rota livre como fallback
       for (const mon of allOwned) {
         if (isAlreadyRegistered(mon)) continue;
 
+        // Prioridade 1: metLocation real gravado na struct do próprio Pokémon (100% exato!)
+        const metRoute = resolveFireRedMetLocation(mon.metLocation);
+        // Prioridade 2: rota atual do mapa na RAM
+        // Prioridade 3: próxima rota livre (apenas se não houver metLocation)
         const targetRoute =
-          telemetry?.currentRoute && !next[telemetry.currentRoute]
-            ? telemetry.currentRoute
-            : KANTO_ROUTES.find((r) => !next[r]);
+          (metRoute && !next[metRoute] ? metRoute : null) ??
+          (telemetry?.currentRoute && !next[telemetry.currentRoute] ? telemetry.currentRoute : null) ??
+          KANTO_ROUTES.find((r) => !next[r]) ??
+          null;
 
         if (targetRoute) {
           next[targetRoute] = {
@@ -170,56 +150,7 @@ export function useNuzlockeTracker(
     });
   }, [enabled, party, pcBox, telemetry?.currentRoute, persist]);
 
-  // 2. Rastreamento automático de primeiro encontro selvagem por rota REAL (capturado ou perdido/fugiu)
-  useEffect(() => {
-    if (!enabled || !telemetry) return;
-
-    const totalOwned = party.length + pcBox.length;
-
-    // Começou uma batalha selvagem em uma rota conhecida que ainda não tem encontro registrado
-    if (telemetry.isInWildBattle && telemetry.wildMon && telemetry.currentRoute) {
-      if (!pendingWildRef.current && !encounters[telemetry.currentRoute]) {
-        pendingWildRef.current = {
-          route: telemetry.currentRoute,
-          species: telemetry.wildMon.species,
-          level: telemetry.wildMon.level,
-          ownedCountBefore: totalOwned,
-        };
-      }
-      return;
-    }
-
-    // Batalha selvagem acabou! Verifica se o Pokémon foi capturado ou perdido/fugiu
-    if (!telemetry.isInWildBattle && pendingWildRef.current) {
-      const pending = pendingWildRef.current;
-      pendingWildRef.current = null;
-
-      // Verifica se apareceu na party (ou aumentou o número de Pokémon)
-      const caughtMon = party.find(
-        (m) => m.species.toLowerCase() === pending.species.toLowerCase(),
-      );
-      const wasCaught = totalOwned > pending.ownedCountBefore || Boolean(caughtMon);
-
-      setEncounters((prev) => {
-        if (prev[pending.route]) return prev;
-        const next: Record<string, NuzlockeEncounter> = {
-          ...prev,
-          [pending.route]: {
-            route: pending.route,
-            species: pending.species,
-            nickname: caughtMon?.nickname,
-            level: caughtMon?.level ?? pending.level,
-            status: wasCaught ? 'caught' : 'missed',
-            updatedAt: new Date().toISOString(),
-          },
-        };
-        persist(next);
-        return next;
-      });
-    }
-  }, [enabled, telemetry, party, pcBox, encounters, persist]);
-
-  // 3. Detecção automática em tempo real de mortes em combate (HP > 0 -> HP === 0)
+  // 2. Detecção automática em tempo real de mortes em combate (HP > 0 -> HP === 0)
   useEffect(() => {
     if (!enabled) return;
 

@@ -271,6 +271,7 @@ export function parseRadRed41PartyEntry(
 
   if (isEgg === 1) return null;
 
+  const metLocation = view.getUint8(69);
   const statusWord = view.getUint32(80, true);
   const currentHp = view.getUint16(86, true);
   const rawMaxHp = view.getUint16(88, true);
@@ -311,6 +312,7 @@ export function parseRadRed41PartyEntry(
     maxHp,
     status: decodeGen3Status(statusWord),
     boosts: createDefaultBoosts(),
+    metLocation: metLocation > 0 ? metLocation : undefined,
     rrFlags: {
       minimalGrindingMode: !hasEvs,
       isMega: species.includes('-Mega') || undefined,

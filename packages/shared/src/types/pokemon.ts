@@ -36,6 +36,8 @@ export interface PokemonInstance {
   maxHp: number;
   status: StatusCondition;
   boosts: BoostsTable;
+  /** ID de região MAPSEC (byte 0x45 do PartyMon no FireRed/CFRU) indicando onde foi capturado. */
+  metLocation?: number;
   spriteUrl?: string;
   rrFlags: RadicalRedFlags;
 }

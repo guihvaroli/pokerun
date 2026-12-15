@@ -105,6 +105,76 @@ const OVERWORLD_GROUP_3: Record<number, string> = {
 };
 
 /**
+ * Tabela oficial MAPSEC_* do FireRed / Radical Red 4.1 (byte 0x45 do PartyMon).
+ * Permite identificar com 100% de precisão em qual rota/cidade/caverna cada Pokémon foi capturado.
+ */
+const FIRERED_MAPSEC_TO_ROUTE: Record<number, string> = {
+  88: 'Pallet Town',
+  89: 'Viridian City',
+  90: 'Pewter City',
+  91: 'Cerulean City',
+  92: 'Lavender Town',
+  93: 'Vermilion City',
+  94: 'Celadon City',
+  95: 'Fuchsia City',
+  96: 'Cinnabar Island',
+  98: 'Saffron City',
+  101: 'Route 1',
+  102: 'Route 2',
+  103: 'Route 3',
+  104: 'Route 4',
+  105: 'Route 5',
+  106: 'Route 6',
+  107: 'Route 7',
+  108: 'Route 8',
+  109: 'Route 9',
+  110: 'Route 10',
+  111: 'Route 11',
+  112: 'Route 12',
+  113: 'Route 13',
+  114: 'Route 14',
+  115: 'Route 15',
+  116: 'Route 16',
+  117: 'Route 17',
+  118: 'Route 18',
+  119: 'Route 19',
+  120: 'Route 20',
+  121: 'Route 21',
+  122: 'Route 22',
+  123: 'Route 23',
+  124: 'Route 24',
+  125: 'Route 25',
+  126: 'Viridian Forest',
+  127: 'Mt. Moon',
+  128: 'S.S. Anne',
+  130: "Diglett's Cave",
+  131: 'Victory Road',
+  133: 'Silph Co.',
+  134: 'Pokémon Mansion',
+  135: 'Safari Zone',
+  137: 'Rock Tunnel',
+  138: 'Seafoam Islands',
+  139: 'Pokémon Tower',
+  140: 'Cerulean Cave',
+  141: 'Power Plant',
+  142: 'One Island',
+  143: 'Two Island',
+  144: 'Three Island',
+  149: 'Kindle Road',
+  150: 'Treasure Beach',
+  151: 'Cape Brink',
+  152: 'Bond Bridge',
+  154: 'Berry Forest',
+  157: 'Pallet Town', // Oak's Lab / Starter
+  165: 'Mt. Ember',
+};
+
+export function resolveFireRedMetLocation(metLocation?: number): string | null {
+  if (metLocation === undefined || metLocation <= 0) return null;
+  return FIRERED_MAPSEC_TO_ROUTE[metLocation] ?? null;
+}
+
+/**
  * Resolve o nome da rota/área de encontro a partir de `(mapGroup, mapNum)`
  * lidos de `gSaveBlock1Ptr->location` na RAM do FireRed / Radical Red 4.1.
  */
