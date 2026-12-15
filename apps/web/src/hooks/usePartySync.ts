@@ -10,13 +10,17 @@ import {
 const MANUAL_PARTY_STORAGE_KEY = 'rr41_manual_party_v1';
 const PC_BOX_STORAGE_KEY = 'rr41_pc_box_v1';
 
+function isValidMon(m: PokemonInstance): boolean {
+  return Boolean(m && typeof m.species === 'string' && /[A-Za-z]{2,}/.test(m.species));
+}
+
 function loadInitialParty(): PokemonInstance[] {
   try {
     const raw = localStorage.getItem(MANUAL_PARTY_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as PokemonInstance[];
-      if (Array.isArray(parsed) && parsed.length > 0) {
-        return parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.filter(isValidMon);
       }
     }
   } catch {
@@ -31,7 +35,7 @@ function loadInitialBox(): PokemonInstance[] {
     if (raw) {
       const parsed = JSON.parse(raw) as PokemonInstance[];
       if (Array.isArray(parsed)) {
-        return parsed;
+        return parsed.filter(isValidMon);
       }
     }
   } catch {

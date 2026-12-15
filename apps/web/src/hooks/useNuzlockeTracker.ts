@@ -22,7 +22,15 @@ function loadEncounters(): Record<string, NuzlockeEncounter> {
     const raw = localStorage.getItem(NUZLOCKE_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw) as Record<string, NuzlockeEncounter>;
-      if (parsed && typeof parsed === 'object') return parsed;
+      if (parsed && typeof parsed === 'object') {
+        const clean: Record<string, NuzlockeEncounter> = {};
+        for (const [k, v] of Object.entries(parsed)) {
+          if (v && typeof v.species === 'string' && /[A-Za-z]{2,}/.test(v.species)) {
+            clean[k] = v;
+          }
+        }
+        return clean;
+      }
     }
   } catch {
     // ignore
@@ -120,6 +128,7 @@ export function useNuzlockeTracker(
         );
 
       for (const mon of allOwned) {
+        if (!mon.species || !/[A-Za-z]{2,}/.test(mon.species)) continue;
         if (isAlreadyRegistered(mon)) continue;
 
         // Prioridade 1: metLocation real gravado na struct do próprio Pokémon (100% exato!)
