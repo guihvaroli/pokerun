@@ -1,7 +1,6 @@
 import { useRef, useState } from 'react';
-import { AlertTriangle, ClipboardPaste, FileUp, Trash2 } from 'lucide-react';
+import { AlertTriangle, Box, ClipboardPaste, FileUp, Gamepad2, Settings, Skull, Trash2 } from 'lucide-react';
 import type { PokemonInstance, SyncSource } from '@rr41/shared';
-import type { WsConnectionStatus } from '../../hooks/usePartySync';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';
 import { STATUS_COLORS } from '../../utils/typeColors';
 import { SpriteImage } from '../common/SpriteImage';
@@ -10,18 +9,25 @@ interface LivePartyBarProps {
   party: PokemonInstance[];
   selectedPlayerIndex: number;
   onSelectPlayerIndex: (index: number) => void;
-  connectionStatus: WsConnectionStatus;
   source: SyncSource;
   lastSyncAt: string | null;
   lastNote: string | null;
   levelCap: number;
+  boxCount: number;
+  isWebEmuOpen: boolean;
+  nuzlockeEnabled: boolean;
+  isNuzlockePageOpen: boolean;
   onOpenImportParty: () => void;
+  onOpenPcBox: () => void;
+  onOpenSettings: () => void;
+  onToggleNuzlockePage: () => void;
+  onToggleWebEmu: () => void;
   onUploadSav: (file: File) => Promise<{ ok: boolean; count: number; error?: string }>;
   onClearParty: () => void;
 }
 
 const SOURCE_LABELS: Record<SyncSource, string> = {
-  'mgba-lua': 'mGBA RAM',
+  'mgba-lua': 'mGBA Web RAM',
   'sav-watcher': 'Save .sav',
   simulator: 'Simulador',
   manual: 'Manual',
@@ -45,12 +51,19 @@ export function LivePartyBar({
   party,
   selectedPlayerIndex,
   onSelectPlayerIndex,
-  connectionStatus,
   source,
   lastSyncAt,
   lastNote,
   levelCap,
+  boxCount,
+  isWebEmuOpen,
+  nuzlockeEnabled,
+  isNuzlockePageOpen,
   onOpenImportParty,
+  onOpenPcBox,
+  onOpenSettings,
+  onToggleNuzlockePage,
+  onToggleWebEmu,
   onUploadSav,
   onClearParty,
 }: LivePartyBarProps) {
@@ -65,11 +78,11 @@ export function LivePartyBar({
     setSavError(res.ok ? null : (res.error ?? 'Erro ao ler .sav'));
   };
   const statusInfo =
-    connectionStatus === 'connected'
-      ? { label: 'Conectado', dotColor: '#22a06b' }
-      : connectionStatus === 'reconnecting'
-        ? { label: 'Reconectando', dotColor: '#d99b26' }
-        : { label: 'Offline', dotColor: '#d94343' };
+    isWebEmuOpen
+      ? { label: 'mGBA Web ativo', dotColor: '#22a06b' }
+      : party.length > 0
+        ? { label: 'Time carregado', dotColor: '#22a06b' }
+        : { label: 'Aguardando time', dotColor: '#d99b26' };
 
   const timeText = formatTime(lastSyncAt);
 
@@ -162,6 +175,63 @@ export function LivePartyBar({
             <FileUp className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
             Anexar .sav
           </button>
+          {nuzlockeEnabled && (
+            <button
+              type="button"
+              onClick={onToggleNuzlockePage}
+              className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
+              style={
+                isNuzlockePageOpen
+                  ? {
+                      backgroundColor: 'var(--danger-bg)',
+                      borderColor: 'var(--danger-border)',
+                      color: 'var(--danger-text)',
+                    }
+                  : {
+                      backgroundColor: 'var(--bg-app)',
+                      borderColor: 'var(--border-default)',
+                      color: 'var(--text-primary)',
+                    }
+              }
+            >
+              <Skull className="h-3.5 w-3.5" />
+              Nuzlocke
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={onToggleWebEmu}
+            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
+            style={
+              isWebEmuOpen
+                ? {
+                    backgroundColor: 'var(--accent-soft)',
+                    borderColor: 'var(--accent)',
+                    color: 'var(--accent-text)',
+                  }
+                : {
+                    backgroundColor: 'var(--bg-app)',
+                    borderColor: 'var(--border-default)',
+                    color: 'var(--text-primary)',
+                  }
+            }
+          >
+            <Gamepad2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+            mGBA Web
+          </button>
+          <button
+            type="button"
+            onClick={onOpenPcBox}
+            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
+            style={{
+              backgroundColor: 'var(--bg-app)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <Box className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+            PC Box{boxCount > 0 ? ` (${boxCount})` : ''}
+          </button>
           <button
             type="button"
             onClick={onOpenImportParty}
@@ -175,11 +245,30 @@ export function LivePartyBar({
             <ClipboardPaste className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
             Showdown
           </button>
+          <button
+            type="button"
+            onClick={onOpenSettings}
+            title="Configurações da Run"
+            className="inline-flex items-center justify-center rounded-md border p-1.5 transition hover:opacity-85"
+            style={{
+              backgroundColor: 'var(--bg-app)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            <Settings className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
 
-      {/* 6 slots limpos e legíveis */}
-      <div className="mt-2.5 grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6">
+      {/* 6 slots limpos e legíveis (3 colunas quando mGBA Web está aberto para não cortar nomes) */}
+      <div
+        className={
+          isWebEmuOpen
+            ? 'mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3'
+            : 'mt-2.5 grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6'
+        }
+      >
         {Array.from({ length: 6 }).map((_, idx) => {
           const mon = party[idx];
           if (!mon) {

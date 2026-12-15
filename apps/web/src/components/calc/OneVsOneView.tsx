@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Gauge } from 'lucide-react';
 import type {
   BoostableStat,
@@ -24,6 +24,7 @@ interface OneVsOneViewProps {
   field: HardcoreFieldCondition;
   playerOverride?: FighterOverride;
   bossOverride?: FighterOverride;
+  compactLayout?: boolean;
   onChangeHpPercent: (side: 'player' | 'boss', monId: string, pct: number) => void;
   onChangeStatus: (
     side: 'player' | 'boss',
@@ -37,6 +38,11 @@ interface OneVsOneViewProps {
     stage: number,
     baseBoosts?: PokemonInstance['boosts'],
   ) => void;
+  onChangeMeta: (
+    side: 'player' | 'boss',
+    monId: string,
+    patch: { item?: string; nature?: string; ability?: string },
+  ) => void;
   onResetOverride: (side: 'player' | 'boss', monId: string) => void;
 }
 
@@ -48,11 +54,21 @@ export function OneVsOneView({
   field,
   playerOverride,
   bossOverride,
+  compactLayout = false,
   onChangeHpPercent,
   onChangeStatus,
   onChangeBoost,
+  onChangeMeta,
   onResetOverride,
 }: OneVsOneViewProps) {
+  const [playerCrit, setPlayerCrit] = useState(false);
+  const [bossCrit, setBossCrit] = useState(false);
+
+  useEffect(() => {
+    setPlayerCrit(false);
+    setBossCrit(false);
+  }, [boss.id]);
+
   const rawBossMon = boss.team[selectedBossIndex] ?? boss.team[0];
 
   const effectivePlayer = useMemo(
@@ -66,8 +82,11 @@ export function OneVsOneView({
 
   const matchup = useMemo(() => {
     if (!effectiveBoss) return null;
-    return calculateOneVsOne(effectivePlayer, effectiveBoss, field);
-  }, [effectivePlayer, effectiveBoss, field]);
+    return calculateOneVsOne(effectivePlayer, effectiveBoss, field, {
+      playerCrit,
+      bossCrit,
+    });
+  }, [effectivePlayer, effectiveBoss, field, playerCrit, bossCrit]);
 
   if (!effectiveBoss || !matchup) {
     return (
@@ -118,7 +137,13 @@ export function OneVsOneView({
         >
           Oponente — Time de {boss.name}
         </span>
-        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+        <div
+          className={
+            compactLayout
+              ? 'grid grid-cols-2 gap-2 sm:grid-cols-3'
+              : 'grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6'
+          }
+        >
           {boss.team.map((mon, idx) => {
             const active = idx === selectedBossIndex;
             return (
@@ -256,8 +281,14 @@ export function OneVsOneView({
         </div>
       </div>
 
-      {/* Dois cartões grandes e respiráveis lado a lado */}
-      <div className="grid grid-cols-1 gap-4 xl:grid-cols-2">
+      {/* Dois cartões grandes e respiráveis lado a lado (empilha em telas menores quando mGBA Web está aberto) */}
+      <div
+        className={
+          compactLayout
+            ? 'grid grid-cols-1 gap-4 2xl:grid-cols-2'
+            : 'grid grid-cols-1 gap-4 xl:grid-cols-2'
+        }
+      >
         <PokemonFighterCard
           side="player"
           opponentName={effectiveBoss.species}
@@ -269,6 +300,8 @@ export function OneVsOneView({
           moves={matchup.playerMoves}
           overrideNote={matchup.playerOverrideNote}
           hasManualOverride={Boolean(playerOverride)}
+          isCrit={playerCrit}
+          onToggleCrit={() => setPlayerCrit((c) => !c)}
           onChangeHpPercent={(pct) =>
             onChangeHpPercent('player', effectivePlayer.id, pct)
           }
@@ -282,6 +315,7 @@ export function OneVsOneView({
               effectivePlayer.boosts,
             )
           }
+          onChangeMeta={(patch) => onChangeMeta('player', effectivePlayer.id, patch)}
           onResetOverride={() => onResetOverride('player', effectivePlayer.id)}
         />
 
@@ -296,6 +330,8 @@ export function OneVsOneView({
           moves={matchup.bossMoves}
           overrideNote={matchup.bossOverrideNote}
           hasManualOverride={Boolean(bossOverride)}
+          isCrit={bossCrit}
+          onToggleCrit={() => setBossCrit((c) => !c)}
           onChangeHpPercent={(pct) =>
             onChangeHpPercent('boss', effectiveBoss.id, pct)
           }
@@ -303,6 +339,7 @@ export function OneVsOneView({
           onChangeBoost={(stat, stage) =>
             onChangeBoost('boss', effectiveBoss.id, stat, stage, effectiveBoss.boosts)
           }
+          onChangeMeta={(patch) => onChangeMeta('boss', effectiveBoss.id, patch)}
           onResetOverride={() => onResetOverride('boss', effectiveBoss.id)}
         />
       </div>

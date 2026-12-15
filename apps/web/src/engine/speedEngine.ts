@@ -4,6 +4,7 @@ import {
   getCustomAbilityEffect,
   getSpeciesOverride,
   mergeBaseStats,
+  normalizeCalcItem,
 } from './rr41Overrides';
 
 const gen9 = Generations.get(9);
@@ -46,7 +47,13 @@ const BOOST_STAGE_MULTIPLIERS: Record<number, number> = {
   [6]: 8 / 2,
 };
 
-function computeRawSpeed(mon: PokemonInstance): number {
+function computeRawStats(mon: PokemonInstance): {
+  atk: number;
+  def: number;
+  spa: number;
+  spd: number;
+  spe: number;
+} {
   const override = getSpeciesOverride(mon.species);
   try {
     const baseSpecie = gen9.species.get(toID(mon.species));
@@ -67,14 +74,37 @@ function computeRawSpeed(mon: PokemonInstance): number {
           }
         : undefined,
     });
-    return calcMon.rawStats.spe;
+    return {
+      atk: calcMon.rawStats.atk,
+      def: calcMon.rawStats.def,
+      spa: calcMon.rawStats.spa,
+      spd: calcMon.rawStats.spd,
+      spe: calcMon.rawStats.spe,
+    };
   } catch {
     // Fallback determinístico caso a espécie não exista na tabela padrão
     const baseSpe = override?.baseStats?.spe ?? 75;
-    return (
-      Math.floor(((2 * baseSpe + mon.ivs.spe + Math.floor(mon.evs.spe / 4)) * mon.level) / 100) + 5
-    );
+    const spe =
+      Math.floor(((2 * baseSpe + mon.ivs.spe + Math.floor(mon.evs.spe / 4)) * mon.level) / 100) + 5;
+    return { atk: 100, def: 100, spa: 100, spd: 100, spe };
   }
+}
+
+function isSpeedHighestStat(stats: {
+  atk: number;
+  def: number;
+  spa: number;
+  spd: number;
+  spe: number;
+}): boolean {
+  // Em caso de empate, a ordem de prioridade oficial é Atk > Def > SpA > SpD > Spe,
+  // então Spe só vence se for estritamente maior que todos os outros stats.
+  return (
+    stats.spe > stats.atk &&
+    stats.spe > stats.def &&
+    stats.spe > stats.spa &&
+    stats.spe > stats.spd
+  );
 }
 
 export function calculateEffectiveSpeed(
@@ -82,9 +112,11 @@ export function calculateEffectiveSpeed(
   field: HardcoreFieldCondition,
   side: 'player' | 'boss',
 ): SpeedBreakdown {
-  const rawSpeed = computeRawSpeed(mon);
+  const rawStats = computeRawStats(mon);
+  const rawSpeed = rawStats.spe;
   let speed = rawSpeed;
   const modifiers: string[] = [];
+  const effectiveItem = normalizeCalcItem(mon.item);
 
   // 1. Stat boost stage (-6 a +6)
   const stage = mon.boosts.spe;
@@ -125,10 +157,27 @@ export function calculateEffectiveSpeed(
     modifiers.push('Slush Rush (2x)');
   }
 
-  // 4. Terrain abilities
+  // 4. Terrain, Paradox (Protosynthesis / Quark Drive) e Unburden
   if (mon.ability === 'Surge Surfer' && field.terrain.type === 'Electric') {
     speed = Math.floor(speed * 2);
     modifiers.push('Surge Surfer (2x)');
+  }
+
+  const protoActive =
+    mon.ability === 'Protosynthesis' &&
+    (weather === 'Sun' || weather === 'Harsh Sunshine' || effectiveItem === 'Booster Energy');
+  const quarkActive =
+    mon.ability === 'Quark Drive' &&
+    (field.terrain.type === 'Electric' || effectiveItem === 'Booster Energy');
+
+  if ((protoActive || quarkActive) && isSpeedHighestStat(rawStats)) {
+    speed = Math.floor(speed * 1.5);
+    modifiers.push(`${mon.ability} (1.5x)`);
+  }
+
+  if (mon.ability === 'Unburden' && !effectiveItem) {
+    speed = Math.floor(speed * 2);
+    modifiers.push('Unburden (2x)');
   }
 
   // 5. Custom RR 4.1 ability speed multiplier
@@ -139,17 +188,17 @@ export function calculateEffectiveSpeed(
   }
 
   // 6. Items
-  if (mon.item === 'Choice Scarf') {
+  if (effectiveItem === 'Choice Scarf') {
     speed = Math.floor(speed * 1.5);
     modifiers.push('Choice Scarf (1.5x)');
   } else if (
-    mon.item === 'Iron Ball' ||
-    mon.item === 'Macho Brace' ||
-    mon.item?.startsWith('Power ')
+    effectiveItem === 'Iron Ball' ||
+    effectiveItem === 'Macho Brace' ||
+    effectiveItem?.startsWith('Power ')
   ) {
     speed = Math.floor(speed * 0.5);
-    modifiers.push(`${mon.item} (0.5x)`);
-  } else if (mon.item === 'Quick Powder' && mon.species === 'Ditto') {
+    modifiers.push(`${effectiveItem} (0.5x)`);
+  } else if (effectiveItem === 'Quick Powder' && mon.species === 'Ditto') {
     speed = Math.floor(speed * 2);
     modifiers.push('Quick Powder (2x)');
   }

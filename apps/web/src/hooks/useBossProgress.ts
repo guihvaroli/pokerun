@@ -1,11 +1,13 @@
 import { useCallback, useMemo, useState } from 'react';
 import type { TrainerBattle } from '@rr41/shared';
-import seedTrainersJson from '../data/hardcore_trainers.seed.json';
+import hardcoreTrainersJson from '../data/hardcore_trainers.seed.json';
+import normalTrainersJson from '../data/normal_trainers.seed.json';
 
 const DEFEATED_STORAGE_KEY = 'rr41_defeated_bosses_v1';
 const CUSTOM_BOSSES_STORAGE_KEY = 'rr41_custom_bosses_v1';
 
-const SEED_TRAINERS = seedTrainersJson as TrainerBattle[];
+const HARDCORE_SEED_TRAINERS = hardcoreTrainersJson as TrainerBattle[];
+const NORMAL_SEED_TRAINERS = normalTrainersJson as TrainerBattle[];
 
 function loadDefeatedSet(): Set<string> {
   try {
@@ -37,7 +39,8 @@ function loadCustomBosses(): TrainerBattle[] {
   return [];
 }
 
-export function useBossProgress() {
+export function useBossProgress(hardcoreMode = true) {
+  const activeSeed = hardcoreMode ? HARDCORE_SEED_TRAINERS : NORMAL_SEED_TRAINERS;
   const [defeatedIds, setDefeatedIds] = useState<Set<string>>(() => loadDefeatedSet());
   const [customBosses, setCustomBosses] = useState<TrainerBattle[]>(() =>
     loadCustomBosses(),
@@ -62,7 +65,7 @@ export function useBossProgress() {
   // Mescla seed + overrides/customizações pelo id, ordenado cronologicamente por `order`
   const bosses = useMemo(() => {
     const byId = new Map<string, TrainerBattle>();
-    for (const seed of SEED_TRAINERS) {
+    for (const seed of activeSeed) {
       byId.set(seed.id, seed);
     }
     for (const custom of customBosses) {
@@ -74,7 +77,7 @@ export function useBossProgress() {
       byId.set(custom.id, { ...custom, spriteUrl, isCustom: true });
     }
     return [...byId.values()].sort((a, b) => a.order - b.order);
-  }, [customBosses]);
+  }, [activeSeed, customBosses]);
 
   const toggleDefeated = useCallback((bossId: string) => {
     setDefeatedIds((prev) => {
@@ -151,7 +154,7 @@ export function useBossProgress() {
   return {
     bosses,
     defeatedIds,
-    seedIds: new Set(SEED_TRAINERS.map((b) => b.id)),
+    seedIds: new Set(activeSeed.map((b) => b.id)),
     toggleDefeated,
     upsertBoss,
     deleteCustomBoss,

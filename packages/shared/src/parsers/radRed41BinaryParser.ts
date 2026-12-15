@@ -363,10 +363,170 @@ export function hexToUint8Array(hex: string): Uint8Array {
 export interface RadRed41SavParseResult {
   ok: boolean;
   party: PokemonInstance[];
+  pcBox?: PokemonInstance[];
   activeSlot?: 'A' | 'B';
   saveIndex?: number;
   errorCode?: 'INVALID_FILE_SIZE' | 'NO_VALID_SAVE_SLOT' | 'EMPTY_PARTY';
   message?: string;
+}
+
+const RR41_COMPRESSED_BOX_MON_SIZE = 58;
+
+/**
+ * Decodifica uma struct CompressedPokemon (58 bytes) das PC Boxes do Radical Red 4.1 (CFRU).
+ */
+export function parseRadRed41BoxMon(
+  bytes: Uint8Array,
+  offset: number,
+  boxIndex: number,
+  slotIndex: number,
+  defaultLevel = 50,
+): PokemonInstance | null {
+  if (offset + RR41_COMPRESSED_BOX_MON_SIZE > bytes.length) return null;
+
+  const view = new DataView(bytes.buffer, bytes.byteOffset + offset, RR41_COMPRESSED_BOX_MON_SIZE);
+  const personalId = view.getUint32(0, true);
+  const speciesId = view.getUint16(0x1c, true);
+  if (personalId === 0 || speciesId === 0) return null;
+
+  const rawSpecies = tables.species[speciesId - 1]?.trim();
+  if (!rawSpecies) return null;
+
+  const ivsData = view.getUint32(0x32, true);
+  const isEgg = (ivsData >>> 30) & 0x01;
+  if (isEgg === 1) return null;
+
+  const { species, customForm } = normalizeSpeciesName(rawSpecies);
+  const heldItemId = view.getUint16(0x1e, true);
+  const item = resolveItem(heldItemId);
+
+  const rawNickname = decodeGen3Nickname(bytes, offset + 8, 10);
+  const nickname =
+    rawNickname && rawNickname.toLowerCase() !== species.toLowerCase()
+      ? rawNickname
+      : undefined;
+
+  // 4 moves empacotados em 10 bits cada a partir de 0x27 (5 bytes = 40 bits)
+  const b0 = bytes[offset + 0x27];
+  const b1 = bytes[offset + 0x28];
+  const b2 = bytes[offset + 0x29];
+  const b3 = bytes[offset + 0x2a];
+  const b4 = bytes[offset + 0x2b];
+  const moveIds = [
+    b0 | ((b1 & 0x03) << 8),
+    (b1 >>> 2) | ((b2 & 0x0f) << 6),
+    (b2 >>> 4) | ((b3 & 0x3f) << 4),
+    (b3 >>> 6) | (b4 << 2),
+  ];
+
+  const moves: string[] = [];
+  for (const mvId of moveIds) {
+    const mvName = resolveMove(mvId);
+    if (mvName) moves.push(mvName);
+  }
+
+  const evHp = view.getUint8(0x2c);
+  const evAtk = view.getUint8(0x2d);
+  const evDef = view.getUint8(0x2e);
+  const evSpe = view.getUint8(0x2f);
+  const evSpa = view.getUint8(0x30);
+  const evSpd = view.getUint8(0x31);
+
+  const ivHp = ivsData & 0x1f;
+  const ivAtk = (ivsData >>> 5) & 0x1f;
+  const ivDef = (ivsData >>> 10) & 0x1f;
+  const ivSpe = (ivsData >>> 15) & 0x1f;
+  const ivSpa = (ivsData >>> 20) & 0x1f;
+  const ivSpd = (ivsData >>> 25) & 0x1f;
+  const abilityHiddenBit = (ivsData >>> 31) & 0x01;
+
+  // Estima o nível a partir da experiência (curva Medium Fast = n^3) com clamp seguro
+  const exp = view.getUint32(0x20, true);
+  const estLevel =
+    exp > 0 ? Math.max(1, Math.min(100, Math.round(Math.cbrt(exp)))) : defaultLevel;
+
+  const ability = resolveAbility(rawSpecies, personalId, abilityHiddenBit);
+  const nature = NATURES[personalId % 25] ?? 'Hardy';
+  const hasEvs = evHp + evAtk + evDef + evSpa + evSpd + evSpe > 0;
+  const estMaxHp = Math.floor(((2 * 75 + ivHp + Math.floor(evHp / 4)) * estLevel) / 100) + estLevel + 10;
+
+  return {
+    id: `pc-b${boxIndex}-s${slotIndex}-${species.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`,
+    slot: boxIndex * 30 + slotIndex,
+    species,
+    nickname,
+    level: estLevel,
+    gender: 'N',
+    ability,
+    item,
+    nature,
+    ivs: { hp: ivHp, atk: ivAtk, def: ivDef, spa: ivSpa, spd: ivSpd, spe: ivSpe },
+    evs: { hp: evHp, atk: evAtk, def: evDef, spa: evSpa, spd: evSpd, spe: evSpe },
+    moves,
+    currentHp: estMaxHp,
+    maxHp: estMaxHp,
+    status: null,
+    boosts: createDefaultBoosts(),
+    rrFlags: {
+      minimalGrindingMode: !hasEvs,
+      isMega: species.includes('-Mega') || undefined,
+      customForm,
+    },
+  };
+}
+
+/**
+ * Extrai os Pokémon das PC Boxes (Sections 5..13) do slot ativo de um `.sav` RR 4.1.
+ */
+function parsePcBoxesFromSlot(
+  bytes: Uint8Array,
+  slotBlock: number,
+  defaultLevel: number,
+): PokemonInstance[] {
+  const sectorSlices = new Map<number, Uint8Array>();
+  for (let s = 0; s < SECTORS_PER_SLOT; s++) {
+    const offset = slotBlock * SLOT_SIZE_BYTES + s * SECTOR_SIZE_BYTES;
+    if (offset + SECTOR_SIZE_BYTES > bytes.length) continue;
+    const view = new DataView(bytes.buffer, bytes.byteOffset + offset, SECTOR_SIZE_BYTES);
+    const sectionId = view.getUint16(0x0ff4, true);
+    const signature = view.getUint32(0x0ff8, true);
+    if (signature === FIRERED_SECTOR_SIGNATURE && sectionId >= 5 && sectionId <= 13) {
+      const dataLen = sectionId === 13 ? 2000 : 3968;
+      sectorSlices.set(sectionId, bytes.subarray(offset, offset + dataLen));
+    }
+  }
+
+  let totalLen = 0;
+  for (let id = 5; id <= 13; id++) {
+    totalLen += sectorSlices.get(id)?.length ?? 0;
+  }
+  if (totalLen < 4 + RR41_COMPRESSED_BOX_MON_SIZE) return [];
+
+  const pcBuf = new Uint8Array(totalLen);
+  let cursor = 0;
+  for (let id = 5; id <= 13; id++) {
+    const slice = sectorSlices.get(id);
+    if (slice) {
+      pcBuf.set(slice, cursor);
+      cursor += slice.length;
+    }
+  }
+
+  const maxSlots = Math.floor((pcBuf.length - 4) / RR41_COMPRESSED_BOX_MON_SIZE);
+  const result: PokemonInstance[] = [];
+  for (let i = 0; i < maxSlots; i++) {
+    const mon = parseRadRed41BoxMon(
+      pcBuf,
+      4 + i * RR41_COMPRESSED_BOX_MON_SIZE,
+      Math.floor(i / 30),
+      i % 30,
+      defaultLevel,
+    );
+    if (mon) {
+      result.push(mon);
+    }
+  }
+  return result;
 }
 
 /**
@@ -422,10 +582,15 @@ export function parseRadRed41SaveBytes(bytes: Uint8Array): RadRed41SavParseResul
   );
 
   const party = parseRadRed41RawPartyBytes(partySlice, undefined, 'sav');
+  const activeBlock = bestSection.slot === 'A' ? 0 : 1;
+  const avgLevel = party.length > 0 ? party[0].level : 50;
+  const pcBox = parsePcBoxesFromSlot(bytes, activeBlock, avgLevel);
+
   if (party.length === 0) {
     return {
       ok: false,
       party: [],
+      pcBox,
       activeSlot: bestSection.slot,
       saveIndex: bestSection.saveIndex,
       errorCode: 'EMPTY_PARTY',
@@ -436,6 +601,7 @@ export function parseRadRed41SaveBytes(bytes: Uint8Array): RadRed41SavParseResul
   return {
     ok: true,
     party,
+    pcBox,
     activeSlot: bestSection.slot,
     saveIndex: bestSection.saveIndex,
   };

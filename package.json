@@ -8,16 +8,14 @@
     "apps/*"
   ],
   "scripts": {
-    "dev": "concurrently -n BRIDGE,WEB -c cyan,magenta \"npm run dev -w @rr41/bridge\" \"npm run dev -w @rr41/web\"",
-    "dev:sim": "concurrently -n BRIDGE,WEB,SIM -c cyan,magenta,yellow \"npm run dev -w @rr41/bridge\" \"npm run dev -w @rr41/web\" \"npm run sim -w @rr41/bridge\"",
-    "dev:bridge": "npm run dev -w @rr41/bridge",
-    "dev:web": "npm run dev -w @rr41/web",
-    "sim": "npm run sim -w @rr41/bridge",
-    "build": "npm run build -w @rr41/shared && npm run build -w @rr41/bridge && npm run build -w @rr41/web",
-    "typecheck": "npm run typecheck -w @rr41/shared && npm run typecheck -w @rr41/bridge && npm run typecheck -w @rr41/web"
+    "dev": "npm run dev -w @rr41/web",
+    "build": "npm run build -w @rr41/shared && npm run build -w @rr41/web",
+    "typecheck": "npm run typecheck -w @rr41/shared && npm run typecheck -w @rr41/web",
+    "test": "vitest run",
+    "test:watch": "vitest"
   },
   "devDependencies": {
-    "concurrently": "^9.1.2",
-    "typescript": "^5.7.3"
+    "typescript": "^5.7.3",
+    "vitest": "^5.1.2"
   }
 }

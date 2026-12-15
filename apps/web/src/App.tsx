@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { ClipboardPaste } from 'lucide-react';
+import { ClipboardPaste, Skull, X } from 'lucide-react';
 import type { StarterType } from '@rr41/shared';
 import { FieldControlsBar } from './components/calc/FieldControlsBar';
 import { Matrix6v6View } from './components/calc/Matrix6v6View';
@@ -12,9 +12,15 @@ import { BossSidebar } from './components/layout/BossSidebar';
 import { LivePartyBar } from './components/layout/LivePartyBar';
 import { ImportPartyModal } from './components/modals/ImportPartyModal';
 import { ManageBossesModal } from './components/modals/ManageBossesModal';
+import { PcBoxModal } from './components/modals/PcBoxModal';
+import { RunSettingsModal } from './components/modals/RunSettingsModal';
+import { NuzlockePage } from './components/nuzlocke/NuzlockePage';
+import { WebEmulatorPanel, type LiveRamTelemetry } from './components/emulator/WebEmulatorPanel';
 import { useBattleState } from './hooks/useBattleState';
 import { useBossProgress } from './hooks/useBossProgress';
+import { useNuzlockeTracker } from './hooks/useNuzlockeTracker';
 import { usePartySync } from './hooks/usePartySync';
+import { useRunSettings } from './hooks/useRunSettings';
 import { useTheme } from './hooks/useTheme';
 import { SpriteImage } from './components/common/SpriteImage';
 import { getPokemonSpriteCandidates } from './utils/sprites';
@@ -33,16 +39,29 @@ function loadInitialStarter(): StarterType | null {
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
+  const {
+    settings: runSettings,
+    toggleHardcoreMode,
+    toggleMinimalGrindingMode,
+    toggleNuzlockeMode,
+  } = useRunSettings();
 
   const {
     party,
-    connectionStatus,
+    pcBox,
     source,
     lastSyncAt,
     lastNote,
     applyShowdownParty,
     applySavFile,
+    applySavBytes,
+    applyRawRamParty,
     clearParty,
+    importShowdownToBox,
+    savePartyToBox,
+    putBoxMonIntoParty,
+    removeFromBox,
+    clearBox,
   } = usePartySync();
 
   const {
@@ -55,7 +74,7 @@ export function App() {
     importBossesJson,
     exportBossesJson,
     resetCustomBosses,
-  } = useBossProgress();
+  } = useBossProgress(runSettings.hardcoreMode);
 
   const [playerStarter, setPlayerStarter] = useState<StarterType | null>(() =>
     loadInitialStarter(),
@@ -92,6 +111,11 @@ export function App() {
   const [viewMode, setViewMode] = useState<CalcViewMode>('1v1');
   const [isImportPartyOpen, setIsImportPartyOpen] = useState(false);
   const [isManageBossesOpen, setIsManageBossesOpen] = useState(false);
+  const [isPcBoxOpen, setIsPcBoxOpen] = useState(false);
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isWebEmuOpen, setIsWebEmuOpen] = useState(false);
+  const [isNuzlockePageOpen, setIsNuzlockePageOpen] = useState(false);
+  const [liveTelemetry, setLiveTelemetry] = useState<LiveRamTelemetry | null>(null);
 
   // Se o boss atualmente selecionado for excluído pelo filtro de inicial, muda para o primeiro compatível
   useEffect(() => {
@@ -128,8 +152,30 @@ export function App() {
     setSideHpPercent,
     setSideStatus,
     setSideBoost,
+    setSideMeta,
     resetFighterOverride,
   } = useBattleState(activeBoss);
+
+  const {
+    encounters: nuzlockeEncounters,
+    recentDeathBanner,
+    dismissDeathBanner,
+    setRouteEncounter,
+    removeRouteEncounter,
+    resetNuzlocke,
+  } = useNuzlockeTracker(
+    runSettings.nuzlockeMode,
+    party,
+    pcBox,
+    liveTelemetry,
+    activeBoss?.name,
+  );
+
+  useEffect(() => {
+    if (!runSettings.nuzlockeMode && isNuzlockePageOpen) {
+      setIsNuzlockePageOpen(false);
+    }
+  }, [runSettings.nuzlockeMode, isNuzlockePageOpen]);
 
   const selectedPlayerMon = party[selectedPlayerIdx] ?? party[0];
 
@@ -147,6 +193,15 @@ export function App() {
         color: 'var(--text-primary)',
       }}
     >
+      {/* Painel esquerdo opcional: mGBA Web lado a lado (~2/5 da tela) */}
+      <WebEmulatorPanel
+        isOpen={isWebEmuOpen}
+        onClose={() => setIsWebEmuOpen(false)}
+        onSyncSaveBytes={applySavBytes}
+        onSyncRawRam={applyRawRamParty}
+        onLiveTelemetry={setLiveTelemetry}
+      />
+
       {/* Área 1: Sidebar Esquerda (Progressão da Run) */}
       <BossSidebar
         bosses={visibleBosses}
@@ -167,18 +222,57 @@ export function App() {
           party={party}
           selectedPlayerIndex={selectedPlayerIdx}
           onSelectPlayerIndex={setSelectedPlayerIdx}
-          connectionStatus={connectionStatus}
           source={source}
           lastSyncAt={lastSyncAt}
           lastNote={lastNote}
           levelCap={activeBoss?.levelCap ?? 100}
+          boxCount={pcBox.length}
+          isWebEmuOpen={isWebEmuOpen}
+          nuzlockeEnabled={runSettings.nuzlockeMode}
+          isNuzlockePageOpen={isNuzlockePageOpen}
           onOpenImportParty={() => setIsImportPartyOpen(true)}
+          onOpenPcBox={() => setIsPcBoxOpen(true)}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          onToggleNuzlockePage={() => setIsNuzlockePageOpen((v) => !v)}
+          onToggleWebEmu={() => setIsWebEmuOpen((v) => !v)}
           onUploadSav={applySavFile}
           onClearParty={clearParty}
         />
 
         <main className="flex-1 overflow-y-auto px-6 py-5">
-          {activeBoss ? (
+          {recentDeathBanner && (
+            <div
+              className="mx-auto mb-4 flex max-w-[1440px] items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-xs font-bold"
+              style={{
+                backgroundColor: 'var(--danger-bg)',
+                borderColor: 'var(--danger-border)',
+                color: 'var(--danger-text)',
+              }}
+            >
+              <span className="inline-flex items-center gap-2">
+                <Skull className="h-4 w-4" />
+                {recentDeathBanner}
+              </span>
+              <button
+                type="button"
+                onClick={dismissDeathBanner}
+                className="rounded p-0.5 hover:opacity-75"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
+          {runSettings.nuzlockeMode && isNuzlockePageOpen ? (
+            <NuzlockePage
+              encounters={nuzlockeEncounters}
+              liveWildMon={liveTelemetry?.wildMon ?? null}
+              currentRoute={liveTelemetry?.currentRoute ?? null}
+              onSetEncounter={setRouteEncounter}
+              onRemoveEncounter={removeRouteEncounter}
+              onResetNuzlocke={resetNuzlocke}
+            />
+          ) : activeBoss ? (
             <div className="mx-auto max-w-[1440px] space-y-5">
               <WorkspaceHeader
                 boss={activeBoss}
@@ -207,9 +301,11 @@ export function App() {
                         ? bossOverrides[activeBoss.team[selectedBossMonIdx].id]
                         : undefined
                     }
+                    compactLayout={isWebEmuOpen}
                     onChangeHpPercent={setSideHpPercent}
                     onChangeStatus={setSideStatus}
                     onChangeBoost={setSideBoost}
+                    onChangeMeta={setSideMeta}
                     onResetOverride={resetFighterOverride}
                   />
                 ) : (
@@ -354,6 +450,31 @@ export function App() {
         defaultLevel={activeBoss?.levelCap ?? 27}
         onClose={() => setIsImportPartyOpen(false)}
         onImport={applyShowdownParty}
+      />
+
+      <PcBoxModal
+        isOpen={isPcBoxOpen}
+        pcBox={pcBox}
+        party={party}
+        selectedSlotIndex={selectedPlayerIdx}
+        defaultLevel={activeBoss?.levelCap ?? 27}
+        targetBossMon={activeBoss?.team[selectedBossMonIdx] ?? activeBoss?.team[0] ?? null}
+        field={field}
+        onClose={() => setIsPcBoxOpen(false)}
+        onSavePartyToBox={savePartyToBox}
+        onImportShowdownToBox={importShowdownToBox}
+        onPutIntoParty={putBoxMonIntoParty}
+        onRemoveFromBox={removeFromBox}
+        onClearBox={clearBox}
+      />
+
+      <RunSettingsModal
+        isOpen={isSettingsOpen}
+        settings={runSettings}
+        onClose={() => setIsSettingsOpen(false)}
+        onToggleHardcore={toggleHardcoreMode}
+        onToggleMgm={toggleMinimalGrindingMode}
+        onToggleNuzlocke={toggleNuzlockeMode}
       />
 
       <ManageBossesModal

@@ -26,6 +26,8 @@ export interface ParseShowdownOptions {
   defaultLevel?: number;
   idPrefix?: string;
   minimalGrindingMode?: boolean;
+  /** Limite máximo de Pokémon a extrair (padrão: 6 para party; use Infinity para PC Box). */
+  maxCount?: number;
 }
 
 function parseStatSpread(raw: string, base: StatsTable): StatsTable {
@@ -96,6 +98,7 @@ export function parseShowdownTeam(
   const defaultLevel = options.defaultLevel ?? 50;
   const idPrefix = options.idPrefix ?? 'mon';
   const minimalGrindingMode = options.minimalGrindingMode ?? true;
+  const maxCount = options.maxCount ?? 6;
 
   const normalized = input.replace(/\r\n/g, '\n').trim();
   if (!normalized) return [];
@@ -107,7 +110,7 @@ export function parseShowdownTeam(
 
   const team: PokemonInstance[] = [];
 
-  for (let idx = 0; idx < blocks.length && team.length < 6; idx++) {
+  for (let idx = 0; idx < blocks.length && team.length < maxCount; idx++) {
     const lines = blocks[idx]
       .split('\n')
       .map((line) => line.trim())

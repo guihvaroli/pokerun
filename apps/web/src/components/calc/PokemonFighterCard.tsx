@@ -1,4 +1,5 @@
-import { RotateCcw } from 'lucide-react';
+import { useState } from 'react';
+import { Pencil, RotateCcw, Sparkles } from 'lucide-react';
 import type {
   BoostableStat,
   PokemonInstance,
@@ -22,11 +23,47 @@ interface PokemonFighterCardProps {
   moves: MoveCalcSummary[];
   overrideNote?: string;
   hasManualOverride: boolean;
+  isCrit: boolean;
+  onToggleCrit: () => void;
   onChangeHpPercent: (pct: number) => void;
   onChangeStatus: (status: StatusCondition) => void;
   onChangeBoost: (stat: BoostableStat, stage: number) => void;
+  onChangeMeta: (patch: { item?: string; nature?: string; ability?: string }) => void;
   onResetOverride: () => void;
 }
+
+const NATURES = [
+  'Hardy', 'Lonely', 'Brave', 'Adamant', 'Naughty',
+  'Bold', 'Docile', 'Relaxed', 'Impish', 'Lax',
+  'Timid', 'Hasty', 'Serious', 'Jolly', 'Naive',
+  'Modest', 'Mild', 'Quiet', 'Bashful', 'Rash',
+  'Calm', 'Gentle', 'Sassy', 'Careful', 'Quirky',
+] as const;
+
+const COMMON_HARDCORE_ITEMS = [
+  'Choice Scarf',
+  'Choice Band',
+  'Choice Specs',
+  'Life Orb',
+  'Focus Sash',
+  'Leftovers',
+  'Assault Vest',
+  'Eviolite',
+  'Heavy-Duty Boots',
+  'Expert Belt',
+  'Sitrus Berry',
+  'Weakness Policy',
+  'Rocky Helmet',
+  'Air Balloon',
+  'Booster Energy',
+  'Loaded Dice',
+  'Muscle Band',
+  'Wise Glasses',
+  'Safety Goggles',
+  'Black Sludge',
+  'Toxic Orb',
+  'Flame Orb',
+] as const;
 
 const BOOST_STATS: Array<[BoostableStat, string]> = [
   ['atk', 'Atk'],
@@ -59,11 +96,16 @@ export function PokemonFighterCard({
   moves,
   overrideNote,
   hasManualOverride,
+  isCrit,
+  onToggleCrit,
   onChangeHpPercent,
   onChangeStatus,
   onChangeBoost,
+  onChangeMeta,
   onResetOverride,
 }: PokemonFighterCardProps) {
+  const [editingMeta, setEditingMeta] = useState(false);
+  const itemDatalistId = `rr41-items-${side}-${mon.id}`;
   const hpPct =
     realMaxHp > 0
       ? Math.max(0, Math.min(100, Math.round((realCurrentHp / realMaxHp) * 100)))
@@ -148,22 +190,153 @@ export function PokemonFighterCard({
             </div>
           </div>
 
-          {hasManualOverride && (
+          <div className="flex shrink-0 items-center gap-1.5">
             <button
               type="button"
-              onClick={onResetOverride}
-              className="inline-flex shrink-0 items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition hover:opacity-80"
-              style={{
-                backgroundColor: 'var(--bg-subtle)',
-                borderColor: 'var(--border-default)',
-                color: 'var(--text-secondary)',
-              }}
+              onClick={onToggleCrit}
+              title="Simular Critical Hit (1.5x, ignora screens e drops ofensivos / boosts defensivos)"
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-bold transition hover:opacity-85"
+              style={
+                isCrit
+                  ? {
+                      backgroundColor: 'var(--danger-bg)',
+                      borderColor: 'var(--danger-border)',
+                      color: 'var(--danger-text)',
+                    }
+                  : {
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-default)',
+                      color: 'var(--text-secondary)',
+                    }
+              }
             >
-              <RotateCcw className="h-3 w-3" />
-              Limpar
+              <Sparkles className="h-3 w-3" />
+              {isCrit ? 'Crit ON' : 'Crit'}
             </button>
-          )}
+
+            <button
+              type="button"
+              onClick={() => setEditingMeta((v) => !v)}
+              title="Editar Item, Nature ou Ability temporariamente"
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition hover:opacity-85"
+              style={
+                editingMeta
+                  ? {
+                      backgroundColor: 'var(--accent-soft)',
+                      borderColor: 'var(--accent)',
+                      color: 'var(--accent-text)',
+                    }
+                  : {
+                      backgroundColor: 'var(--bg-subtle)',
+                      borderColor: 'var(--border-default)',
+                      color: 'var(--text-secondary)',
+                    }
+              }
+            >
+              <Pencil className="h-3 w-3" />
+              Editar
+            </button>
+
+            {hasManualOverride && (
+              <button
+                type="button"
+                onClick={onResetOverride}
+                className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition hover:opacity-80"
+                style={{
+                  backgroundColor: 'var(--bg-subtle)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-secondary)',
+                }}
+              >
+                <RotateCcw className="h-3 w-3" />
+                Limpar
+              </button>
+            )}
+          </div>
         </div>
+
+        {editingMeta && (
+          <div
+            className="mt-2.5 grid grid-cols-1 gap-2 rounded-lg border p-2.5 sm:grid-cols-3"
+            style={{
+              backgroundColor: 'var(--bg-app)',
+              borderColor: 'var(--border-default)',
+            }}
+          >
+            <label className="flex flex-col gap-1">
+              <span
+                className="text-[10px] font-bold tracking-wider uppercase"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Item
+              </span>
+              <input
+                type="text"
+                list={itemDatalistId}
+                value={mon.item ?? ''}
+                placeholder="Sem item"
+                onChange={(e) => onChangeMeta({ item: e.target.value })}
+                className="w-full rounded border px-2 py-1 text-xs focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+              <datalist id={itemDatalistId}>
+                {COMMON_HARDCORE_ITEMS.map((it) => (
+                  <option key={it} value={it} />
+                ))}
+              </datalist>
+            </label>
+
+            <label className="flex flex-col gap-1">
+              <span
+                className="text-[10px] font-bold tracking-wider uppercase"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Nature
+              </span>
+              <select
+                value={mon.nature}
+                onChange={(e) => onChangeMeta({ nature: e.target.value })}
+                className="w-full rounded border px-2 py-1 text-xs focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                {NATURES.map((nat) => (
+                  <option key={nat} value={nat}>
+                    {nat}
+                  </option>
+                ))}
+              </select>
+            </label>
+
+            <label className="flex flex-col gap-1">
+              <span
+                className="text-[10px] font-bold tracking-wider uppercase"
+                style={{ color: 'var(--text-muted)' }}
+              >
+                Ability
+              </span>
+              <input
+                type="text"
+                value={mon.ability}
+                placeholder="Ability"
+                onChange={(e) => onChangeMeta({ ability: e.target.value })}
+                className="w-full rounded border px-2 py-1 text-xs focus:outline-none"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-primary)',
+                }}
+              />
+            </label>
+          </div>
+        )}
 
         {overrideNote && (
           <p

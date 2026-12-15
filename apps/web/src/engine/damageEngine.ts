@@ -9,6 +9,8 @@ import {
   getCustomAbilityEffect,
   getSpeciesOverride,
   mergeBaseStats,
+  normalizeCalcItem,
+  resolveCalcAbility,
   type PokemonTypeName,
 } from './rr41Overrides';
 import { compareSpeed, type SpeedComparison, type SpeedRelation } from './speedEngine';
@@ -118,6 +120,31 @@ function buildCalcField(
   });
 }
 
+const WONDER_ROOM_NATURE_SWAP: Record<string, string> = {
+  // +Def -> +SpD
+  Bold: 'Calm',
+  Impish: 'Careful',
+  Relaxed: 'Sassy',
+  Lax: 'Gentle',
+  // +SpD -> +Def
+  Calm: 'Bold',
+  Careful: 'Impish',
+  Sassy: 'Relaxed',
+  Gentle: 'Lax',
+  // -Def -> -SpD
+  Lonely: 'Naughty',
+  Mild: 'Rash',
+  Hasty: 'Naive',
+  // -SpD -> -Def
+  Naughty: 'Lonely',
+  Rash: 'Mild',
+  Naive: 'Hasty',
+};
+
+function swapNatureForWonderRoom(nature: string): string {
+  return WONDER_ROOM_NATURE_SWAP[nature] ?? nature;
+}
+
 function buildCalcPokemon(
   mon: PokemonInstance,
   swapDefForWonderRoom: boolean,
@@ -133,7 +160,8 @@ function buildCalcPokemon(
     appliedNotes.push(`${mon.ability}: ${customAbility.description}`);
   }
 
-  const effectiveAbility = customAbility?.calcFallbackAbility ?? (mon.ability || undefined);
+  const effectiveAbility = resolveCalcAbility(mon.species, mon.ability);
+  const effectiveItem = normalizeCalcItem(mon.item);
   const baseSpecie = gen9.species.get(toID(mon.species));
   const mergedBaseStats =
     speciesOverride?.baseStats && baseSpecie
@@ -144,7 +172,7 @@ function buildCalcPokemon(
   const baseCalcMon = new Pokemon(gen9, mon.species, {
     level: mon.level,
     ability: effectiveAbility,
-    item: mon.item || undefined,
+    item: effectiveItem,
     nature: mon.nature,
     ivs: mon.ivs,
     evs: mon.evs,
@@ -165,7 +193,7 @@ function buildCalcPokemon(
   const realCurrentHp =
     mon.currentHp <= 0 ? 0 : Math.max(1, Math.round(realMaxHp * hpRatio));
 
-  // Suporte explícito a Wonder Room: troca Def e SpD efetivos no defensor
+  // Suporte explícito a Wonder Room: troca Def e SpD efetivos (incluindo Nature) no defensor
   if (swapDefForWonderRoom) {
     const swappedBase = {
       ...baseCalcMon.species.baseStats,
@@ -175,8 +203,8 @@ function buildCalcPokemon(
     const swappedMon = new Pokemon(gen9, mon.species, {
       level: mon.level,
       ability: effectiveAbility,
-      item: mon.item || undefined,
-      nature: mon.nature,
+      item: effectiveItem,
+      nature: swapNatureForWonderRoom(mon.nature),
       ivs: { ...mon.ivs, def: mon.ivs.spd, spd: mon.ivs.def },
       evs: { ...mon.evs, def: mon.evs.spd, spd: mon.evs.def },
       boosts: { ...mon.boosts, def: mon.boosts.spd, spd: mon.boosts.def },
@@ -205,6 +233,7 @@ function computeSingleMove(
   moveName: string,
   field: HardcoreFieldCondition,
   attackerIsPlayer: boolean,
+  isCrit = false,
 ): MoveCalcSummary {
   const wonderRoom = field.pseudoWeather.wonderRoom.active;
   const { pokemon: attacker, appliedNotes: atkNotes } = buildCalcPokemon(
@@ -225,7 +254,7 @@ function computeSingleMove(
 
   let move: Move;
   try {
-    move = new Move(gen9, moveName);
+    move = new Move(gen9, moveName, isCrit ? { isCrit: true } : undefined);
   } catch {
     return {
       moveName,
@@ -277,10 +306,17 @@ function computeSingleMove(
     const result = calculate(gen9, attacker, defender, move, calcField);
     let [minDmg, maxDmg] = result.range();
 
-    // Aplica multiplicadores de abilities exclusivas do Radical Red 4.1 (ex: Feline Prowess, Sage Power)
-    const customAbility = getCustomAbilityEffect(attackerMon.ability);
-    const customMult = customAbility?.damageMultiplier;
-    let usedCustomScale = false;
+    // Extrai os 16 rolls reais do @smogon/calc para cálculo exato de chance de OHKO
+    const rawDamage = result.damage;
+    let rolls: number[] = Array.isArray(rawDamage)
+      ? rawDamage.map((d) => (Array.isArray(d) ? d.reduce((a, b) => a + b, 0) : d))
+      : [typeof rawDamage === 'number' ? rawDamage : minDmg];
+
+    let totalCustomFactor = 1;
+
+    // Aplica multiplicadores de abilities ofensivas exclusivas do RR 4.1
+    const atkCustomAbility = getCustomAbilityEffect(attackerMon.ability);
+    const customMult = atkCustomAbility?.damageMultiplier;
     if (customMult) {
       const catMatches =
         !customMult.category ||
@@ -289,12 +325,38 @@ function computeSingleMove(
       const typeMatches =
         !customMult.moveTypes ||
         customMult.moveTypes.includes(move.type as PokemonTypeName);
+      const moveMatches =
+        !customMult.moveNames ||
+        customMult.moveNames.includes(move.name.toLowerCase());
 
-      if (catMatches && typeMatches) {
-        minDmg = Math.floor(minDmg * customMult.factor);
-        maxDmg = Math.floor(maxDmg * customMult.factor);
-        usedCustomScale = true;
+      if (catMatches && typeMatches && moveMatches) {
+        totalCustomFactor *= customMult.factor;
       }
+    }
+
+    // Aplica multiplicadores de abilities defensivas exclusivas do RR 4.1 (ex: Primal Armor)
+    const defCustomAbility = getCustomAbilityEffect(defenderMon.ability);
+    if (defCustomAbility?.defenderSuperEffectiveMultiplier !== undefined) {
+      const typeEntry = gen9.types.get(toID(move.type));
+      if (typeEntry) {
+        let effectiveness = 1;
+        for (const defType of defender.types) {
+          const eff = typeEntry.effectiveness[defType];
+          if (typeof eff === 'number') {
+            effectiveness *= eff;
+          }
+        }
+        if (effectiveness > 1) {
+          totalCustomFactor *= defCustomAbility.defenderSuperEffectiveMultiplier;
+        }
+      }
+    }
+
+    const usedCustomScale = totalCustomFactor !== 1;
+    if (usedCustomScale) {
+      rolls = rolls.map((r) => Math.floor(r * totalCustomFactor));
+      minDmg = rolls.length > 0 ? Math.min(...rolls) : Math.floor(minDmg * totalCustomFactor);
+      maxDmg = rolls.length > 0 ? Math.max(...rolls) : Math.floor(maxDmg * totalCustomFactor);
     }
 
     const minPercent = round1((minDmg / defenderMaxHp) * 100);
@@ -314,15 +376,14 @@ function computeSingleMove(
     if (maxDmg === 0) {
       koText = 'Imune / 0 dano';
     } else if (usedCustomScale) {
-      // Cálculo determinístico de KO baseado no range ajustado pela ability customizada RR 4.1
+      // Cálculo exato de KO baseado nos 16 rolls reais ajustados pela ability customizada RR 4.1
       if (minDmg >= defenderCurHp) {
         koText = 'guaranteed OHKO';
         hitsToKo = 1;
         ohkoChancePercent = 100;
       } else if (maxDmg >= defenderCurHp) {
-        const span = Math.max(1, maxDmg - minDmg + 1);
-        const lethalRolls = maxDmg - defenderCurHp + 1;
-        ohkoChancePercent = round1(Math.min(100, Math.max(0, (lethalRolls / span) * 100)));
+        const lethalCount = rolls.filter((r) => r >= defenderCurHp).length;
+        ohkoChancePercent = round1((lethalCount / Math.max(1, rolls.length)) * 100);
         koText = `${ohkoChancePercent}% chance to OHKO`;
         hitsToKo = 1;
       } else if (minDmg * 2 >= defenderCurHp) {
@@ -423,20 +484,30 @@ export function getRealMaxHp(mon: PokemonInstance): number {
   }
 }
 
+export interface OneVsOneOptions {
+  playerCrit?: boolean;
+  bossCrit?: boolean;
+}
+
 export function calculateOneVsOne(
   playerMon: PokemonInstance,
   bossMon: PokemonInstance,
   field: HardcoreFieldCondition,
+  options: OneVsOneOptions = {},
 ): OneVsOneMatchup {
   const { pokemon: calcPlayer } = buildCalcPokemon(playerMon, false);
   const { pokemon: calcBoss } = buildCalcPokemon(bossMon, false);
 
   const playerMoves = playerMon.moves
     .slice(0, 4)
-    .map((m) => computeSingleMove(playerMon, bossMon, m, field, true));
+    .map((m) =>
+      computeSingleMove(playerMon, bossMon, m, field, true, Boolean(options.playerCrit)),
+    );
   const bossMoves = bossMon.moves
     .slice(0, 4)
-    .map((m) => computeSingleMove(bossMon, playerMon, m, field, false));
+    .map((m) =>
+      computeSingleMove(bossMon, playerMon, m, field, false, Boolean(options.bossCrit)),
+    );
 
   const speed = compareSpeed(playerMon, bossMon, field);
 

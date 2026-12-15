@@ -15,6 +15,9 @@ export interface FighterOverride {
   hpPercent?: number;
   status?: StatusCondition;
   boosts?: BoostsTable;
+  item?: string;
+  nature?: string;
+  ability?: string;
 }
 
 export function applyFighterOverride(
@@ -34,6 +37,9 @@ export function applyFighterOverride(
     currentHp,
     status: override.status !== undefined ? override.status : mon.status,
     boosts: override.boosts ? { ...override.boosts } : { ...mon.boosts },
+    item: override.item !== undefined ? (override.item.trim() || undefined) : mon.item,
+    nature: override.nature !== undefined ? override.nature : mon.nature,
+    ability: override.ability !== undefined ? override.ability : mon.ability,
   };
 }
 
@@ -150,6 +156,24 @@ export function useBattleState(activeBoss: TrainerBattle | null) {
     [],
   );
 
+  const setSideMeta = useCallback(
+    (
+      side: 'player' | 'boss',
+      monId: string,
+      patch: { item?: string; nature?: string; ability?: string },
+    ) => {
+      const setter = side === 'player' ? setPlayerOverrides : setBossOverrides;
+      setter((prev) => ({
+        ...prev,
+        [monId]: {
+          ...prev[monId],
+          ...patch,
+        },
+      }));
+    },
+    [],
+  );
+
   const resetFighterOverride = useCallback((side: 'player' | 'boss', monId: string) => {
     const setter = side === 'player' ? setPlayerOverrides : setBossOverrides;
     setter((prev) => {
@@ -169,6 +193,7 @@ export function useBattleState(activeBoss: TrainerBattle | null) {
     setSideHpPercent,
     setSideStatus,
     setSideBoost,
+    setSideMeta,
     resetFighterOverride,
   };
 }
