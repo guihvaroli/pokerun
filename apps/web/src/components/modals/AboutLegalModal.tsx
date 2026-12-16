@@ -147,25 +147,10 @@ export function AboutLegalModal({
                   className="text-xs font-bold"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  Emulador Web — mGBA (MPL-2.0)
+                  {t('aboutEmuTitle')}
                 </h3>
-                <p className="mt-1">
-                  O emulador integrado é alimentado pelo{' '}
-                  <strong style={{ color: 'var(--text-primary)' }}>mGBA</strong>{' '}
-                  (criado por Jeffrey Pfau) e seu port WebAssembly{' '}
-                  <code className="font-mono">thenick775/mgba</code>, licenciados
-                  sob a{' '}
-                  <strong style={{ color: 'var(--text-primary)' }}>
-                    Mozilla Public License 2.0 (MPL-2.0)
-                  </strong>
-                  .
-                </p>
-                <p className="mt-1.5">
-                  Em conformidade com a Seção 3.2 da MPL-2.0, o patch de leitura
-                  de barramento de memória (<code className="font-mono">readBus8</code>{' '}
-                  / <code className="font-mono">readRamRange</code>) e o texto
-                  integral da licença estão disponíveis publicamente:
-                </p>
+                <p className="mt-1">{t('aboutEmuDesc1')}</p>
+                <p className="mt-1.5">{t('aboutEmuDesc2')}</p>
                 <div className="mt-2 flex flex-wrap gap-3">
                   <a
                     href="https://www.mozilla.org/en-US/MPL/2.0/"
@@ -174,7 +159,7 @@ export function AboutLegalModal({
                     className="inline-flex items-center gap-1 font-semibold underline"
                     style={{ color: 'var(--accent-text)' }}
                   >
-                    Texto oficial MPL-2.0
+                    {t('aboutMplOfficialLink')}
                     <ExternalLink className="h-3 w-3" />
                   </a>
                   <a
@@ -184,7 +169,7 @@ export function AboutLegalModal({
                     className="inline-flex items-center gap-1 font-semibold underline"
                     style={{ color: 'var(--accent-text)' }}
                   >
-                    Código-fonte modificado &amp; Patch
+                    {t('aboutModifiedSourceLink')}
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
@@ -201,15 +186,9 @@ export function AboutLegalModal({
                   className="text-xs font-bold"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  Motor de Dano — @smogon/calc (MIT)
+                  {t('aboutCalcTitle')}
                 </h3>
-                <p className="mt-1">
-                  Os cálculos base de dano utilizam{' '}
-                  <code className="font-mono">@smogon/calc</code> sob licença{' '}
-                  <strong style={{ color: 'var(--text-primary)' }}>MIT</strong>,
-                  com overrides customizados para mecânicas e abilities do
-                  Radical Red 4.1.
-                </p>
+                <p className="mt-1">{t('aboutCalcDesc')}</p>
               </div>
 
               <div
@@ -223,16 +202,9 @@ export function AboutLegalModal({
                   className="text-xs font-bold"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  Aviso Legal / Não-Afiliação
+                  {t('aboutDisclaimerTitle')}
                 </h3>
-                <p className="mt-1">
-                  Este projeto é uma ferramenta independente criada por fãs. Não é
-                  afiliado, patrocinado ou endossado pela Nintendo, Creatures
-                  Inc., GAME FREAK Inc. ou pelos criadores das ROM hacks. Nenhuma
-                  ROM <code className="font-mono">.gba</code> ou arquivo protegido
-                  por direitos autorais é hospedado ou distribuído por este site —
-                  o usuário fornece seus próprios arquivos localmente.
-                </p>
+                <p className="mt-1">{t('aboutDisclaimerDesc')}</p>
               </div>
             </>
           )}
@@ -250,14 +222,9 @@ export function AboutLegalModal({
                   className="text-xs font-bold"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  Processamento 100% Local (ROMs e Saves)
+                  {t('privacyLocalTitle')}
                 </h3>
-                <p className="mt-1">
-                  Todas as ROMs (<code className="font-mono">.gba</code>), saves (
-                  <code className="font-mono">.sav</code>), save states e leituras
-                  de RAM rodam inteiramente no seu navegador via WebAssembly.
-                  Nenhum arquivo de jogo é enviado para nossos servidores.
-                </p>
+                <p className="mt-1">{t('privacyLocalDesc')}</p>
               </div>
 
               <div
@@ -271,17 +238,9 @@ export function AboutLegalModal({
                   className="text-xs font-bold"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  Armazenamento Local &amp; Cookies
+                  {t('privacyStorageTitle')}
                 </h3>
-                <p className="mt-1">
-                  Seu progresso de bosses, PC Box, tracker de Nuzlocke e
-                  configurações ficam salvos localmente no{' '}
-                  <code className="font-mono">localStorage</code> e{' '}
-                  <code className="font-mono">IndexedDB</code> do seu dispositivo.
-                  Cookies ou métricas agregadas de uso podem ser utilizados
-                  futuramente para análise de desempenho e exibição de anúncios não
-                  intrusivos em conformidade com LGPD/GDPR.
-                </p>
+                <p className="mt-1">{t('privacyStorageDesc')}</p>
               </div>
 
               <div
@@ -295,14 +254,9 @@ export function AboutLegalModal({
                   className="text-xs font-bold"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  Termos de Uso
+                  {t('privacyTermsTitle')}
                 </h3>
-                <p className="mt-1">
-                  O software é fornecido &ldquo;como está&rdquo;, sem garantias.
-                  Você é integralmente responsável por possuir legalmente os
-                  arquivos que carrega no emulador web e por realizar backups
-                  periódicos do seu <code className="font-mono">.sav</code>.
-                </p>
+                <p className="mt-1">{t('privacyTermsDesc')}</p>
               </div>
             </>
           )}
@@ -318,9 +272,7 @@ export function AboutLegalModal({
                     color: 'var(--accent-text)',
                   }}
                 >
-                  <strong>{focusRomName}</strong> está no roadmap de expansão
-                  Multi-ROM! Apoie o projeto para ajudar a priorizar o suporte
-                  completo de offsets de RAM, treinadores e overrides.
+                  {t('supportComingSoonBanner', { rom: focusRomName })}
                 </div>
               )}
 
@@ -335,13 +287,9 @@ export function AboutLegalModal({
                   className="text-xs font-bold"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  Ferramenta Base 100% Gratuita
+                  {t('supportFreeTitle')}
                 </h3>
-                <p className="mt-1">
-                  Calculadora, Emulador Web com RAM ao vivo, PC Box tática,
-                  Nuzlocke Tracker e OBS Overlay são e continuarão gratuitos para
-                  toda a comunidade.
-                </p>
+                <p className="mt-1">{t('supportFreeDesc')}</p>
               </div>
 
               <div
@@ -355,21 +303,12 @@ export function AboutLegalModal({
                   className="text-xs font-bold"
                   style={{ color: 'var(--text-primary)' }}
                 >
-                  Roadmap Comunitário &amp; Recursos Pro Futuros
+                  {t('supportRoadmapTitle')}
                 </h3>
                 <ul className="mt-1.5 list-disc space-y-1 pl-4">
-                  <li>
-                    Suporte Multi-ROM: <strong>Emerald Imperium</strong> e{' '}
-                    <strong>Run &amp; Bun</strong>
-                  </li>
-                  <li>
-                    <strong>Cloud Save Sync:</strong> jogue no PC e continue a
-                    mesma run no celular com histórico automático
-                  </li>
-                  <li>
-                    <strong>Zero Ads</strong> e temas extras para OBS Streamer
-                    Overlay
-                  </li>
+                  <li>{t('supportRoadmapItem1')}</li>
+                  <li>{t('supportRoadmapItem2')}</li>
+                  <li>{t('supportRoadmapItem3')}</li>
                 </ul>
               </div>
 
@@ -386,7 +325,7 @@ export function AboutLegalModal({
                     }}
                   >
                     <Heart className="h-3.5 w-3.5" />
-                    Apoiar no Ko-fi
+                    {t('supportKofiBtn')}
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
@@ -403,7 +342,7 @@ export function AboutLegalModal({
                     }}
                   >
                     <Heart className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                    Apoiar no Patreon
+                    {t('supportPatreonBtn')}
                     <ExternalLink className="h-3 w-3" />
                   </a>
                 )}
@@ -415,7 +354,7 @@ export function AboutLegalModal({
                       borderColor: 'var(--border-default)',
                     }}
                   >
-                    <span>Em breve — acompanhe no GitHub</span>
+                    <span>{t('supportSoonGithub')}</span>
                     <a
                       href="https://github.com/guihvaroli/pokerun"
                       target="_blank"

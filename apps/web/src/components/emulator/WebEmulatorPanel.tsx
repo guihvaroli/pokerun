@@ -24,6 +24,7 @@ import { resolveFireRedMapLocation } from '../../data/kantoRoutes';
 import { detectRomHeaderTitle } from '../../data/romProfiles';
 import { useGamepadBridge } from '../../hooks/useGamepadBridge';
 import { useI18n } from '../../i18n/I18nContext';
+import { LANGUAGE_LOCALES } from '../../i18n/translations';
 import mGBA from '../../vendor/mgba-wasm/mgba.wrapper.js';
 import type { mGBAEmulator } from '../../vendor/mgba-wasm/mgba';
 import { TouchControls } from './TouchControls';
@@ -139,7 +140,11 @@ export function WebEmulatorPanel({
   onSyncRawRam,
   onLiveTelemetry,
 }: WebEmulatorPanelProps) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
+  const tRef = useRef(t);
+  tRef.current = t;
+  const langRef = useRef(lang);
+  langRef.current = lang;
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const emuRef = useRef<mGBAEmulator | null>(null);
   const romInputRef = useRef<HTMLInputElement | null>(null);
@@ -175,14 +180,12 @@ export function WebEmulatorPanel({
     if (!isOpen || emuRef.current || !canvasRef.current) return;
 
     let cancelled = false;
-    setStatusMsg('Inicializando mGBA WebAssembly...');
+    setStatusMsg(tRef.current('emuInitializing'));
 
     void (async () => {
       try {
         if (!window.crossOriginIsolated) {
-          setStatusMsg(
-            'Cross-Origin Isolation desativado. Reinicie o servidor dev (npm run dev) para ativar COOP/COEP.',
-          );
+          setStatusMsg(tRef.current('emuCoopDisabled'));
           return;
         }
         const emu = await mGBA({ canvas: canvasRef.current! });
@@ -208,9 +211,9 @@ export function WebEmulatorPanel({
             void emu.FSSync();
             const bytes = emu.getSave();
             if (bytes && bytes.length > 0) {
-              const res = onSyncSaveBytes(bytes, 'mGBA Web (auto-sync)');
+              const res = onSyncSaveBytes(bytes, 'Web Emulator (auto-sync)');
               if (res.ok) {
-                setStatusMsg(`Save persistido e party sincronizada (${res.count} Pokémon).`);
+                setStatusMsg(tRef.current('emuSavePersistedSynced', { count: res.count }));
               }
             }
           },
@@ -220,16 +223,16 @@ export function WebEmulatorPanel({
 
         const existingRoms = emu.listRoms().filter((f) => f.toLowerCase().endsWith('.gba'));
         if (existingRoms.length > 0) {
-          setStatusMsg(
-            `mGBA Web pronto! Carregue uma ROM .gba ou clique em "${existingRoms[0]}".`,
-          );
+          setStatusMsg(tRef.current('emuReadyWithRom', { rom: existingRoms[0] }));
         } else {
-          setStatusMsg('mGBA Web pronto! Selecione sua ROM .gba (e opcionalmente seu .sav).');
+          setStatusMsg(tRef.current('emulatorReady'));
         }
       } catch (err) {
         if (!cancelled) {
           setStatusMsg(
-            `Erro ao iniciar mGBA Web: ${err instanceof Error ? err.message : String(err)}`,
+            tRef.current('emuStartError', {
+              err: err instanceof Error ? err.message : String(err),
+            }),
           );
         }
       }
@@ -399,7 +402,7 @@ export function WebEmulatorPanel({
         const ok = emu.saveState(slot);
         if (ok) {
           void emu.FSSync();
-          const time = new Date().toLocaleTimeString('pt-BR', {
+          const time = new Date().toLocaleTimeString(LANGUAGE_LOCALES[langRef.current], {
             hour: '2-digit',
             minute: '2-digit',
           });
@@ -412,11 +415,15 @@ export function WebEmulatorPanel({
             }
             return next;
           });
-          setStatusMsg(`Save State S${slot} salvo (${time}).`);
+          setStatusMsg(tRef.current('emuSaveStateSaved', { slot, time }));
         }
       } else {
         const ok = emu.loadState(slot);
-        setStatusMsg(ok ? `Save State S${slot} carregado.` : `Slot S${slot} vazio.`);
+        setStatusMsg(
+          ok
+            ? tRef.current('emuSaveStateLoaded', { slot })
+            : tRef.current('emuSaveStateEmpty', { slot }),
+        );
       }
     };
 
@@ -440,23 +447,23 @@ export function WebEmulatorPanel({
       // ignore header detection failure
     }
 
-    setStatusMsg(`Carregando ${file.name}...`);
+    setStatusMsg(t('emuLoadingRom', { rom: file.name }));
     emu.uploadRom(file, () => {
       const romPath = `${emu.filePaths().gamePath}/${file.name}`;
       const ok = emu.loadGame(romPath);
       if (ok) {
         setRomLoaded(file.name);
         setPaused(false);
-        const headerBadge = detectedHeader ? ` [Header: ${detectedHeader}]` : '';
+        const headerBadge = detectedHeader ? ` [${detectedHeader}]` : '';
         setStatusMsg(
-          `Rodando ${file.name}${headerBadge}. Setas, Z(A), X(B), Enter(Start), Backspace(Select), A/S(L/R).`,
+          t('emuRunningRom', { rom: file.name, header: headerBadge }),
         );
         const bytes = emu.getSave();
         if (bytes && bytes.length > 0) {
-          onSyncSaveBytes(bytes, 'Emulador Web');
+          onSyncSaveBytes(bytes, 'Web Emulator');
         }
       } else {
-        setStatusMsg(`Falha ao abrir ${file.name}.`);
+        setStatusMsg(t('emuOpenFailed', { rom: file.name }));
       }
     });
   };
@@ -467,7 +474,7 @@ export function WebEmulatorPanel({
     const ok = emu.saveState(slot);
     if (ok) {
       void emu.FSSync();
-      const time = new Date().toLocaleTimeString('pt-BR', {
+      const time = new Date().toLocaleTimeString(LANGUAGE_LOCALES[lang], {
         hour: '2-digit',
         minute: '2-digit',
       });
@@ -480,9 +487,9 @@ export function WebEmulatorPanel({
         }
         return next;
       });
-      setStatusMsg(`Save State S${slot} salvo (${time}).`);
+      setStatusMsg(t('emuSaveStateSaved', { slot, time }));
     } else {
-      setStatusMsg(`Não foi possível salvar no slot S${slot}.`);
+      setStatusMsg(t('emuSaveStateSaveErr', { slot }));
     }
   };
 
@@ -490,7 +497,11 @@ export function WebEmulatorPanel({
     const emu = emuRef.current;
     if (!emu || !romLoaded) return;
     const ok = emu.loadState(slot);
-    setStatusMsg(ok ? `Save State S${slot} carregado.` : `Slot S${slot} está vazio.`);
+    setStatusMsg(
+      ok
+        ? t('emuSaveStateLoaded', { slot })
+        : t('emuSaveStateEmpty', { slot }),
+    );
   };
 
   const handleResetKeybinds = () => {
@@ -507,7 +518,7 @@ export function WebEmulatorPanel({
       }
     }
     setCapturingButton(null);
-    setStatusMsg('Teclas restauradas para o padrão.');
+    setStatusMsg(t('emuKeysReset'));
   };
 
   const handleSavUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -550,15 +561,17 @@ export function WebEmulatorPanel({
         setPaused(false);
       }
 
-      const res = onSyncSaveBytes(bytes, `mGBA Web (${file.name})`);
+      const res = onSyncSaveBytes(bytes, `Web Emulator (${file.name})`);
       setStatusMsg(
         res.ok
-          ? `Save ${file.name} carregado e sincronizado (${res.count} Pokémon).`
-          : `Save ${file.name} carregado no emulador.`,
+          ? t('emuSavLoadedSynced', { file: file.name, count: res.count })
+          : t('emuSavLoadedOnly', { file: file.name }),
       );
     } catch (err) {
       setStatusMsg(
-        `Erro ao carregar save: ${err instanceof Error ? err.message : String(err)}`,
+        t('emuSavError', {
+          err: err instanceof Error ? err.message : String(err),
+        }),
       );
     }
   };
@@ -579,7 +592,7 @@ export function WebEmulatorPanel({
     }
     emu.quickReload();
     setPaused(false);
-    setStatusMsg(`Jogo reiniciado (${romLoaded}).`);
+    setStatusMsg(t('emuGameReset', { rom: romLoaded }));
   };
 
   const handleTogglePause = () => {
@@ -620,9 +633,9 @@ export function WebEmulatorPanel({
       if (partyCount >= 1 && partyCount <= 6) {
         const raw = emu.readRamRange(RR41_ADDR_PARTY_BASE, partyCount * RR41_PARTY_MON_SIZE);
         if (raw && raw.length >= partyCount * RR41_PARTY_MON_SIZE) {
-          const res = onSyncRawRam(raw, partyCount, 'mGBA Web RAM');
+          const res = onSyncRawRam(raw, partyCount, 'Web Emulator RAM');
           if (res.ok) {
-            setStatusMsg(`Party sincronizada ao vivo da RAM (${res.count} Pokémon)!`);
+            setStatusMsg(t('emuRamSynced', { count: res.count }));
             return;
           }
         }
@@ -631,14 +644,14 @@ export function WebEmulatorPanel({
 
     const bytes = emu.getSave();
     if (!bytes || bytes.length === 0) {
-      setStatusMsg('Nenhum Pokémon encontrado na RAM nem no .sav ainda.');
+      setStatusMsg(t('emuNoPokemonFound'));
       return;
     }
-    const res = onSyncSaveBytes(bytes, 'mGBA Web');
+    const res = onSyncSaveBytes(bytes, 'Web Emulator');
     setStatusMsg(
       res.ok
-        ? `Party sincronizada do .sav (${res.count} Pokémon).`
-        : (res.error ?? 'Falha ao ler party do save.'),
+        ? t('emuSavSynced', { count: res.count })
+        : (res.error ?? t('emuSavReadFail')),
     );
   };
 
@@ -652,7 +665,7 @@ export function WebEmulatorPanel({
     }
     const bytes = emu.getSave();
     if (!bytes || bytes.length === 0) {
-      setStatusMsg('Nenhum save disponível para download.');
+      setStatusMsg(t('emuNoSaveDownload'));
       return;
     }
     const copy = new Uint8Array(bytes.length);
@@ -664,7 +677,7 @@ export function WebEmulatorPanel({
     a.download = romLoaded ? romLoaded.replace(/\.gba$/i, '.sav') : 'radicalred41.sav';
     a.click();
     URL.revokeObjectURL(url);
-    setStatusMsg('Backup .sav baixado e salvo no navegador!');
+    setStatusMsg(t('emuSaveDownloaded'));
   };
 
   const handleFocusEmulator = () => {
@@ -843,7 +856,7 @@ export function WebEmulatorPanel({
             type="button"
             disabled={!romLoaded}
             onClick={handleTogglePause}
-            title={paused ? 'Retomar' : 'Pausar'}
+            title={paused ? t('emuResume') : t('emuPause')}
             className="rounded border p-1 transition hover:opacity-80 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--bg-surface)',
@@ -858,7 +871,7 @@ export function WebEmulatorPanel({
             type="button"
             disabled={!romLoaded}
             onClick={handleSoftReset}
-            title="Reiniciar jogo (volta ao menu inicial com o save carregado)"
+            title={t('emuSoftResetTitle')}
             className="rounded border p-1 transition hover:opacity-80 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--bg-surface)',
@@ -873,7 +886,7 @@ export function WebEmulatorPanel({
             type="button"
             disabled={!romLoaded}
             onClick={handleCycleSpeed}
-            title="Velocidade (1x / 2x / 4x)"
+            title={t('emuSpeedTitle')}
             className="inline-flex items-center gap-0.5 rounded border px-1.5 py-1 font-mono text-[10px] font-bold transition hover:opacity-80 disabled:opacity-40"
             style={{
               backgroundColor: ffSpeed > 1 ? 'var(--accent-soft)' : 'var(--bg-surface)',
@@ -889,7 +902,7 @@ export function WebEmulatorPanel({
             type="button"
             disabled={!ready}
             onClick={handleToggleMute}
-            title={muted ? 'Ativar som' : 'Mutar'}
+            title={muted ? t('emuUnmute') : t('emuMute')}
             className="rounded border p-1 transition hover:opacity-80 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--bg-surface)',
@@ -904,7 +917,7 @@ export function WebEmulatorPanel({
             type="button"
             disabled={!romLoaded}
             onClick={handleManualSync}
-            title="Sincronizar party agora"
+            title={t('emuSyncNowTitle')}
             className="rounded border p-1 transition hover:opacity-80 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--bg-surface)',
@@ -919,7 +932,7 @@ export function WebEmulatorPanel({
             type="button"
             disabled={!romLoaded}
             onClick={() => void handleDownloadSave()}
-            title="Baixar backup do .sav"
+            title={t('emuDownloadSavTitle')}
             className="rounded border p-1 transition hover:opacity-80 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--bg-surface)',
@@ -933,7 +946,7 @@ export function WebEmulatorPanel({
           <button
             type="button"
             onClick={() => setShowTouch((v) => !v)}
-            title="Mostrar/ocultar controles Touch"
+            title={t('emuTouchToggleTitle')}
             className="rounded border p-1 transition hover:opacity-80"
             style={{
               backgroundColor: showTouch ? 'var(--accent-soft)' : 'var(--bg-surface)',
@@ -950,7 +963,7 @@ export function WebEmulatorPanel({
               setShowKeybinds((v) => !v);
               setCapturingButton(null);
             }}
-            title="Remapear teclas do teclado"
+            title={t('emuRemapKeysTitle')}
             className="rounded border p-1 transition hover:opacity-80"
             style={{
               backgroundColor: showKeybinds ? 'var(--accent-soft)' : 'var(--bg-surface)',
@@ -988,8 +1001,8 @@ export function WebEmulatorPanel({
                 onClick={() => setActiveStateSlot(slot)}
                 title={
                   time
-                    ? `Slot ${slot} (salvo às ${time}) — Shift+F${slot} salva / F${slot} carrega`
-                    : `Slot ${slot} — Shift+F${slot} salva / F${slot} carrega`
+                    ? t('emuStateSlotSavedTitle', { slot, time })
+                    : t('emuStateSlotTitle', { slot })
                 }
                 className="rounded border px-2 py-0.5 font-mono text-[10px] font-bold transition"
                 style={{
@@ -1010,7 +1023,7 @@ export function WebEmulatorPanel({
             type="button"
             disabled={!romLoaded}
             onClick={() => handleSaveStateSlot(activeStateSlot)}
-            title={`Salvar State no slot S${activeStateSlot} (Shift+F${activeStateSlot})`}
+            title={t('emuSaveStateSlotTitle', { slot: activeStateSlot })}
             className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold transition hover:opacity-85 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--bg-surface)',
@@ -1026,7 +1039,7 @@ export function WebEmulatorPanel({
             type="button"
             disabled={!romLoaded}
             onClick={() => handleLoadStateSlot(activeStateSlot)}
-            title={`Load S${activeStateSlot} (F${activeStateSlot})`}
+            title={t('emuLoadStateSlotTitle', { slot: activeStateSlot })}
             className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold transition hover:opacity-85 disabled:opacity-40"
             style={{
               backgroundColor: 'var(--bg-surface)',

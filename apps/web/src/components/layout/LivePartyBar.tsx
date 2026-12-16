@@ -29,9 +29,9 @@ interface LivePartyBarProps {
 }
 
 const SOURCE_LABELS: Record<SyncSource, string> = {
-  'mgba-lua': 'mGBA Web RAM',
-  'sav-watcher': 'Save .sav',
-  simulator: 'Simulador',
+  'mgba-lua': 'Web Emu RAM',
+  'sav-watcher': '.sav',
+  simulator: 'Sim',
   manual: 'Manual',
 };
 
@@ -78,7 +78,7 @@ export function LivePartyBar({
     e.target.value = '';
     if (!file) return;
     const res = await onUploadSav(file);
-    setSavError(res.ok ? null : (res.error ?? 'Erro ao ler .sav'));
+    setSavError(res.ok ? null : (res.error ?? t('emuSavReadFail')));
   };
   const statusInfo =
     isWebEmuOpen
@@ -153,7 +153,7 @@ export function LivePartyBar({
             <button
               type="button"
               onClick={onClearParty}
-              title="Limpar time carregado"
+              title={t('clearLoadedParty')}
               className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition hover:opacity-80"
               style={{
                 backgroundColor: 'var(--bg-app)',
@@ -382,8 +382,8 @@ export function LivePartyBar({
                       <span
                         title={
                           overCap
-                            ? `Acima do Level Cap (${levelCap}) do boss selecionado`
-                            : `Nível ${mon.level}`
+                            ? t('overCapTitle', { cap: levelCap })
+                            : t('levelTooltip', { level: mon.level })
                         }
                         className="inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold tabular-nums"
                         style={{
@@ -402,7 +402,7 @@ export function LivePartyBar({
                     className="mt-0.5 truncate text-[11px]"
                     style={{ color: 'var(--text-muted)' }}
                   >
-                    {mon.item || mon.ability || 'Sem item'}
+                    {mon.item || mon.ability || t('noItem')}
                   </div>
                 </div>
               </div>

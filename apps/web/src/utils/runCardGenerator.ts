@@ -1,6 +1,38 @@
 import type { PokemonInstance } from '@pokerun/shared';
 import { getPokemonSpriteCandidates } from './sprites';
 
+export interface RunCardLabels {
+  canvasUnavailable: string;
+  exportError: string;
+  bossesDefeated: string;
+  nuzlockeStatus: string;
+  pcBoxTotal: string;
+  nextBossCap: string;
+  aliveRipValue: string;
+  inBoxValue: string;
+  levelCapValue: string;
+  emptySlotValue: string;
+  noAbility: string;
+  noItem: string;
+  generatedVia: string;
+}
+
+const DEFAULT_RUN_CARD_LABELS: RunCardLabels = {
+  canvasUnavailable: '2D Canvas is unavailable in this browser.',
+  exportError: 'Failed to generate Run Card PNG.',
+  bossesDefeated: 'BOSSES DEFEATED',
+  nuzlockeStatus: 'NUZLOCKE (ALIVE / RIP)',
+  pcBoxTotal: 'PC BOX POKÉMON',
+  nextBossCap: 'NEXT BOSS / CAP',
+  aliveRipValue: '{alive} Alive · {dead} RIP',
+  inBoxValue: '{count} in Box',
+  levelCapValue: 'Level Cap {cap}',
+  emptySlotValue: 'Slot {slot} empty',
+  noAbility: 'No ability',
+  noItem: 'No item',
+  generatedVia: 'Generated via {host}',
+};
+
 export interface RunCardInput {
   romName: string;
   hardcoreMode: boolean;
@@ -15,6 +47,8 @@ export interface RunCardInput {
   pcBoxCount: number;
   party: PokemonInstance[];
   siteHost?: string;
+  locale?: string;
+  labels?: Partial<RunCardLabels>;
 }
 
 function loadCorsImage(url: string): Promise<HTMLImageElement | null> {
@@ -52,6 +86,7 @@ function drawRoundedRect(
 }
 
 export async function generateRunCardPng(input: RunCardInput): Promise<Blob> {
+  const labels: RunCardLabels = { ...DEFAULT_RUN_CARD_LABELS, ...input.labels };
   const width = 1200;
   const height = 630;
   const canvas = document.createElement('canvas');
@@ -59,7 +94,7 @@ export async function generateRunCardPng(input: RunCardInput): Promise<Blob> {
   canvas.height = height;
   const ctx = canvas.getContext('2d');
   if (!ctx) {
-    throw new Error('Canvas 2D indisponível neste navegador.');
+    throw new Error(labels.canvasUnavailable);
   }
 
   // Fundo gradiente dark elegante
@@ -109,7 +144,7 @@ export async function generateRunCardPng(input: RunCardInput): Promise<Blob> {
   }
 
   // Data no canto superior direito
-  const todayStr = new Date().toLocaleDateString('pt-BR');
+  const todayStr = new Date().toLocaleDateString(input.locale || 'en-US');
   ctx.fillStyle = '#9ca3af';
   ctx.font = '600 16px monospace';
   const dateW = ctx.measureText(todayStr).width;
@@ -118,22 +153,24 @@ export async function generateRunCardPng(input: RunCardInput): Promise<Blob> {
   // 3 Cards de Métricas
   const metricCards = [
     {
-      title: 'BOSSES DERROTADOS',
+      title: labels.bossesDefeated,
       value: `${input.defeatedCount} / ${input.totalBosses}`,
       accent: '#eab308',
     },
     {
-      title: input.nuzlockeMode ? 'NUZLOCKE (VIVOS / RIP)' : 'POKÉMON NA PC BOX',
+      title: input.nuzlockeMode ? labels.nuzlockeStatus : labels.pcBoxTotal,
       value: input.nuzlockeMode
-        ? `${input.nuzlockeAlive} Vivos · ${input.nuzlockeDead} RIP`
-        : `${input.pcBoxCount} na Box`,
+        ? labels.aliveRipValue
+            .replace('{alive}', String(input.nuzlockeAlive))
+            .replace('{dead}', String(input.nuzlockeDead))
+        : labels.inBoxValue.replace('{count}', String(input.pcBoxCount)),
       accent: input.nuzlockeMode && input.nuzlockeDead > 0 ? '#f87171' : '#34d399',
     },
     {
-      title: 'PRÓXIMO BOSS / CAP',
+      title: labels.nextBossCap,
       value: input.currentBossName
         ? `${input.currentBossName} (Cap ${input.levelCap})`
-        : `Level Cap ${input.levelCap}`,
+        : labels.levelCapValue.replace('{cap}', String(input.levelCap)),
       accent: '#60a5fa',
     },
   ];
@@ -192,7 +229,7 @@ export async function generateRunCardPng(input: RunCardInput): Promise<Blob> {
     if (!mon) {
       ctx.fillStyle = '#4b5563';
       ctx.font = '600 14px system-ui, -apple-system, sans-serif';
-      ctx.fillText(`Slot ${i + 1} vazio`, sx + 20, sy + 78);
+      ctx.fillText(labels.emptySlotValue.replace('{slot}', String(i + 1)), sx + 20, sy + 78);
       continue;
     }
 
@@ -228,11 +265,11 @@ export async function generateRunCardPng(input: RunCardInput): Promise<Blob> {
 
     ctx.fillStyle = '#d1d5db';
     ctx.font = '500 13px system-ui, -apple-system, sans-serif';
-    ctx.fillText(mon.ability || 'Sem ability', textX, sy + 92);
+    ctx.fillText(mon.ability || labels.noAbility, textX, sy + 92);
 
     ctx.fillStyle = '#9ca3af';
     ctx.font = '500 13px system-ui, -apple-system, sans-serif';
-    ctx.fillText(mon.item || 'Sem item', textX, sy + 114);
+    ctx.fillText(mon.item || labels.noItem, textX, sy + 114);
   }
 
   // Rodapé com marca d'água
@@ -242,12 +279,12 @@ export async function generateRunCardPng(input: RunCardInput): Promise<Blob> {
     'pokerun.pages.dev';
   ctx.fillStyle = '#6b7280';
   ctx.font = '600 13px monospace';
-  ctx.fillText(`Gerado via ${hostText}`, 48, height - 34);
+  ctx.fillText(labels.generatedVia.replace('{host}', hostText), 48, height - 34);
 
   return await new Promise<Blob>((resolve, reject) => {
     canvas.toBlob((blob) => {
       if (blob) resolve(blob);
-      else reject(new Error('Falha ao gerar PNG do Card da Run.'));
+      else reject(new Error(labels.exportError));
     }, 'image/png');
   });
 }

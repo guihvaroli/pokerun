@@ -39,28 +39,28 @@ interface BossSidebarProps {
 
 const STARTER_OPTIONS: Array<{
   type: StarterType;
-  title: string;
+  titleKey: 'starterFireTitle' | 'starterWaterTitle' | 'starterGrassTitle';
   bg: string;
   iconColor: string;
   Icon: typeof Flame;
 }> = [
   {
     type: 'fire',
-    title: 'Inicial de Fogo (Rival escolhe Squirtle)',
+    titleKey: 'starterFireTitle',
     bg: '#e8684a',
     iconColor: '#7c1e0f',
     Icon: Flame,
   },
   {
     type: 'water',
-    title: 'Inicial de Água (Rival escolhe Bulbasaur)',
+    titleKey: 'starterWaterTitle',
     bg: '#4a8fe2',
     iconColor: '#123a73',
     Icon: Droplet,
   },
   {
     type: 'grass',
-    title: 'Inicial de Grama (Rival escolhe Charmander)',
+    titleKey: 'starterGrassTitle',
     bg: '#4bb573',
     iconColor: '#13522b',
     Icon: Leaf,
@@ -162,8 +162,8 @@ export function BossSidebar({
             onClick={onToggleTheme}
             title={
               theme === 'light'
-                ? 'Mudar para tema Dark (Ultra Ball)'
-                : 'Mudar para tema Light (Pokébola)'
+                ? t('switchToDarkTheme')
+                : t('switchToLightTheme')
             }
             className="flex h-8 w-8 items-center justify-center rounded-md border transition hover:opacity-80"
             style={{
@@ -322,21 +322,22 @@ export function BossSidebar({
             className="font-semibold"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Tipo do seu Inicial
+            {t('starterTypeHeading')}
           </span>
           <span style={{ color: 'var(--text-muted)' }}>
             {playerStarter === 'fire'
-              ? 'Fogo · Rival: Squirtle'
+              ? t('starterFireSummary')
               : playerStarter === 'water'
-                ? 'Água · Rival: Bulbasaur'
+                ? t('starterWaterSummary')
                 : playerStarter === 'grass'
-                  ? 'Grama · Rival: Charmander'
-                  : 'Todos os rivais'}
+                  ? t('starterGrassSummary')
+                  : t('starterAllRivals')}
           </span>
         </div>
 
         <div className="grid h-9 grid-cols-3 overflow-hidden rounded-md">
-          {STARTER_OPTIONS.map(({ type, title, bg, iconColor, Icon }) => {
+          {STARTER_OPTIONS.map(({ type, titleKey, bg, iconColor, Icon }) => {
+            const title = t(titleKey);
             const isSelected = playerStarter === type;
             const isDimmed = playerStarter !== null && !isSelected;
 
@@ -464,8 +465,8 @@ export function BossSidebar({
                     type="button"
                     title={
                       isDefeated
-                        ? 'Desmarcar boss derrotado'
-                        : 'Marcar boss como derrotado'
+                        ? t('unmarkDefeated')
+                        : t('markDefeated')
                     }
                     onClick={(e) => {
                       e.stopPropagation();

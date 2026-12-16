@@ -182,7 +182,7 @@ export function RunSettingsModal({
     a.download = `pokerun-backup-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
-    setBackupMsg('Backup da run exportado com sucesso!');
+    setBackupMsg(t('backupExported'));
   };
 
   const handleImportBackup = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -193,7 +193,7 @@ export function RunSettingsModal({
       const text = await file.text();
       const parsed = JSON.parse(text) as { storage?: Record<string, string | null> };
       if (!parsed || typeof parsed.storage !== 'object' || !parsed.storage) {
-        setBackupMsg('Arquivo de backup inválido.');
+        setBackupMsg(t('backupInvalid'));
         return;
       }
       for (const key of BACKUP_KEYS) {
@@ -206,7 +206,7 @@ export function RunSettingsModal({
       }
       window.location.reload();
     } catch {
-      setBackupMsg('Erro ao ler o arquivo JSON de backup.');
+      setBackupMsg(t('backupReadError'));
     }
   };
 

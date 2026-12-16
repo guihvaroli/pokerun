@@ -114,27 +114,30 @@ export function PcBoxModal({
 
   const targetSlotLabel =
     party.length < 6
-      ? `Slot ${party.length + 1} (vazio)`
-      : `Slot ${selectedSlotIndex + 1} (${party[selectedSlotIndex]?.species ?? 'atual'})`;
+      ? t('slotEmptyLabel', { slot: party.length + 1 })
+      : t('slotOccupiedLabel', {
+          slot: selectedSlotIndex + 1,
+          species: party[selectedSlotIndex]?.species ?? t('currentWord'),
+        });
 
   const handleSaveParty = () => {
     const added = onSavePartyToBox();
     setFeedback(
       added > 0
-        ? `${added} Pokémon da party salvo(s) na PC Box.`
-        : 'Todos os Pokémon da party atual já estão na PC Box.',
+        ? t('pcBoxSavedParty', { count: added })
+        : t('pcBoxAllAlreadyInBox'),
     );
   };
 
   const handleImport = () => {
     const res = onImportShowdownToBox(importText, defaultLevel);
     if (!res.ok) {
-      setFeedback(res.error ?? 'Erro ao importar.');
+      setFeedback(res.error ?? t('pcBoxImportError'));
       return;
     }
     setImportText('');
     setShowImport(false);
-    setFeedback(`${res.count} Pokémon importado(s) para a PC Box.`);
+    setFeedback(t('pcBoxImportedCount', { count: res.count }));
   };
 
   return (
@@ -219,15 +222,15 @@ export function PcBoxModal({
           </div>
 
           <div className="flex flex-wrap items-center gap-3 text-[11px]" style={{ color: 'var(--text-secondary)' }}>
-            <span className="inline-flex items-center gap-1" title="OHKO garantido no inimigo selecionado">
+            <span className="inline-flex items-center gap-1" title={t('pcBoxOhkoTooltip')}>
               <Sword className="h-3.5 w-3.5 text-emerald-400" />
               OHKO
             </span>
-            <span className="inline-flex items-center gap-1" title="Roll de OHKO no inimigo selecionado">
+            <span className="inline-flex items-center gap-1" title={t('pcBoxRollTooltip')}>
               <Sword className="h-3.5 w-3.5 text-amber-400" />
               Roll
             </span>
-            <span className="inline-flex items-center gap-1" title="Mais rápido que o inimigo selecionado">
+            <span className="inline-flex items-center gap-1" title={t('pcBoxOutspeedTooltip')}>
               <Zap className="h-3.5 w-3.5 text-emerald-400" />
               Outspeed
             </span>
@@ -267,7 +270,7 @@ export function PcBoxModal({
               <button
                 type="button"
                 onClick={onClearBox}
-                title="Limpar Box"
+                title={t('pcBoxClearBoxTitle')}
                 className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition hover:opacity-80"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
@@ -307,7 +310,7 @@ export function PcBoxModal({
               rows={4}
               value={importText}
               onChange={(e) => setImportText(e.target.value)}
-              placeholder="Cole quantos Pokémon quiser no formato Showdown (até 120 de uma vez)..."
+              placeholder={t('pcBoxShowdownPlaceholder')}
               className="w-full rounded-md border p-2.5 font-mono text-xs focus:outline-none"
               style={{
                 backgroundColor: 'var(--bg-surface)',
@@ -325,7 +328,7 @@ export function PcBoxModal({
                   color: 'var(--text-secondary)',
                 }}
               >
-                Cancelar
+                {t('cancel')}
               </button>
               <button
                 type="button"
@@ -336,7 +339,7 @@ export function PcBoxModal({
                   color: 'var(--accent-on)',
                 }}
               >
-                Adicionar à Box
+                {t('pcBoxAddToBox')}
               </button>
             </div>
           </div>
@@ -353,8 +356,8 @@ export function PcBoxModal({
               }}
             >
               {pcBox.length === 0
-                ? 'Sua PC Box está vazia. Salve no mGBA Web (Start → Save) com Pokémon no PC, clique em "Salvar Party" ou importe via Showdown.'
-                : 'Nenhum Pokémon encontrado com esse filtro.'}
+                ? t('emptyBoxHint')
+                : t('noBoxMatch')}
             </div>
           ) : (
             <div className="grid grid-cols-3 gap-2 sm:grid-cols-6">
@@ -362,10 +365,10 @@ export function PcBoxModal({
                 const badge = matchupMap.get(mon.id);
                 const tooltipLines = [
                   `${mon.species} Lv.${mon.level} (${mon.nature})`,
-                  `${mon.ability || 'Sem ability'} · ${mon.item || 'Sem item'}`,
-                  mon.moves.length > 0 ? mon.moves.join(' / ') : 'Sem golpes',
-                  badge ? `Melhor golpe: ${badge.bestMoveLabel}` : '',
-                  badge ? `Speed: ${badge.speedSummary}` : '',
+                  `${mon.ability || t('noAbility')} · ${mon.item || t('noItem')}`,
+                  mon.moves.length > 0 ? mon.moves.join(' / ') : t('pcBoxNoMoves'),
+                  badge ? t('pcBoxBestMoveLabel', { move: badge.bestMoveLabel }) : '',
+                  badge ? t('pcBoxSpeedLabel', { speed: badge.speedSummary }) : '',
                 ]
                   .filter(Boolean)
                   .join('\n');

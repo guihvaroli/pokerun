@@ -24,6 +24,7 @@ import { usePartySync } from './hooks/usePartySync';
 import { useRunSettings } from './hooks/useRunSettings';
 import { useTheme } from './hooks/useTheme';
 import { useI18n } from './i18n/I18nContext';
+import { LANGUAGE_LOCALES } from './i18n/translations';
 import { SpriteImage } from './components/common/SpriteImage';
 import { publishOverlaySnapshot } from './utils/overlayBridge';
 import { downloadRunCardPng } from './utils/runCardGenerator';
@@ -56,7 +57,7 @@ function loadInitialStarter(): StarterType | null {
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const {
     settings: runSettings,
     toggleHardcoreMode,
@@ -270,6 +271,22 @@ export function App() {
       nuzlockeDead: nuzlockeStats.dead,
       pcBoxCount: pcBox.length,
       party,
+      locale: LANGUAGE_LOCALES[lang],
+      labels: {
+        canvasUnavailable: t('cardCanvasUnavailable'),
+        exportError: t('cardExportError'),
+        bossesDefeated: t('cardBossesDefeated'),
+        nuzlockeStatus: t('cardNuzlockeStatus'),
+        pcBoxTotal: t('cardPcBoxTotal'),
+        nextBossCap: t('cardNextBossCap'),
+        aliveRipValue: t('cardAliveRip', { alive: nuzlockeStats.alive, dead: nuzlockeStats.dead }),
+        inBoxValue: t('cardInBox', { count: pcBox.length }),
+        levelCapValue: t('cardLevelCap', { cap: activeBoss?.levelCap ?? 100 }),
+        emptySlotValue: t('cardEmptySlot'),
+        noAbility: t('noAbility'),
+        noItem: t('noItem'),
+        generatedVia: t('cardGeneratedVia'),
+      },
     });
   };
 

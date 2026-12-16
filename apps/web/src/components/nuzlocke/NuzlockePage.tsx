@@ -247,7 +247,7 @@ export function NuzlockePage({
             >
               {KANTO_ROUTES.map((r) => (
                 <option key={r} value={r}>
-                  {r} {encounters[r] ? '(já preenchida)' : ''}
+                  {r} {encounters[r] ? t('alreadyFilled') : ''}
                 </option>
               ))}
             </select>
@@ -443,12 +443,12 @@ export function NuzlockePage({
                             enc.status === 'dead' ? 'var(--ok-text)' : 'var(--danger-text)',
                         }}
                       >
-                        {enc.status === 'dead' ? 'Reviver' : 'RIP'}
+                        {enc.status === 'dead' ? t('revive') : 'RIP'}
                       </button>
                       <button
                         type="button"
                         onClick={() => onRemoveEncounter(route)}
-                        title="Limpar rota"
+                        title={t('clearRoute')}
                         className="rounded p-0.5 opacity-70 hover:opacity-100"
                         style={{ color: 'var(--text-muted)' }}
                       >
@@ -465,7 +465,7 @@ export function NuzlockePage({
                         type="text"
                         value={draftSpecies}
                         onChange={(e) => setDraftSpecies(e.target.value)}
-                        placeholder="Espécie (ex: Starly)"
+                        placeholder={t('speciesPlaceholder')}
                         className="rounded border px-2 py-1 text-xs focus:outline-none"
                         style={{
                           backgroundColor: 'var(--bg-app)',
@@ -477,7 +477,7 @@ export function NuzlockePage({
                         type="text"
                         value={draftNick}
                         onChange={(e) => setDraftNick(e.target.value)}
-                        placeholder="Apelido (opcional)"
+                        placeholder={t('nicknamePlaceholder')}
                         className="rounded border px-2 py-1 text-xs focus:outline-none"
                         style={{
                           backgroundColor: 'var(--bg-app)',
@@ -496,7 +496,7 @@ export function NuzlockePage({
                           color: 'var(--text-secondary)',
                         }}
                       >
-                        Cancelar
+                        {t('cancel')}
                       </button>
                       <button
                         type="button"
@@ -508,7 +508,7 @@ export function NuzlockePage({
                           color: 'var(--warn-text)',
                         }}
                       >
-                        Perdi
+                        {t('missedBtn')}
                       </button>
                       <button
                         type="button"
@@ -520,7 +520,7 @@ export function NuzlockePage({
                           color: 'var(--ok-text)',
                         }}
                       >
-                        Capturado
+                        {t('caught')}
                       </button>
                     </div>
                   </div>
@@ -552,9 +552,9 @@ export function NuzlockePage({
                       </p>
                       <p className="text-[11px]" style={{ color: 'var(--text-secondary)' }}>
                         {enc.status === 'caught'
-                          ? 'Capturado · Vivo'
+                          ? t('caughtAliveStatus')
                           : enc.status === 'missed'
-                            ? 'Encontro perdido'
+                            ? t('missedEncounterStatus')
                             : `RIP${enc.causeOfDeath ? ` · ${enc.causeOfDeath}` : ''}`}
                       </p>
                     </div>
