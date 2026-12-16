@@ -26,6 +26,15 @@ import { SpriteImage } from './components/common/SpriteImage';
 import { getPokemonSpriteCandidates } from './utils/sprites';
 
 const STARTER_STORAGE_KEY = 'rr41_player_starter_v1';
+const SELECTED_BOSS_STORAGE_KEY = 'rr41_selected_boss_v1';
+
+function loadInitialSelectedBoss(): string {
+  try {
+    return localStorage.getItem(SELECTED_BOSS_STORAGE_KEY) ?? '';
+  } catch {
+    return '';
+  }
+}
 
 function loadInitialStarter(): StarterType | null {
   try {
@@ -103,9 +112,12 @@ export function App() {
     });
   };
 
-  const [selectedBossId, setSelectedBossId] = useState<string>(
-    () => visibleBosses[0]?.id ?? '',
-  );
+  const [selectedBossId, setSelectedBossId] = useState<string>(() => {
+    const saved = loadInitialSelectedBoss();
+    if (saved && visibleBosses.some((b) => b.id === saved)) return saved;
+    const nextUndefeated = visibleBosses.find((b) => !defeatedIds.has(b.id));
+    return nextUndefeated?.id ?? visibleBosses[0]?.id ?? '';
+  });
   const [selectedPlayerIdx, setSelectedPlayerIdx] = useState(0);
   const [selectedBossMonIdx, setSelectedBossMonIdx] = useState(0);
   const [viewMode, setViewMode] = useState<CalcViewMode>('1v1');
@@ -117,12 +129,24 @@ export function App() {
   const [isNuzlockePageOpen, setIsNuzlockePageOpen] = useState(false);
   const [liveTelemetry, setLiveTelemetry] = useState<LiveRamTelemetry | null>(null);
 
-  // Se o boss atualmente selecionado for excluído pelo filtro de inicial, muda para o primeiro compatível
+  // Persiste o último boss selecionado em localStorage
+  useEffect(() => {
+    if (!selectedBossId) return;
+    try {
+      localStorage.setItem(SELECTED_BOSS_STORAGE_KEY, selectedBossId);
+    } catch {
+      // ignore
+    }
+  }, [selectedBossId]);
+
+  // Se o boss atualmente selecionado for excluído pelo filtro de inicial ou troca de modo,
+  // abre no próximo boss ainda não derrotado (ou no primeiro compatível)
   useEffect(() => {
     if (visibleBosses.length > 0 && !visibleBosses.some((b) => b.id === selectedBossId)) {
-      setSelectedBossId(visibleBosses[0].id);
+      const nextUndefeated = visibleBosses.find((b) => !defeatedIds.has(b.id));
+      setSelectedBossId(nextUndefeated?.id ?? visibleBosses[0].id);
     }
-  }, [visibleBosses, selectedBossId]);
+  }, [visibleBosses, selectedBossId, defeatedIds]);
 
   const activeBoss = useMemo(
     () =>
