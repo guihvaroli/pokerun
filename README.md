@@ -31,18 +31,11 @@ npm run typecheck
 npm run build
 ```
 
-## Deploy (Cloudflare Workers / Pages)
+## Deploy (Cloudflare Pages)
 
-- **Workers Static Assets (atual):**
-  - **Nome do Worker:** `pokerun`
-  - **Build command:** `npm run build`
-  - **Deploy command:** `npx wrangler deploy`
-  - **Configuração:** [`wrangler.jsonc`](./wrangler.jsonc) apontando para `./apps/web/dist` com `not_found_handling: "single-page-application"`.
-- **Cloudflare Pages (alternativo):**
-  - **Build command:** `npm run build`
-  - **Build output directory:** `apps/web/dist`
-  - **Roteamento SPA (`/overlay`):** nativo do Cloudflare Pages (sem `404.html` na raiz e sem `_redirects` catch-all).
-- **Configurações compartilhadas:**
-  - **Branch de produção:** `main`
-  - **Versão do Node:** fixada em `22` via [`.node-version`](./.node-version)
-  - **Headers COOP/COEP (`SharedArrayBuffer`):** configurados em [`apps/web/public/_headers`](./apps/web/public/_headers) e copiados automaticamente para `apps/web/dist/_headers`.
+- **Branch de produção:** `main`
+- **Build command:** `npm run build`
+- **Build output directory:** `apps/web/dist`
+- **Versão do Node:** fixada em `22` via [`.node-version`](./.node-version)
+- **Headers COOP/COEP (`SharedArrayBuffer`):** configurados em [`apps/web/public/_headers`](./apps/web/public/_headers) e copiados automaticamente para `apps/web/dist/_headers`.
+- **Roteamento SPA (`/overlay`):** nativo do Cloudflare Pages (sem `404.html` na raiz e sem `_redirects`).

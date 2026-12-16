@@ -239,7 +239,7 @@ export async function generateRunCardPng(input: RunCardInput): Promise<Blob> {
   const hostText =
     input.siteHost ||
     (typeof window !== 'undefined' && window.location.host) ||
-    'pokerun.workers.dev';
+    'pokerun.pages.dev';
   ctx.fillStyle = '#6b7280';
   ctx.font = '600 13px monospace';
   ctx.fillText(`Gerado via ${hostText}`, 48, height - 34);
