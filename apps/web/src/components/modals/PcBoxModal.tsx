@@ -9,7 +9,7 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import type { HardcoreFieldCondition, PokemonInstance } from '@rr41/shared';
+import type { HardcoreFieldCondition, PokemonInstance } from '@pokerun/shared';
 import { calculateOneVsOne } from '../../engine/damageEngine';
 import { useI18n } from '../../i18n/I18nContext';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';

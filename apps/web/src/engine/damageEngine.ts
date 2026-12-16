@@ -4,7 +4,7 @@ import type {
   PokemonInstance,
   SideConditionState,
   StatsTable,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 import {
   getCustomAbilityEffect,
   getSpeciesOverride,

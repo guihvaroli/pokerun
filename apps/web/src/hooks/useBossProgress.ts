@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import type { TrainerBattle } from '@rr41/shared';
+import type { TrainerBattle } from '@pokerun/shared';
 import hardcoreTrainersJson from '../data/hardcore_trainers.seed.json';
 import normalTrainersJson from '../data/normal_trainers.seed.json';
 

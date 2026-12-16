@@ -1,4 +1,4 @@
-import type { StatsTable } from '@rr41/shared';
+import type { StatsTable } from '@pokerun/shared';
 
 export type PokemonTypeName =
   | 'Normal'

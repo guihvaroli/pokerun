@@ -1,4 +1,4 @@
-import type { RomProfile } from '@rr41/shared';
+import type { RomProfile } from '@pokerun/shared';
 
 export const ROM_PROFILES: RomProfile[] = [
   {

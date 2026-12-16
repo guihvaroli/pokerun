@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import type { PokemonInstance } from '@rr41/shared';
+import type { PokemonInstance } from '@pokerun/shared';
 import type { LiveRamTelemetry } from '../components/emulator/WebEmulatorPanel';
 import { KANTO_ROUTES, resolveFireRedMetLocation } from '../data/kantoRoutes';
 

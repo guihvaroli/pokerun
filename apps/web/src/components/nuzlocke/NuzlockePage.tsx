@@ -10,7 +10,7 @@ import {
   Trash2,
   XCircle,
 } from 'lucide-react';
-import type { PokemonInstance } from '@rr41/shared';
+import type { PokemonInstance } from '@pokerun/shared';
 import { KANTO_ROUTES } from '../../data/kantoRoutes';
 import type {
   EncounterStatus,

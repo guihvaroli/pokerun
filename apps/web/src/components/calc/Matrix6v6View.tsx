@@ -3,7 +3,7 @@ import type {
   HardcoreFieldCondition,
   PokemonInstance,
   TrainerBattle,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 import {
   calculateMatrix6v6,
   type MatrixCellSummary,

@@ -6,7 +6,7 @@ import type {
   PokemonInstance,
   StatusCondition,
   TrainerBattle,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 import { calculateOneVsOne } from '../../engine/damageEngine';
 import { useI18n } from '../../i18n/I18nContext';
 import {

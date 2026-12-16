@@ -178,7 +178,7 @@ export function AboutLegalModal({
                     <ExternalLink className="h-3 w-3" />
                   </a>
                   <a
-                    href="https://github.com/guihvaroli/rr41-hardcore-calc/tree/main/apps/web/src/vendor/mgba-wasm"
+                    href="https://github.com/guihvaroli/pokerun/tree/main/apps/web/src/vendor/mgba-wasm"
                     target="_blank"
                     rel="noreferrer"
                     className="inline-flex items-center gap-1 font-semibold underline"
@@ -417,7 +417,7 @@ export function AboutLegalModal({
                   >
                     <span>Em breve — acompanhe no GitHub</span>
                     <a
-                      href="https://github.com/guihvaroli/rr41-hardcore-calc"
+                      href="https://github.com/guihvaroli/pokerun"
                       target="_blank"
                       rel="noreferrer"
                       className="inline-flex items-center gap-1 font-semibold underline"

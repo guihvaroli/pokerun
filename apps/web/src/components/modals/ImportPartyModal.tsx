@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Check, ClipboardPaste, X } from 'lucide-react';
-import { parseShowdownTeam } from '@rr41/shared';
+import { parseShowdownTeam } from '@pokerun/shared';
 import { useI18n } from '../../i18n/I18nContext';
 
 interface ImportPartyModalProps {

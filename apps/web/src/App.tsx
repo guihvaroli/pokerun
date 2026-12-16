@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ClipboardPaste, Skull, X } from 'lucide-react';
-import type { StarterType } from '@rr41/shared';
+import type { StarterType } from '@pokerun/shared';
 import { FieldControlsBar } from './components/calc/FieldControlsBar';
 import { Matrix6v6View } from './components/calc/Matrix6v6View';
 import { OneVsOneView } from './components/calc/OneVsOneView';
@@ -216,11 +216,11 @@ export function App() {
   // SEO dinâmico / título da aba
   useEffect(() => {
     if (runSettings.nuzlockeMode && isNuzlockePageOpen) {
-      document.title = 'Nuzlocke Tracker — RR 4.1 Live Calc';
+      document.title = 'Nuzlocke Tracker — PokeRun';
     } else if (activeBoss) {
-      document.title = `${activeBoss.name} (Cap ${activeBoss.levelCap}) — RR 4.1 Live Calc`;
+      document.title = `${activeBoss.name} (Cap ${activeBoss.levelCap}) — PokeRun`;
     } else {
-      document.title = 'RR 4.1 Live Calc & Nuzlocke Companion';
+      document.title = 'PokeRun — Live Calc & Nuzlocke Companion';
     }
   }, [runSettings.nuzlockeMode, isNuzlockePageOpen, activeBoss]);
 

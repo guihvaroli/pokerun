@@ -5,7 +5,7 @@ import type {
   PokemonInstance,
   StatsTable,
   StatusCondition,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 import type { MoveCalcSummary } from '../../engine/damageEngine';
 import { useI18n } from '../../i18n/I18nContext';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';

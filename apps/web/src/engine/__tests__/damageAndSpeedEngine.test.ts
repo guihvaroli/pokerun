@@ -5,7 +5,7 @@ import {
   createDefaultFieldCondition,
   createDefaultIvs,
   type PokemonInstance,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 import { calculateOneVsOne } from '../damageEngine';
 import { normalizeCalcItem, resolveCalcAbility } from '../rr41Overrides';
 import { calculateEffectiveSpeed, compareSpeed } from '../speedEngine';

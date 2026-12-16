@@ -1,4 +1,4 @@
-import type { PokemonInstance } from '@rr41/shared';
+import type { PokemonInstance } from '@pokerun/shared';
 import spriteMapJson from '../data/pokemon_sprites.json';
 
 const RR41_SPRITE_BASE =

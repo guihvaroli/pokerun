@@ -1,4 +1,4 @@
-import type { PokemonInstance } from '@rr41/shared';
+import type { PokemonInstance } from '@pokerun/shared';
 
 export const OVERLAY_CHANNEL_NAME = 'rr41_live_overlay_v1';
 export const OVERLAY_STORAGE_KEY = 'rr41_overlay_snapshot_v1';

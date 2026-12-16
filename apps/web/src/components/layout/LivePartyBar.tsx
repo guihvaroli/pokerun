@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import { AlertTriangle, Box, ClipboardPaste, FileUp, Gamepad2, Globe, Settings, Skull, Trash2 } from 'lucide-react';
-import type { PokemonInstance, SyncSource } from '@rr41/shared';
+import type { PokemonInstance, SyncSource } from '@pokerun/shared';
 import { useI18n } from '../../i18n/I18nContext';
 import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n/translations';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';

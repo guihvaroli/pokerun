@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Check, Grid3X3, Share2, Swords } from 'lucide-react';
-import { getPermanentFieldBadges, type TrainerBattle } from '@rr41/shared';
+import { getPermanentFieldBadges, type TrainerBattle } from '@pokerun/shared';
 import { useI18n } from '../../i18n/I18nContext';
 import { SpriteImage } from '../common/SpriteImage';
 

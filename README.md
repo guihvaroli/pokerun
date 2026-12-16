@@ -1,11 +1,11 @@
-# RR 4.1 Live Calc & Nuzlocke Companion
+# PokeRun
 
 Calculadora de dano em tempo real, rastreador de progressão (Modos Hardcore e Normal), Nuzlocke Tracker e **Web Emulator integrado (powered by mGBA, MPL-2.0) com leitura de RAM ao vivo** para **Pokémon Radical Red 4.1**.
 
 ## Estrutura do Monorepo
 
-- `packages/shared` (`@rr41/shared`): Schemas TypeScript compartilhados (`PokemonInstance`, `HardcoreFieldCondition`, `TrainerBattle`, `RomProfile`), parser binário CFRU (`.sav` e RAM `gPlayerParty`) e parser/serializer de Pokémon Showdown.
-- `apps/web` (`@rr41/web`): Aplicação React + TypeScript + Vite + Tailwind CSS + `@smogon/calc` (Gen 9) com:
+- `packages/shared` (`@pokerun/shared`): Schemas TypeScript compartilhados (`PokemonInstance`, `HardcoreFieldCondition`, `TrainerBattle`, `RomProfile`), parser binário CFRU (`.sav` e RAM `gPlayerParty`) e parser/serializer de Pokémon Showdown.
+- `apps/web` (`@pokerun/web`): Aplicação React + TypeScript + Vite + Tailwind CSS + `@smogon/calc` (Gen 9) com:
   - Engine de dano (`damageEngine.ts`), velocidade (`speedEngine.ts`) e overrides do RR 4.1 (`rr41Overrides.ts`).
   - **Web Emulator** (`src/vendor/mgba-wasm/`): fork compilado em WebAssembly (mGBA, MPL-2.0) com `readBus8` / `readRamRange` para leitura ao vivo de `gPlayerParty` (`0x02024284`) a cada 500ms, lado a lado com a calculadora.
   - **Modos Hardcore & Normal**, **Nuzlocke Tracker**, **PC Box tática da Run**, **OBS Overlay** (`/overlay`), **Card da Run (PNG)**, **Toggle de Critical Hit**, **Edição rápida in-line** e **Matriz 6v6**.
@@ -34,6 +34,7 @@ npm run build
 ## Deploy (Cloudflare Workers / Pages)
 
 - **Workers Static Assets (atual):**
+  - **Nome do Worker:** `pokerun`
   - **Build command:** `npm run build`
   - **Deploy command:** `npx wrangler deploy`
   - **Configuração:** [`wrangler.jsonc`](./wrangler.jsonc) apontando para `./apps/web/dist` com `not_found_handling: "single-page-application"`.

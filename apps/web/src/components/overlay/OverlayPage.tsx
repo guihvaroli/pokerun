@@ -32,7 +32,7 @@ export function OverlayPage() {
     document.documentElement.style.background = bgCss;
     document.body.style.background = bgCss;
     document.body.style.overflow = 'hidden';
-    document.title = 'OBS Live Overlay — RR 4.1';
+    document.title = 'OBS Live Overlay — PokeRun';
 
     return subscribeOverlaySnapshot((next) => {
       setSnapshot(next);

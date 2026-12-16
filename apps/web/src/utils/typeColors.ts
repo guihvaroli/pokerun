@@ -1,4 +1,4 @@
-import type { StatusCondition } from '@rr41/shared';
+import type { StatusCondition } from '@pokerun/shared';
 
 /**
  * Cores limpas e sóbrias para tipos Pokémon que funcionam tanto no tema

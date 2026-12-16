@@ -9,7 +9,7 @@ import {
   type PokemonInstance,
   type StatusCondition,
   type TrainerBattle,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 
 export interface FighterOverride {
   hpPercent?: number;

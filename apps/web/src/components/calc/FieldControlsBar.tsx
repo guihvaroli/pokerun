@@ -7,7 +7,7 @@ import type {
   TailwindTarget,
   TerrainType,
   WeatherType,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 import { useI18n } from '../../i18n/I18nContext';
 
 interface FieldControlsBarProps {

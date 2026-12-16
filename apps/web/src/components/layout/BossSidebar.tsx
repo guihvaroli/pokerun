@@ -14,7 +14,7 @@ import {
   type BossFilterStatus,
   type StarterType,
   type TrainerBattle,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 import type { AppTheme } from '../../hooks/useTheme';
 import { ROM_PROFILES } from '../../data/romProfiles';
 import { useI18n } from '../../i18n/I18nContext';
@@ -149,7 +149,7 @@ export function BossSidebar({
                 className="text-sm font-bold tracking-tight"
                 style={{ color: 'var(--text-primary)' }}
               >
-                RR 4.1 Hardcore
+                PokeRun
               </h1>
               <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
                 {t('appSubtitle')}

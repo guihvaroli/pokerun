@@ -1,4 +1,4 @@
-import type { PokemonInstance } from '@rr41/shared';
+import type { PokemonInstance } from '@pokerun/shared';
 import { getPokemonSpriteCandidates } from './sprites';
 
 export interface RunCardInput {
@@ -239,7 +239,7 @@ export async function generateRunCardPng(input: RunCardInput): Promise<Blob> {
   const hostText =
     input.siteHost ||
     (typeof window !== 'undefined' && window.location.host) ||
-    'rr41-hardcore-calc.pages.dev';
+    'pokerun.workers.dev';
   ctx.fillStyle = '#6b7280';
   ctx.font = '600 13px monospace';
   ctx.fillText(`Gerado via ${hostText}`, 48, height - 34);
@@ -257,7 +257,7 @@ export async function downloadRunCardPng(input: RunCardInput): Promise<void> {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = `rr41-run-card-${new Date().toISOString().slice(0, 10)}.png`;
+  a.download = `pokerun-card-${new Date().toISOString().slice(0, 10)}.png`;
   a.click();
   URL.revokeObjectURL(url);
 }

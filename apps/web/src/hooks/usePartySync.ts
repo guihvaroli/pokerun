@@ -5,7 +5,7 @@ import {
   parseShowdownTeam,
   type PokemonInstance,
   type SyncSource,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 
 const MANUAL_PARTY_STORAGE_KEY = 'rr41_manual_party_v1';
 const PC_BOX_STORAGE_KEY = 'rr41_pc_box_v1';

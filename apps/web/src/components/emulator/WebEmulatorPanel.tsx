@@ -19,7 +19,7 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { parseRadRed41PartyEntry, type PokemonInstance } from '@rr41/shared';
+import { parseRadRed41PartyEntry, type PokemonInstance } from '@pokerun/shared';
 import { resolveFireRedMapLocation } from '../../data/kantoRoutes';
 import { detectRomHeaderTitle } from '../../data/romProfiles';
 import { useGamepadBridge } from '../../hooks/useGamepadBridge';

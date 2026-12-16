@@ -1,16 +1,16 @@
 {
-  "name": "rr41-hardcore-live-calc",
+  "name": "pokerun",
   "version": "0.1.0",
   "private": true,
-  "description": "RR 4.1 Hardcore Live Calc — Real-time damage calculator and run tracker for Pokémon Radical Red 4.1 Hardcore",
+  "description": "PokeRun — Real-time damage calculator, Nuzlocke tracker, and Web Emulator with live RAM sync for Pokémon ROM hacks",
   "workspaces": [
     "packages/*",
     "apps/*"
   ],
   "scripts": {
-    "dev": "npm run dev -w @rr41/web",
-    "build": "npm run build -w @rr41/shared && npm run build -w @rr41/web",
-    "typecheck": "npm run typecheck -w @rr41/shared && npm run typecheck -w @rr41/web",
+    "dev": "npm run dev -w @pokerun/web",
+    "build": "npm run build -w @pokerun/shared && npm run build -w @pokerun/web",
+    "typecheck": "npm run typecheck -w @pokerun/shared && npm run typecheck -w @pokerun/web",
     "test": "vitest run",
     "test:watch": "vitest"
   },

@@ -1,5 +1,5 @@
 import { Generations, Pokemon, toID } from '@smogon/calc';
-import type { HardcoreFieldCondition, PokemonInstance } from '@rr41/shared';
+import type { HardcoreFieldCondition, PokemonInstance } from '@pokerun/shared';
 import {
   getCustomAbilityEffect,
   getSpeciesOverride,

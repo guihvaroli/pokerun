@@ -19,7 +19,7 @@ import {
   type TerrainType,
   type TrainerBattle,
   type WeatherType,
-} from '@rr41/shared';
+} from '@pokerun/shared';
 
 interface ManageBossesModalProps {
   isOpen: boolean;
@@ -234,7 +234,7 @@ export function ManageBossesModal({
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = 'rr41-hardcore-bosses.json';
+    a.download = 'pokerun-bosses.json';
     a.click();
     URL.revokeObjectURL(url);
   };
