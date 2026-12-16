@@ -1,5 +1,7 @@
-import { Grid3X3, Swords } from 'lucide-react';
+import { useState } from 'react';
+import { Check, Grid3X3, Share2, Swords } from 'lucide-react';
 import { getPermanentFieldBadges, type TrainerBattle } from '@rr41/shared';
+import { useI18n } from '../../i18n/I18nContext';
 import { SpriteImage } from '../common/SpriteImage';
 
 export type CalcViewMode = '1v1' | 'matrix';
@@ -15,7 +17,20 @@ export function WorkspaceHeader({
   viewMode,
   onChangeViewMode,
 }: WorkspaceHeaderProps) {
+  const { t } = useI18n();
+  const [copiedLink, setCopiedLink] = useState(false);
   const permBadges = getPermanentFieldBadges(boss.fieldConditions);
+
+  const handleCopyBossLink = async () => {
+    const shareUrl = `${window.location.origin}/?boss=${encodeURIComponent(boss.id)}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      // ignore clipboard error
+    }
+  };
 
   return (
     <div className="space-y-3">
@@ -57,9 +72,28 @@ export function WorkspaceHeader({
                     border: '1px solid var(--accent-border)',
                   }}
                 >
-                  Permanente: {badge.label}
+                  {t('permanent')}: {badge.label}
                 </span>
               ))}
+
+              <button
+                type="button"
+                onClick={() => void handleCopyBossLink()}
+                title={t('share')}
+                className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[11px] font-semibold transition hover:opacity-85"
+                style={{
+                  backgroundColor: copiedLink ? 'var(--ok-bg)' : 'var(--bg-app)',
+                  borderColor: copiedLink ? 'var(--ok-border)' : 'var(--border-default)',
+                  color: copiedLink ? 'var(--ok-text)' : 'var(--text-secondary)',
+                }}
+              >
+                {copiedLink ? (
+                  <Check className="h-3 w-3" />
+                ) : (
+                  <Share2 className="h-3 w-3" />
+                )}
+                {copiedLink ? t('copied') : t('share')}
+              </button>
             </div>
 
             <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
@@ -87,7 +121,7 @@ export function WorkspaceHeader({
             }}
           >
             <Swords className="h-3.5 w-3.5" />
-            1v1 Detalhado
+            {t('view1v1')}
           </button>
           <button
             type="button"
@@ -99,7 +133,7 @@ export function WorkspaceHeader({
             }}
           >
             <Grid3X3 className="h-3.5 w-3.5" />
-            Matriz 6v6
+            {t('viewMatrix')}
           </button>
         </div>
       </div>

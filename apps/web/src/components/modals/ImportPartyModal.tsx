@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Check, ClipboardPaste, X } from 'lucide-react';
 import { parseShowdownTeam } from '@rr41/shared';
+import { useI18n } from '../../i18n/I18nContext';
 
 interface ImportPartyModalProps {
   isOpen: boolean;
@@ -54,6 +55,7 @@ export function ImportPartyModal({
   onClose,
   onImport,
 }: ImportPartyModalProps) {
+  const { t } = useI18n();
   const [text, setText] = useState('');
   const [fallbackLevel, setFallbackLevel] = useState(defaultLevel);
   const [error, setError] = useState<string | null>(null);
@@ -99,7 +101,7 @@ export function ImportPartyModal({
               className="text-sm font-bold"
               style={{ color: 'var(--text-primary)' }}
             >
-              Importar Time (Pokémon Showdown)
+              {t('importPartyTitle')}
             </h2>
           </div>
           <button
@@ -245,7 +247,7 @@ export function ImportPartyModal({
               color: 'var(--text-secondary)',
             }}
           >
-            Cancelar
+            {t('cancel')}
           </button>
           <button
             type="button"
@@ -258,7 +260,7 @@ export function ImportPartyModal({
             }}
           >
             <Check className="h-3.5 w-3.5" />
-            Aplicar Time ({preview.length})
+            {t('importBtn')} ({preview.length})
           </button>
         </div>
       </div>

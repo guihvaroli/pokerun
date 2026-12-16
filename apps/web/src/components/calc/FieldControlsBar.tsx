@@ -8,6 +8,7 @@ import type {
   TerrainType,
   WeatherType,
 } from '@rr41/shared';
+import { useI18n } from '../../i18n/I18nContext';
 
 interface FieldControlsBarProps {
   field: HardcoreFieldCondition;
@@ -42,6 +43,7 @@ export function FieldControlsBar({
   onUpdateField,
   onResetField,
 }: FieldControlsBarProps) {
+  const { t } = useI18n();
   const [showExtras, setShowExtras] = useState(false);
 
   const activeExtrasCount = useMemo(() => {
@@ -101,7 +103,7 @@ export function FieldControlsBar({
             className="text-[11px] font-medium"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Clima
+            {t('weather')}
           </label>
           <select
             value={field.weather.type}
@@ -123,7 +125,7 @@ export function FieldControlsBar({
           >
             {WEATHERS.map((w) => (
               <option key={w} value={w}>
-                {w === 'None' ? 'Nenhum' : w}
+                {w === 'None' ? t('none') : w}
               </option>
             ))}
           </select>
@@ -146,7 +148,7 @@ export function FieldControlsBar({
             className="text-[11px] font-medium"
             style={{ color: 'var(--text-secondary)' }}
           >
-            Terreno
+            {t('terrain')}
           </label>
           <select
             value={field.terrain.type}
@@ -166,9 +168,9 @@ export function FieldControlsBar({
               color: 'var(--text-primary)',
             }}
           >
-            {TERRAINS.map((t) => (
-              <option key={t} value={t}>
-                {t === 'None' ? 'Nenhum' : t}
+            {TERRAINS.map((ter) => (
+              <option key={ter} value={ter}>
+                {ter === 'None' ? t('none') : ter}
               </option>
             ))}
           </select>
@@ -277,7 +279,7 @@ export function FieldControlsBar({
               }}
             >
               <RotateCcw className="h-3 w-3" />
-              Resetar
+              {t('resetField')}
             </button>
           )}
 
@@ -297,7 +299,7 @@ export function FieldControlsBar({
           >
             <SlidersHorizontal className="h-3.5 w-3.5" />
             <span>
-              Hazards &amp; Telas
+              {t('extras')}
               {activeExtrasCount > 0 ? ` (${activeExtrasCount})` : ''}
             </span>
             {showExtras ? (

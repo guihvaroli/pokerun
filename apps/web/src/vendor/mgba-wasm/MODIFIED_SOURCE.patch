@@ -1,0 +1,59 @@
+﻿diff --git a/src/platform/wasm/main.c b/src/platform/wasm/main.c
+index b5e09df..ba18923 100644
+--- a/src/platform/wasm/main.c
++++ b/src/platform/wasm/main.c
+@@ -894,6 +894,13 @@ EMSCRIPTEN_KEEPALIVE bool loadStateSlot(int slot, int flags) {
+ 	return mCoreLoadState(renderer->core, slot, flags);
+ }
+ 
++EMSCRIPTEN_KEEPALIVE int readBus8(uint32_t address) {
++	if (!renderer || !renderer->core) {
++		return -1;
++	}
++	return (int) (renderer->core->busRead8(renderer->core, address) & 0xFF);
++}
++
+ // Function to ensure all callbacks execute on the main thread
+ EMSCRIPTEN_KEEPALIVE void
+ addCoreCallbacks(void (*alarmCallbackPtr)(void*), void (*coreCrashedCallbackPtr)(void*),
+diff --git a/src/platform/wasm/mgba.d.ts b/src/platform/wasm/mgba.d.ts
+index 179b50a..012bb7d 100644
+--- a/src/platform/wasm/mgba.d.ts
++++ b/src/platform/wasm/mgba.d.ts
+@@ -676,6 +676,12 @@ declare namespace mGBA {
+      */
+     filePaths(): filePaths;
+ 
++    /** Reads a single byte from the GBA memory bus (returns -1 if no core is active). */
++    readBus8(address: number): number;
++
++    /** Reads a contiguous range of bytes from the GBA memory bus (returns null if no core is active). */
++    readRamRange(address: number, length: number): Uint8Array | null;
++
+     // custom variables
+     readonly version: {
+       readonly projectName: string;
+diff --git a/src/platform/wasm/pre.js b/src/platform/wasm/pre.js
+index 1d21683..f981fb7 100644
+--- a/src/platform/wasm/pre.js
++++ b/src/platform/wasm/pre.js
+@@ -715,3 +715,19 @@ Module.unloadShader = () => {
+   const unloadShader = cwrap("unloadShader", null, []);
+   unloadShader();
+ };
++
++Module.readBus8 = (address) => {
++  const fn = cwrap("readBus8", "number", ["number"]);
++  return fn(address);
++};
++
++Module.readRamRange = (address, length) => {
++  const fn = cwrap("readBus8", "number", ["number"]);
++  const out = new Uint8Array(length);
++  for (let i = 0; i < length; i++) {
++    const v = fn(address + i);
++    if (v < 0) return null;
++    out[i] = v & 0xff;
++  }
++  return out;
++};

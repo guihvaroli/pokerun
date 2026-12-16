@@ -1,0 +1,8 @@
+{
+  "name": "rr41-hardcore-calc",
+  "compatibility_date": "2025-12-01",
+  "assets": {
+    "directory": "./apps/web/dist",
+    "not_found_handling": "single-page-application"
+  }
+}

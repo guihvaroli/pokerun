@@ -1,6 +1,8 @@
 import { useRef, useState } from 'react';
-import { AlertTriangle, Box, ClipboardPaste, FileUp, Gamepad2, Settings, Skull, Trash2 } from 'lucide-react';
+import { AlertTriangle, Box, ClipboardPaste, FileUp, Gamepad2, Globe, Settings, Skull, Trash2 } from 'lucide-react';
 import type { PokemonInstance, SyncSource } from '@rr41/shared';
+import { useI18n } from '../../i18n/I18nContext';
+import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n/translations';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';
 import { STATUS_COLORS } from '../../utils/typeColors';
 import { SpriteImage } from '../common/SpriteImage';
@@ -67,6 +69,7 @@ export function LivePartyBar({
   onUploadSav,
   onClearParty,
 }: LivePartyBarProps) {
+  const { lang, setLang, t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [savError, setSavError] = useState<string | null>(null);
 
@@ -79,10 +82,10 @@ export function LivePartyBar({
   };
   const statusInfo =
     isWebEmuOpen
-      ? { label: 'mGBA Web ativo', dotColor: '#22a06b' }
+      ? { label: t('emulatorActive'), dotColor: '#22a06b' }
       : party.length > 0
-        ? { label: 'Time carregado', dotColor: '#22a06b' }
-        : { label: 'Aguardando time', dotColor: '#d99b26' };
+        ? { label: t('teamLoaded'), dotColor: '#22a06b' }
+        : { label: t('waitingTeam'), dotColor: '#d99b26' };
 
   const timeText = formatTime(lastSyncAt);
 
@@ -101,7 +104,7 @@ export function LivePartyBar({
             className="text-[11px] font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-primary)' }}
           >
-            Seu Time
+            {t('yourTeam')}
           </span>
 
           <span
@@ -159,7 +162,7 @@ export function LivePartyBar({
               }}
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Limpar
+              {t('clear')}
             </button>
           )}
           <button
@@ -173,7 +176,7 @@ export function LivePartyBar({
             }}
           >
             <FileUp className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            Anexar .sav
+            {t('attachSav')}
           </button>
           {nuzlockeEnabled && (
             <button
@@ -195,7 +198,7 @@ export function LivePartyBar({
               }
             >
               <Skull className="h-3.5 w-3.5" />
-              Nuzlocke
+              {t('nuzlocke')}
             </button>
           )}
           <button
@@ -217,7 +220,7 @@ export function LivePartyBar({
             }
           >
             <Gamepad2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            mGBA Web
+            {t('webEmulator')}
           </button>
           <button
             type="button"
@@ -230,7 +233,7 @@ export function LivePartyBar({
             }}
           >
             <Box className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            PC Box{boxCount > 0 ? ` (${boxCount})` : ''}
+            {t('pcBox')}{boxCount > 0 ? ` (${boxCount})` : ''}
           </button>
           <button
             type="button"
@@ -243,12 +246,46 @@ export function LivePartyBar({
             }}
           >
             <ClipboardPaste className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            Showdown
+            {t('showdown')}
           </button>
+
+          {/* Seletor rápido de idioma */}
+          <div
+            className="inline-flex items-center gap-1 rounded-md border px-1.5 py-1"
+            style={{
+              backgroundColor: 'var(--bg-app)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-secondary)',
+            }}
+            title={t('selectLanguage')}
+          >
+            <Globe className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+            <select
+              aria-label={t('selectLanguage')}
+              value={lang}
+              onChange={(e) => setLang(e.target.value as LanguageCode)}
+              className="cursor-pointer bg-transparent text-[11px] font-bold focus:outline-none"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {SUPPORTED_LANGUAGES.map((item) => (
+                <option
+                  key={item.code}
+                  value={item.code}
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  {item.shortLabel}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <button
             type="button"
             onClick={onOpenSettings}
-            title="Configurações da Run"
+            title={t('runSettings')}
             className="inline-flex items-center justify-center rounded-md border p-1.5 transition hover:opacity-85"
             style={{
               backgroundColor: 'var(--bg-app)',
@@ -282,7 +319,7 @@ export function LivePartyBar({
                   backgroundColor: 'var(--bg-app)',
                 }}
               >
-                Vazio
+                {t('emptySlot')}
               </div>
             );
           }

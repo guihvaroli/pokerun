@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import type { HardcoreFieldCondition, PokemonInstance } from '@rr41/shared';
 import { calculateOneVsOne } from '../../engine/damageEngine';
+import { useI18n } from '../../i18n/I18nContext';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';
 import { SpriteImage } from '../common/SpriteImage';
 
@@ -55,6 +56,7 @@ export function PcBoxModal({
   onRemoveFromBox,
   onClearBox,
 }: PcBoxModalProps) {
+  const { t } = useI18n();
   const [search, setSearch] = useState('');
   const [showImport, setShowImport] = useState(false);
   const [importText, setImportText] = useState('');
@@ -160,7 +162,7 @@ export function PcBoxModal({
               className="text-sm font-bold"
               style={{ color: 'var(--text-primary)' }}
             >
-              PC Box ({pcBox.length})
+              {t('pcBoxTitle', { count: pcBox.length })}
             </h2>
             {targetBossMon && (
               <span
@@ -175,7 +177,7 @@ export function PcBoxModal({
               </span>
             )}
             <span className="text-xs" style={{ color: 'var(--text-muted)' }}>
-              · Clique para enviar ao {targetSlotLabel}
+              · {t('clickToSendSlot', { slot: targetSlotLabel })}
             </span>
           </div>
 
@@ -206,7 +208,7 @@ export function PcBoxModal({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filtrar por espécie, ability, item ou golpe..."
+              placeholder={t('filterBoxPlaceholder')}
               className="w-full rounded-md border py-1.5 pr-3 pl-8 text-xs focus:outline-none"
               style={{
                 backgroundColor: 'var(--bg-surface)',
@@ -244,7 +246,7 @@ export function PcBoxModal({
                 }}
               >
                 <Download className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                Salvar Party
+                {t('saveParty')}
               </button>
             )}
 
@@ -258,7 +260,7 @@ export function PcBoxModal({
               }}
             >
               <Plus className="h-3.5 w-3.5" />
-              Showdown
+              {t('showdown')}
             </button>
 
             {pcBox.length > 0 && (

@@ -7,6 +7,7 @@ import type {
   StatusCondition,
 } from '@rr41/shared';
 import type { MoveCalcSummary } from '../../engine/damageEngine';
+import { useI18n } from '../../i18n/I18nContext';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';
 import { getTypeDotColor, STATUS_COLORS } from '../../utils/typeColors';
 import { SpriteImage } from '../common/SpriteImage';
@@ -104,6 +105,7 @@ export function PokemonFighterCard({
   onChangeMeta,
   onResetOverride,
 }: PokemonFighterCardProps) {
+  const { t } = useI18n();
   const [editingMeta, setEditingMeta] = useState(false);
   const itemDatalistId = `rr41-items-${side}-${mon.id}`;
   const hpPct =
@@ -142,8 +144,8 @@ export function PokemonFighterCard({
                 }}
               >
                 {side === 'player'
-                  ? `Seu Ataque → ${opponentName}`
-                  : `Ameaça do Boss → ${opponentName}`}
+                  ? t('yourAttack', { name: opponentName })
+                  : t('bossThreat', { name: opponentName })}
               </span>
 
               <div className="mt-1 flex flex-wrap items-center gap-2">
@@ -181,9 +183,9 @@ export function PokemonFighterCard({
               </div>
 
               <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                {mon.ability || 'Sem ability'} ·{' '}
+                {mon.ability || t('noAbility')} ·{' '}
                 <strong style={{ color: 'var(--text-primary)' }}>
-                  {mon.item || 'Sem item'}
+                  {mon.item || t('noItem')}
                 </strong>{' '}
                 · {mon.nature}
               </p>
@@ -211,13 +213,13 @@ export function PokemonFighterCard({
               }
             >
               <Sparkles className="h-3 w-3" />
-              {isCrit ? 'Crit ON' : 'Crit'}
+              {isCrit ? t('critOn') : t('crit')}
             </button>
 
             <button
               type="button"
               onClick={() => setEditingMeta((v) => !v)}
-              title="Editar Item, Nature ou Ability temporariamente"
+              title={t('edit')}
               className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition hover:opacity-85"
               style={
                 editingMeta
@@ -234,7 +236,7 @@ export function PokemonFighterCard({
               }
             >
               <Pencil className="h-3 w-3" />
-              Editar
+              {t('edit')}
             </button>
 
             {hasManualOverride && (
@@ -249,7 +251,7 @@ export function PokemonFighterCard({
                 }}
               >
                 <RotateCcw className="h-3 w-3" />
-                Limpar
+                {t('clear')}
               </button>
             )}
           </div>

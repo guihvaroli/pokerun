@@ -8,6 +8,7 @@ import type {
   TrainerBattle,
 } from '@rr41/shared';
 import { calculateOneVsOne } from '../../engine/damageEngine';
+import { useI18n } from '../../i18n/I18nContext';
 import {
   applyFighterOverride,
   type FighterOverride,
@@ -61,6 +62,7 @@ export function OneVsOneView({
   onChangeMeta,
   onResetOverride,
 }: OneVsOneViewProps) {
+  const { t } = useI18n();
   const [playerCrit, setPlayerCrit] = useState(false);
   const [bossCrit, setBossCrit] = useState(false);
 
@@ -97,7 +99,7 @@ export function OneVsOneView({
           color: 'var(--text-muted)',
         }}
       >
-        Este boss não possui Pokémon cadastrados.
+        {t('noBossPokemon')}
       </div>
     );
   }
@@ -105,7 +107,7 @@ export function OneVsOneView({
   const speedBadge =
     matchup.speed.relation === '>'
       ? {
-          text: `${effectivePlayer.species} age primeiro`,
+          text: t('actsFirst', { species: effectivePlayer.species }),
           symbol: '>',
           bg: 'var(--ok-bg)',
           border: 'var(--ok-border)',
@@ -113,14 +115,14 @@ export function OneVsOneView({
         }
       : matchup.speed.relation === '<'
         ? {
-            text: `${effectiveBoss.species} age primeiro`,
+            text: t('actsFirst', { species: effectiveBoss.species }),
             symbol: '<',
             bg: 'var(--danger-bg)',
             border: 'var(--danger-border)',
             color: 'var(--danger-text)',
           }
         : {
-            text: 'Speed Tie (50/50)',
+            text: t('speedTie'),
             symbol: '=',
             bg: 'var(--warn-bg)',
             border: 'var(--warn-border)',
@@ -135,7 +137,7 @@ export function OneVsOneView({
           className="text-[11px] font-bold tracking-wider uppercase"
           style={{ color: 'var(--text-muted)' }}
         >
-          Oponente — Time de {boss.name}
+          {t('opponentTeam', { name: boss.name })}
         </span>
         <div
           className={

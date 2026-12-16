@@ -1,6 +1,21 @@
 import { useRef, useState } from 'react';
-import { Download, Flame, Settings, ShieldAlert, Skull, Upload, X } from 'lucide-react';
+import {
+  Copy,
+  Download,
+  ExternalLink,
+  Flame,
+  Globe,
+  Image as ImageIcon,
+  Settings,
+  ShieldAlert,
+  Skull,
+  Tv,
+  Upload,
+  X,
+} from 'lucide-react';
 import type { RunSettings } from '../../hooks/useRunSettings';
+import { useI18n } from '../../i18n/I18nContext';
+import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n/translations';
 
 const BACKUP_KEYS = [
   'rr41_defeated_bosses_v1',
@@ -20,6 +35,7 @@ interface RunSettingsModalProps {
   onToggleHardcore: () => void;
   onToggleMgm: () => void;
   onToggleNuzlocke: () => void;
+  onGenerateRunCard?: () => Promise<void>;
 }
 
 interface ToggleRowProps {
@@ -117,11 +133,31 @@ export function RunSettingsModal({
   onToggleHardcore,
   onToggleMgm,
   onToggleNuzlocke,
+  onGenerateRunCard,
 }: RunSettingsModalProps) {
+  const { lang, setLang, t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [backupMsg, setBackupMsg] = useState<string | null>(null);
+  const [overlayLayout, setOverlayLayout] = useState<'horizontal' | 'vertical'>('horizontal');
+  const [overlayBg, setOverlayBg] = useState<'transparent' | 'chroma' | 'dark'>('transparent');
+  const [copiedOverlay, setCopiedOverlay] = useState(false);
 
   if (!isOpen) return null;
+
+  const overlayUrl =
+    typeof window !== 'undefined'
+      ? `${window.location.origin}/overlay?layout=${overlayLayout}&bg=${overlayBg}`
+      : `/overlay?layout=${overlayLayout}&bg=${overlayBg}`;
+
+  const handleCopyOverlayUrl = async () => {
+    try {
+      await navigator.clipboard.writeText(overlayUrl);
+      setCopiedOverlay(true);
+      window.setTimeout(() => setCopiedOverlay(false), 2000);
+    } catch {
+      // ignore
+    }
+  };
 
   const handleExportBackup = () => {
     const data: Record<string, string | null> = {};
@@ -181,7 +217,7 @@ export function RunSettingsModal({
       onClick={onClose}
     >
       <div
-        className="w-full max-w-lg overflow-hidden rounded-xl border shadow-2xl"
+        className="flex max-h-[88vh] w-full max-w-lg flex-col overflow-hidden rounded-xl border shadow-2xl"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-strong)',
@@ -199,7 +235,7 @@ export function RunSettingsModal({
               className="text-sm font-bold"
               style={{ color: 'var(--text-primary)' }}
             >
-              Configurações da Run
+              {t('runSettingsTitle')}
             </h2>
           </div>
 
@@ -213,12 +249,64 @@ export function RunSettingsModal({
           </button>
         </div>
 
-        {/* Toggles */}
-        <div className="space-y-3 p-5">
+        {/* Idioma + Toggles */}
+        <div className="flex-1 space-y-3 overflow-y-auto p-5">
+          <div
+            className="flex items-center justify-between gap-4 rounded-lg border p-3.5"
+            style={{
+              backgroundColor: 'var(--bg-app)',
+              borderColor: 'var(--border-default)',
+            }}
+          >
+            <div className="flex items-start gap-3">
+              <div
+                className="mt-0.5 rounded-md p-1.5"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  color: 'var(--accent)',
+                }}
+              >
+                <Globe className="h-4 w-4" />
+              </div>
+              <div>
+                <span
+                  className="text-xs font-bold"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  {t('language')}
+                </span>
+                <p
+                  className="mt-1 text-[11px] leading-relaxed"
+                  style={{ color: 'var(--text-secondary)' }}
+                >
+                  {t('languageDesc')}
+                </p>
+              </div>
+            </div>
+
+            <select
+              aria-label={t('selectLanguage')}
+              value={lang}
+              onChange={(e) => setLang(e.target.value as LanguageCode)}
+              className="shrink-0 rounded-md border px-2.5 py-1.5 text-xs font-semibold focus:outline-none"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-strong)',
+                color: 'var(--text-primary)',
+              }}
+            >
+              {SUPPORTED_LANGUAGES.map((item) => (
+                <option key={item.code} value={item.code}>
+                  {item.label}
+                </option>
+              ))}
+            </select>
+          </div>
+
           <ToggleRow
             icon={<Flame className="h-4 w-4" />}
-            title="Hardcore Mode"
-            description="Alterna entre os bosses e regras de campo permanente do Modo Hardcore e do Modo Normal."
+            title={t('hardcoreMode')}
+            description={t('hardcoreDesc')}
             checked={settings.hardcoreMode}
             badge={settings.hardcoreMode ? 'Hardcore' : 'Normal'}
             onToggle={onToggleHardcore}
@@ -226,20 +314,20 @@ export function RunSettingsModal({
 
           <ToggleRow
             icon={<ShieldAlert className="h-4 w-4" />}
-            title="Minimal Grinding Mode (MGM)"
-            description="Assume 31 IVs e 0 EVs para todos os Pokémon. Ativado automaticamente quando o Hardcore Mode está ligado."
+            title={t('mgmMode')}
+            description={t('mgmDesc')}
             checked={settings.minimalGrindingMode}
             disabled={settings.hardcoreMode}
-            badge={settings.hardcoreMode ? 'Obrigatório no Hardcore' : undefined}
+            badge={settings.hardcoreMode ? t('mgmRequiredBadge') : undefined}
             onToggle={onToggleMgm}
           />
 
           <ToggleRow
             icon={<Skull className="h-4 w-4" />}
-            title="Nuzlocke Mode"
-            description="Ativa os recursos extras de Nuzlocke na interface (rastreamento de encontros, rotas e baixas da run)."
+            title={t('nuzlockeMode')}
+            description={t('nuzlockeModeDesc')}
             checked={settings.nuzlockeMode}
-            badge={settings.nuzlockeMode ? 'Ativo' : undefined}
+            badge={settings.nuzlockeMode ? t('activeBadge') : undefined}
             onToggle={onToggleNuzlocke}
           />
 
@@ -255,13 +343,13 @@ export function RunSettingsModal({
               className="text-xs font-bold"
               style={{ color: 'var(--text-primary)' }}
             >
-              Backup do Progresso da Run
+              {t('runBackup')}
             </p>
             <p
               className="mt-0.5 text-[11px]"
               style={{ color: 'var(--text-secondary)' }}
             >
-              Exporta ou restaura bosses derrotados, Nuzlocke, PC Box e configurações em um único arquivo JSON.
+              {t('runBackupDesc')}
             </p>
 
             <input
@@ -284,7 +372,7 @@ export function RunSettingsModal({
                 }}
               >
                 <Download className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                Exportar Progresso (.json)
+                {t('exportProgress')}
               </button>
 
               <button
@@ -298,8 +386,24 @@ export function RunSettingsModal({
                 }}
               >
                 <Upload className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-                Importar Progresso
+                {t('importProgress')}
               </button>
+
+              {onGenerateRunCard && (
+                <button
+                  type="button"
+                  onClick={() => void onGenerateRunCard()}
+                  className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition hover:opacity-85"
+                  style={{
+                    backgroundColor: 'var(--accent)',
+                    borderColor: 'var(--accent)',
+                    color: 'var(--accent-on)',
+                  }}
+                >
+                  <ImageIcon className="h-3.5 w-3.5" />
+                  {t('generateCard')}
+                </button>
+              )}
             </div>
 
             {backupMsg && (
@@ -310,6 +414,124 @@ export function RunSettingsModal({
                 {backupMsg}
               </p>
             )}
+          </div>
+
+          {/* OBS Streamer Overlay */}
+          <div
+            className="rounded-lg border p-3.5"
+            style={{
+              backgroundColor: 'var(--bg-app)',
+              borderColor: 'var(--border-default)',
+            }}
+          >
+            <div className="flex items-center gap-1.5">
+              <Tv className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+              <p
+                className="text-xs font-bold"
+                style={{ color: 'var(--text-primary)' }}
+              >
+                {t('obsOverlay')}
+              </p>
+            </div>
+            <p
+              className="mt-0.5 text-[11px]"
+              style={{ color: 'var(--text-secondary)' }}
+            >
+              {t('obsOverlayDesc')}
+            </p>
+
+            <div className="mt-2.5 grid grid-cols-2 gap-2">
+              <label className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase" style={{ color: 'var(--text-muted)' }}>
+                  {t('layout')}
+                </span>
+                <select
+                  value={overlayLayout}
+                  onChange={(e) => setOverlayLayout(e.target.value as 'horizontal' | 'vertical')}
+                  className="rounded border px-2 py-1 text-xs focus:outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-default)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <option value="horizontal">{t('horizontal')}</option>
+                  <option value="vertical">{t('vertical')}</option>
+                </select>
+              </label>
+
+              <label className="flex flex-col gap-1">
+                <span className="text-[10px] font-bold uppercase" style={{ color: 'var(--text-muted)' }}>
+                  {t('background')}
+                </span>
+                <select
+                  value={overlayBg}
+                  onChange={(e) =>
+                    setOverlayBg(e.target.value as 'transparent' | 'chroma' | 'dark')
+                  }
+                  className="rounded border px-2 py-1 text-xs focus:outline-none"
+                  style={{
+                    backgroundColor: 'var(--bg-surface)',
+                    borderColor: 'var(--border-default)',
+                    color: 'var(--text-primary)',
+                  }}
+                >
+                  <option value="transparent">{t('transparent')}</option>
+                  <option value="chroma">{t('chromaGreen')}</option>
+                  <option value="dark">{t('dark')}</option>
+                </select>
+              </label>
+            </div>
+
+            <div
+              className="mt-2 truncate rounded border px-2.5 py-1.5 font-mono text-[10px]"
+              style={{
+                backgroundColor: 'var(--bg-surface)',
+                borderColor: 'var(--border-subtle)',
+                color: 'var(--text-secondary)',
+              }}
+              title={overlayUrl}
+            >
+              {overlayUrl}
+            </div>
+
+            <div className="mt-2.5 flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                onClick={() => void handleCopyOverlayUrl()}
+                className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition hover:opacity-85"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <Copy className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                {copiedOverlay ? t('urlCopied') : t('copyUrl')}
+              </button>
+
+              <button
+                type="button"
+                onClick={() =>
+                  window.open(
+                    overlayUrl,
+                    '_blank',
+                    overlayLayout === 'vertical'
+                      ? 'width=260,height=640'
+                      : 'width=960,height=220',
+                  )
+                }
+                className="inline-flex items-center gap-1.5 rounded-md border px-3 py-1.5 text-xs font-semibold transition hover:opacity-85"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-default)',
+                  color: 'var(--text-primary)',
+                }}
+              >
+                <ExternalLink className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                {t('openOverlayWindow')}
+              </button>
+            </div>
           </div>
         </div>
       </div>

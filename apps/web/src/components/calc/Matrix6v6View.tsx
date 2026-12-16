@@ -8,6 +8,7 @@ import {
   calculateMatrix6v6,
   type MatrixCellSummary,
 } from '../../engine/damageEngine';
+import { useI18n } from '../../i18n/I18nContext';
 import {
   applyFighterOverride,
   type FighterOverride,
@@ -72,6 +73,7 @@ export function Matrix6v6View({
   bossOverrides,
   onSelectMatchup,
 }: Matrix6v6ViewProps) {
+  const { t } = useI18n();
   const effectiveParty = useMemo(
     () => party.map((m) => applyFighterOverride(m, playerOverrides[m.id])),
     [party, playerOverrides],
@@ -109,7 +111,7 @@ export function Matrix6v6View({
                 borderColor: 'var(--ok-border)',
               }}
             />
-            OHKO Garantido
+            {t('guaranteedOhko')}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
@@ -119,7 +121,7 @@ export function Matrix6v6View({
                 borderColor: 'var(--warn-border)',
               }}
             />
-            Roll de OHKO
+            {t('ohkoRoll')}
           </span>
           <span className="inline-flex items-center gap-1.5">
             <span
@@ -129,23 +131,23 @@ export function Matrix6v6View({
                 borderColor: 'var(--danger-border)',
               }}
             />
-            Risco de OHKO
+            {t('dangerOhko')}
           </span>
           <span>
             <strong className="font-mono" style={{ color: 'var(--ok-text)' }}>
               &gt;
             </strong>{' '}
-            mais rápido ·{' '}
+            {t('faster')} ·{' '}
             <strong className="font-mono" style={{ color: 'var(--danger-text)' }}>
               &lt;
             </strong>{' '}
-            mais lento
+            {t('slower')}
             {field.pseudoWeather.trickRoom.active ? ' (Trick Room)' : ''}
           </span>
         </div>
 
         <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-          Clique na célula para abrir o 1v1
+          {t('clickCellHint')}
         </span>
       </div>
 

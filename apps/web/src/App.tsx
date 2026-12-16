@@ -14,6 +14,7 @@ import { ImportPartyModal } from './components/modals/ImportPartyModal';
 import { ManageBossesModal } from './components/modals/ManageBossesModal';
 import { PcBoxModal } from './components/modals/PcBoxModal';
 import { RunSettingsModal } from './components/modals/RunSettingsModal';
+import { AboutLegalModal, type AboutLegalTab } from './components/modals/AboutLegalModal';
 import { NuzlockePage } from './components/nuzlocke/NuzlockePage';
 import { WebEmulatorPanel, type LiveRamTelemetry } from './components/emulator/WebEmulatorPanel';
 import { useBattleState } from './hooks/useBattleState';
@@ -22,7 +23,10 @@ import { useNuzlockeTracker } from './hooks/useNuzlockeTracker';
 import { usePartySync } from './hooks/usePartySync';
 import { useRunSettings } from './hooks/useRunSettings';
 import { useTheme } from './hooks/useTheme';
+import { useI18n } from './i18n/I18nContext';
 import { SpriteImage } from './components/common/SpriteImage';
+import { publishOverlaySnapshot } from './utils/overlayBridge';
+import { downloadRunCardPng } from './utils/runCardGenerator';
 import { getPokemonSpriteCandidates } from './utils/sprites';
 
 const STARTER_STORAGE_KEY = 'rr41_player_starter_v1';
@@ -30,6 +34,10 @@ const SELECTED_BOSS_STORAGE_KEY = 'rr41_selected_boss_v1';
 
 function loadInitialSelectedBoss(): string {
   try {
+    if (typeof window !== 'undefined') {
+      const fromUrl = new URLSearchParams(window.location.search).get('boss');
+      if (fromUrl) return fromUrl;
+    }
     return localStorage.getItem(SELECTED_BOSS_STORAGE_KEY) ?? '';
   } catch {
     return '';
@@ -48,6 +56,7 @@ function loadInitialStarter(): StarterType | null {
 
 export function App() {
   const { theme, toggleTheme } = useTheme();
+  const { t } = useI18n();
   const {
     settings: runSettings,
     toggleHardcoreMode,
@@ -125,6 +134,9 @@ export function App() {
   const [isManageBossesOpen, setIsManageBossesOpen] = useState(false);
   const [isPcBoxOpen, setIsPcBoxOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isAboutLegalOpen, setIsAboutLegalOpen] = useState(false);
+  const [aboutLegalTab, setAboutLegalTab] = useState<AboutLegalTab>('licenses');
+  const [comingSoonRomName, setComingSoonRomName] = useState<string | null>(null);
   const [isWebEmuOpen, setIsWebEmuOpen] = useState(false);
   const [isNuzlockePageOpen, setIsNuzlockePageOpen] = useState(false);
   const [liveTelemetry, setLiveTelemetry] = useState<LiveRamTelemetry | null>(null);
@@ -201,6 +213,66 @@ export function App() {
     }
   }, [runSettings.nuzlockeMode, isNuzlockePageOpen]);
 
+  // SEO dinâmico / título da aba
+  useEffect(() => {
+    if (runSettings.nuzlockeMode && isNuzlockePageOpen) {
+      document.title = 'Nuzlocke Tracker — RR 4.1 Live Calc';
+    } else if (activeBoss) {
+      document.title = `${activeBoss.name} (Cap ${activeBoss.levelCap}) — RR 4.1 Live Calc`;
+    } else {
+      document.title = 'RR 4.1 Live Calc & Nuzlocke Companion';
+    }
+  }, [runSettings.nuzlockeMode, isNuzlockePageOpen, activeBoss]);
+
+  const nuzlockeStats = useMemo(() => {
+    const vals = Object.values(nuzlockeEncounters);
+    return {
+      alive: vals.filter((e) => e.status === 'caught').length,
+      dead: vals.filter((e) => e.status === 'dead').length,
+    };
+  }, [nuzlockeEncounters]);
+
+  // Publica snapshot ao vivo para o OBS Streamer Overlay (/overlay)
+  useEffect(() => {
+    publishOverlaySnapshot({
+      updatedAt: new Date().toISOString(),
+      romName: 'Radical Red 4.1',
+      hardcoreMode: runSettings.hardcoreMode,
+      nuzlockeMode: runSettings.nuzlockeMode,
+      bossName: activeBoss?.name ?? null,
+      levelCap: activeBoss?.levelCap ?? 100,
+      defeatedCount: bosses.filter((b) => defeatedIds.has(b.id)).length,
+      totalBosses: bosses.length,
+      deathsCount: nuzlockeStats.dead,
+      party,
+    });
+  }, [
+    party,
+    activeBoss,
+    bosses,
+    defeatedIds,
+    nuzlockeStats.dead,
+    runSettings.hardcoreMode,
+    runSettings.nuzlockeMode,
+  ]);
+
+  const handleGenerateRunCard = async () => {
+    await downloadRunCardPng({
+      romName: 'Pokémon Radical Red 4.1',
+      hardcoreMode: runSettings.hardcoreMode,
+      minimalGrindingMode: runSettings.minimalGrindingMode,
+      nuzlockeMode: runSettings.nuzlockeMode,
+      defeatedCount: bosses.filter((b) => defeatedIds.has(b.id)).length,
+      totalBosses: bosses.length,
+      currentBossName: activeBoss?.name ?? null,
+      levelCap: activeBoss?.levelCap ?? 100,
+      nuzlockeAlive: nuzlockeStats.alive,
+      nuzlockeDead: nuzlockeStats.dead,
+      pcBoxCount: pcBox.length,
+      party,
+    });
+  };
+
   const selectedPlayerMon = party[selectedPlayerIdx] ?? party[0];
 
   const handleSelectMatrixMatchup = (playerIdx: number, bossIdx: number) => {
@@ -238,6 +310,16 @@ export function App() {
         onSelectBoss={setSelectedBossId}
         onToggleDefeated={toggleDefeated}
         onOpenManageBosses={() => setIsManageBossesOpen(true)}
+        onSelectComingSoonRom={(romName) => {
+          setComingSoonRomName(romName);
+          setAboutLegalTab('support');
+          setIsAboutLegalOpen(true);
+        }}
+        onOpenAboutLegal={(tab) => {
+          setComingSoonRomName(null);
+          setAboutLegalTab(tab);
+          setIsAboutLegalOpen(true);
+        }}
       />
 
       {/* Coluna Direita: Área 2 (Live Party) + Área 3 (Calculadora) */}
@@ -295,6 +377,7 @@ export function App() {
               onSetEncounter={setRouteEncounter}
               onRemoveEncounter={removeRouteEncounter}
               onResetNuzlocke={resetNuzlocke}
+              onGenerateRunCard={handleGenerateRunCard}
             />
           ) : activeBoss ? (
             <div className="mx-auto max-w-[1440px] space-y-5">
@@ -357,15 +440,13 @@ export function App() {
                         className="text-sm font-semibold"
                         style={{ color: 'var(--text-primary)' }}
                       >
-                        Nenhum time carregado ainda
+                        {t('noTeamLoaded')}
                       </p>
                       <p
                         className="mt-0.5 text-xs"
                         style={{ color: 'var(--text-secondary)' }}
                       >
-                        Anexe seu arquivo <code className="font-mono">.sav</code> no
-                        bridge local, conecte o mGBA ou cole seu time no formato
-                        Showdown para liberar os cálculos de dano.
+                        {t('noTeamHint')}
                       </p>
                     </div>
                     <button
@@ -378,7 +459,7 @@ export function App() {
                       }}
                     >
                       <ClipboardPaste className="h-3.5 w-3.5" />
-                      Importar Showdown
+                      {t('importShowdown')}
                     </button>
                   </div>
 
@@ -388,7 +469,10 @@ export function App() {
                       className="mb-2 text-[11px] font-bold tracking-wider uppercase"
                       style={{ color: 'var(--text-muted)' }}
                     >
-                      Time de {activeBoss.name} ({activeBoss.team.length} Pokémon)
+                      {t('bossTeamHeading', {
+                        name: activeBoss.name,
+                        count: activeBoss.team.length,
+                      })}
                     </h3>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
                       {activeBoss.team.map((mon) => (
@@ -462,7 +546,7 @@ export function App() {
               className="flex h-full items-center justify-center text-sm"
               style={{ color: 'var(--text-muted)' }}
             >
-              Selecione um boss para começar.
+              {t('selectBossToStart')}
             </div>
           )}
         </main>
@@ -499,6 +583,14 @@ export function App() {
         onToggleHardcore={toggleHardcoreMode}
         onToggleMgm={toggleMinimalGrindingMode}
         onToggleNuzlocke={toggleNuzlockeMode}
+        onGenerateRunCard={handleGenerateRunCard}
+      />
+
+      <AboutLegalModal
+        isOpen={isAboutLegalOpen}
+        initialTab={aboutLegalTab}
+        focusRomName={comingSoonRomName}
+        onClose={() => setIsAboutLegalOpen(false)}
       />
 
       <ManageBossesModal

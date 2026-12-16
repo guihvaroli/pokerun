@@ -16,6 +16,9 @@ import {
   type TrainerBattle,
 } from '@rr41/shared';
 import type { AppTheme } from '../../hooks/useTheme';
+import { ROM_PROFILES } from '../../data/romProfiles';
+import { useI18n } from '../../i18n/I18nContext';
+import type { AboutLegalTab } from '../modals/AboutLegalModal';
 import { BrandIcon } from '../common/BrandIcon';
 import { SpriteImage } from '../common/SpriteImage';
 
@@ -30,6 +33,8 @@ interface BossSidebarProps {
   onSelectBoss: (bossId: string) => void;
   onToggleDefeated: (bossId: string) => void;
   onOpenManageBosses: () => void;
+  onSelectComingSoonRom?: (romName: string) => void;
+  onOpenAboutLegal?: (tab: AboutLegalTab) => void;
 }
 
 const STARTER_OPTIONS: Array<{
@@ -73,7 +78,10 @@ export function BossSidebar({
   onSelectBoss,
   onToggleDefeated,
   onOpenManageBosses,
+  onSelectComingSoonRom,
+  onOpenAboutLegal,
 }: BossSidebarProps) {
+  const { t } = useI18n();
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<BossFilterStatus>('all');
   const [selectedSplit, setSelectedSplit] = useState<string>('ALL');
@@ -144,7 +152,7 @@ export function BossSidebar({
                 RR 4.1 Hardcore
               </h1>
               <p className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
-                Live Calc &amp; Run Tracker
+                {t('appSubtitle')}
               </p>
             </div>
           </div>
@@ -172,11 +180,39 @@ export function BossSidebar({
           </button>
         </div>
 
+        {/* Seletor Multi-ROM discreto */}
+        <div className="mt-3">
+          <select
+            aria-label={t('selectGameAria')}
+            value="radical-red-4.1"
+            onChange={(e) => {
+              const chosen = ROM_PROFILES.find((p) => p.id === e.target.value);
+              if (chosen && chosen.status === 'coming-soon') {
+                onSelectComingSoonRom?.(chosen.name);
+              }
+            }}
+            className="w-full rounded-md border px-2.5 py-1.5 text-xs font-semibold focus:outline-none"
+            style={{
+              backgroundColor: 'var(--bg-app)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            {ROM_PROFILES.map((profile) => (
+              <option key={profile.id} value={profile.id}>
+                {profile.status === 'coming-soon'
+                  ? `${profile.shortName} (${t('comingSoon')})`
+                  : profile.shortName}
+              </option>
+            ))}
+          </select>
+        </div>
+
         {/* Progresso da Run */}
         <div className="mt-4">
           <div className="flex items-center justify-between text-[11px]">
             <span className="font-medium" style={{ color: 'var(--text-secondary)' }}>
-              Progresso da Run
+              {t('runProgress')}
             </span>
             <span
               className="font-mono font-semibold tabular-nums"
@@ -210,7 +246,7 @@ export function BossSidebar({
               type="text"
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar boss, local ou Pokémon..."
+              placeholder={t('searchBossPlaceholder')}
               className="w-full rounded-md border py-1.5 pr-3 pl-8 text-xs focus:outline-none"
               style={{
                 backgroundColor: 'var(--bg-app)',
@@ -233,7 +269,7 @@ export function BossSidebar({
               color: 'var(--text-primary)',
             }}
           >
-            <option value="ALL">Todas as fases ({bosses.length})</option>
+            <option value="ALL">{t('allSplits')} ({bosses.length})</option>
             {splits.map((sp) => (
               <option key={sp} value={sp}>
                 {sp}
@@ -249,9 +285,9 @@ export function BossSidebar({
         >
           {(
             [
-              ['all', 'Todos'],
-              ['pending', 'Pendentes'],
-              ['defeated', 'Derrotados'],
+              ['all', t('filterAll')],
+              ['pending', t('filterPending')],
+              ['defeated', t('filterDefeated')],
             ] as const
           ).map(([value, label]) => {
             const active = filter === value;
@@ -340,7 +376,7 @@ export function BossSidebar({
             className="px-4 py-8 text-center text-xs"
             style={{ color: 'var(--text-muted)' }}
           >
-            Nenhum boss encontrado.
+            {t('noBossFound')}
           </p>
         ) : (
           <div
@@ -455,7 +491,7 @@ export function BossSidebar({
 
       {/* Rodapé limpo */}
       <div
-        className="border-t p-3"
+        className="space-y-2 border-t p-3"
         style={{ borderColor: 'var(--border-default)' }}
       >
         <button
@@ -469,8 +505,30 @@ export function BossSidebar({
           }}
         >
           <Plus className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-          Gerenciar Bosses
+          {t('manageBosses')}
         </button>
+
+        <div
+          className="flex items-center justify-center gap-3 text-[11px]"
+          style={{ color: 'var(--text-muted)' }}
+        >
+          <button
+            type="button"
+            onClick={() => onOpenAboutLegal?.('support')}
+            className="transition hover:underline"
+            style={{ color: 'var(--accent-text)' }}
+          >
+            {t('support')}
+          </button>
+          <span>·</span>
+          <button
+            type="button"
+            onClick={() => onOpenAboutLegal?.('licenses')}
+            className="transition hover:underline"
+          >
+            {t('licensesAndPrivacy')}
+          </button>
+        </div>
       </div>
     </aside>
   );

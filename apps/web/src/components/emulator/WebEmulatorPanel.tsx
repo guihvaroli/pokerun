@@ -3,21 +3,30 @@ import {
   Download,
   FastForward,
   FileUp,
+  FolderOpen,
+  Gamepad,
   Gamepad2,
+  Keyboard,
   Maximize2,
   Minimize2,
   Pause,
   Play,
   RefreshCw,
   RotateCcw,
+  Save,
+  Smartphone,
   Volume2,
   VolumeX,
   X,
 } from 'lucide-react';
 import { parseRadRed41PartyEntry, type PokemonInstance } from '@rr41/shared';
 import { resolveFireRedMapLocation } from '../../data/kantoRoutes';
+import { detectRomHeaderTitle } from '../../data/romProfiles';
+import { useGamepadBridge } from '../../hooks/useGamepadBridge';
+import { useI18n } from '../../i18n/I18nContext';
 import mGBA from '../../vendor/mgba-wasm/mgba.wrapper.js';
 import type { mGBAEmulator } from '../../vendor/mgba-wasm/mgba';
+import { TouchControls } from './TouchControls';
 
 const RR41_ADDR_PARTY_COUNT = 0x02024029;
 const RR41_ADDR_ENEMY_COUNT = 0x0202402a;
@@ -26,6 +35,81 @@ const RR41_ADDR_PARTY_BASE = 0x02024284;
 const RR41_ADDR_BATTLE_TYPE_FLAGS = 0x02022b4c;
 const RR41_ADDR_SAVE_BLOCK1_PTR = 0x03005008;
 const RR41_PARTY_MON_SIZE = 100;
+
+const SAVESTATE_SLOTS_STORAGE_KEY = 'rr41_savestate_slots_v1';
+const KEYBINDS_STORAGE_KEY = 'rr41_keybinds_v1';
+
+const GBA_BUTTONS = [
+  'Up',
+  'Down',
+  'Left',
+  'Right',
+  'A',
+  'B',
+  'L',
+  'R',
+  'Start',
+  'Select',
+] as const;
+
+type GbaButton = (typeof GBA_BUTTONS)[number];
+
+const DEFAULT_KEYBINDS: Record<GbaButton, string> = {
+  Up: 'Up',
+  Down: 'Down',
+  Left: 'Left',
+  Right: 'Right',
+  A: 'Z',
+  B: 'X',
+  L: 'A',
+  R: 'S',
+  Start: 'Return',
+  Select: 'Backspace',
+};
+
+function browserKeyToSdlName(e: KeyboardEvent): string | null {
+  if (e.key === 'ArrowUp') return 'Up';
+  if (e.key === 'ArrowDown') return 'Down';
+  if (e.key === 'ArrowLeft') return 'Left';
+  if (e.key === 'ArrowRight') return 'Right';
+  if (e.key === 'Enter') return 'Return';
+  if (e.key === 'Backspace') return 'Backspace';
+  if (e.key === ' ') return 'Space';
+  if (e.key === 'Tab') return 'Tab';
+  if (e.key === 'Shift') return 'Left Shift';
+  if (e.key.length === 1 && /[a-z0-9]/i.test(e.key)) {
+    return e.key.toUpperCase();
+  }
+  return null;
+}
+
+function loadSavedSlots(): Record<number, string> {
+  try {
+    const raw = localStorage.getItem(SAVESTATE_SLOTS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Record<number, string>;
+      if (parsed && typeof parsed === 'object') return parsed;
+    }
+  } catch {
+    // ignore
+  }
+  return {};
+}
+
+function loadKeybinds(): Record<GbaButton, string> {
+  try {
+    const raw = localStorage.getItem(KEYBINDS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw) as Partial<Record<GbaButton, string>>;
+      if (parsed && typeof parsed === 'object') {
+        return { ...DEFAULT_KEYBINDS, ...parsed };
+      }
+    }
+  } catch {
+    // ignore
+  }
+  return { ...DEFAULT_KEYBINDS };
+}
 
 export interface LiveRamTelemetry {
   currentRoute: string | null;
@@ -55,6 +139,7 @@ export function WebEmulatorPanel({
   onSyncRawRam,
   onLiveTelemetry,
 }: WebEmulatorPanelProps) {
+  const { t } = useI18n();
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const emuRef = useRef<mGBAEmulator | null>(null);
   const romInputRef = useRef<HTMLInputElement | null>(null);
@@ -67,10 +152,23 @@ export function WebEmulatorPanel({
   const [ffSpeed, setFfSpeed] = useState<1 | 2 | 4>(1);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [inputFocused, setInputFocused] = useState(true);
+  const [activeStateSlot, setActiveStateSlot] = useState<1 | 2 | 3>(1);
+  const [savedSlots, setSavedSlots] = useState<Record<number, string>>(() => loadSavedSlots());
+  const [showTouch, setShowTouch] = useState<boolean>(
+    () => typeof window !== 'undefined' && window.innerWidth < 768,
+  );
+  const [showKeybinds, setShowKeybinds] = useState(false);
+  const [keybinds, setKeybinds] = useState<Record<GbaButton, string>>(() => loadKeybinds());
+  const [capturingButton, setCapturingButton] = useState<GbaButton | null>(null);
   const lastRamSnapshotRef = useRef<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string>(
-    'Carregue a ROM (.gba) do Radical Red 4.1 para jogar aqui.',
+    t('loadRomHint'),
   );
+
+  const { connectedGamepadName } = useGamepadBridge({
+    enabled: isOpen && Boolean(romLoaded),
+    emuRef,
+  });
 
   // Inicializa o core mGBA-WASM uma vez quando o painel abre
   useEffect(() => {
@@ -97,6 +195,13 @@ export function WebEmulatorPanel({
           autoSaveStateEnable: false,
           restoreAutoSaveStateOnLoad: false,
         });
+        // Aplica mapeamento de teclas salvo pelo usuário
+        const storedBinds = loadKeybinds();
+        for (const btn of GBA_BUTTONS) {
+          if (storedBinds[btn]) {
+            emu.bindKey(storedBinds[btn], btn);
+          }
+        }
         emu.addCoreCallbacks({
           saveDataUpdatedCallback: () => {
             // Persiste imediatamente no IndexedDB para nunca perder progresso ao recarregar a aba!
@@ -245,13 +350,95 @@ export function WebEmulatorPanel({
     return () => window.clearInterval(timer);
   }, [isOpen, romLoaded, onSyncRawRam, onLiveTelemetry]);
 
+  // Captura de tecla para remapeamento de controles
+  useEffect(() => {
+    if (!isOpen || !capturingButton) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      e.preventDefault();
+      e.stopPropagation();
+      if (e.key === 'Escape') {
+        setCapturingButton(null);
+        return;
+      }
+      const sdlKey = browserKeyToSdlName(e);
+      if (!sdlKey) return;
+
+      setKeybinds((prev) => {
+        const next = { ...prev, [capturingButton]: sdlKey };
+        try {
+          localStorage.setItem(KEYBINDS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      emuRef.current?.bindKey(sdlKey, capturingButton);
+      setStatusMsg(`Botão ${capturingButton} mapeado para "${sdlKey}".`);
+      setCapturingButton(null);
+    };
+
+    window.addEventListener('keydown', onKeyDown, true);
+    return () => window.removeEventListener('keydown', onKeyDown, true);
+  }, [isOpen, capturingButton]);
+
+  // Atalhos de Save State (Shift+F1/F2/F3 salva, F1/F2/F3 carrega)
+  useEffect(() => {
+    if (!isOpen || !romLoaded || !inputFocused || capturingButton) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      const slotMap: Record<string, 1 | 2 | 3> = { F1: 1, F2: 2, F3: 3 };
+      const slot = slotMap[e.key];
+      if (!slot) return;
+      e.preventDefault();
+      const emu = emuRef.current;
+      if (!emu) return;
+
+      setActiveStateSlot(slot);
+      if (e.shiftKey) {
+        const ok = emu.saveState(slot);
+        if (ok) {
+          void emu.FSSync();
+          const time = new Date().toLocaleTimeString('pt-BR', {
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+          setSavedSlots((prev) => {
+            const next = { ...prev, [slot]: time };
+            try {
+              localStorage.setItem(SAVESTATE_SLOTS_STORAGE_KEY, JSON.stringify(next));
+            } catch {
+              // ignore
+            }
+            return next;
+          });
+          setStatusMsg(`Save State S${slot} salvo (${time}).`);
+        }
+      } else {
+        const ok = emu.loadState(slot);
+        setStatusMsg(ok ? `Save State S${slot} carregado.` : `Slot S${slot} vazio.`);
+      }
+    };
+
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, romLoaded, inputFocused, capturingButton]);
+
   if (!isOpen) return null;
 
-  const handleRomUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleRomUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     e.target.value = '';
     const emu = emuRef.current;
     if (!file || !emu) return;
+
+    let detectedHeader = '';
+    try {
+      const headBuf = await file.slice(0, 256).arrayBuffer();
+      detectedHeader = detectRomHeaderTitle(new Uint8Array(headBuf));
+    } catch {
+      // ignore header detection failure
+    }
 
     setStatusMsg(`Carregando ${file.name}...`);
     emu.uploadRom(file, () => {
@@ -260,15 +447,67 @@ export function WebEmulatorPanel({
       if (ok) {
         setRomLoaded(file.name);
         setPaused(false);
-        setStatusMsg(`Rodando ${file.name}. Teclas: Setas, Z (A), X (B), Enter (Start), Backspace (Select), A/S (L/R).`);
+        const headerBadge = detectedHeader ? ` [Header: ${detectedHeader}]` : '';
+        setStatusMsg(
+          `Rodando ${file.name}${headerBadge}. Setas, Z(A), X(B), Enter(Start), Backspace(Select), A/S(L/R).`,
+        );
         const bytes = emu.getSave();
         if (bytes && bytes.length > 0) {
-          onSyncSaveBytes(bytes, 'mGBA Web');
+          onSyncSaveBytes(bytes, 'Emulador Web');
         }
       } else {
         setStatusMsg(`Falha ao abrir ${file.name}.`);
       }
     });
+  };
+
+  const handleSaveStateSlot = (slot: 1 | 2 | 3) => {
+    const emu = emuRef.current;
+    if (!emu || !romLoaded) return;
+    const ok = emu.saveState(slot);
+    if (ok) {
+      void emu.FSSync();
+      const time = new Date().toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+      });
+      setSavedSlots((prev) => {
+        const next = { ...prev, [slot]: time };
+        try {
+          localStorage.setItem(SAVESTATE_SLOTS_STORAGE_KEY, JSON.stringify(next));
+        } catch {
+          // ignore
+        }
+        return next;
+      });
+      setStatusMsg(`Save State S${slot} salvo (${time}).`);
+    } else {
+      setStatusMsg(`Não foi possível salvar no slot S${slot}.`);
+    }
+  };
+
+  const handleLoadStateSlot = (slot: 1 | 2 | 3) => {
+    const emu = emuRef.current;
+    if (!emu || !romLoaded) return;
+    const ok = emu.loadState(slot);
+    setStatusMsg(ok ? `Save State S${slot} carregado.` : `Slot S${slot} está vazio.`);
+  };
+
+  const handleResetKeybinds = () => {
+    setKeybinds({ ...DEFAULT_KEYBINDS });
+    try {
+      localStorage.setItem(KEYBINDS_STORAGE_KEY, JSON.stringify(DEFAULT_KEYBINDS));
+    } catch {
+      // ignore
+    }
+    const emu = emuRef.current;
+    if (emu) {
+      for (const btn of GBA_BUTTONS) {
+        emu.bindKey(DEFAULT_KEYBINDS[btn], btn);
+      }
+    }
+    setCapturingButton(null);
+    setStatusMsg('Teclas restauradas para o padrão.');
   };
 
   const handleSavUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -460,8 +699,9 @@ export function WebEmulatorPanel({
           <span
             className="text-xs font-bold"
             style={{ color: 'var(--text-primary)' }}
+            title="Powered by mGBA (MPL-2.0)"
           >
-            mGBA Web
+            {t('emulatorTitle')}
           </span>
           {romLoaded && (
             <span
@@ -469,6 +709,19 @@ export function WebEmulatorPanel({
               style={{ color: 'var(--text-muted)' }}
             >
               · {romLoaded}
+            </span>
+          )}
+          {connectedGamepadName && (
+            <span
+              title={`${t('gamepad')}: ${connectedGamepadName}`}
+              className="inline-flex shrink-0 items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+              style={{
+                backgroundColor: 'var(--accent-soft)',
+                color: 'var(--accent-text)',
+              }}
+            >
+              <Gamepad className="h-3 w-3" />
+              {t('gamepad')}
             </span>
           )}
           {romLoaded && !isFullscreen && (
@@ -479,7 +732,7 @@ export function WebEmulatorPanel({
                 color: inputFocused ? 'var(--ok-text)' : 'var(--text-muted)',
               }}
             >
-              {inputFocused ? 'Teclado ativo' : 'Clique no jogo'}
+              {inputFocused ? t('keyboardActive') : t('clickGame')}
             </span>
           )}
         </div>
@@ -488,7 +741,7 @@ export function WebEmulatorPanel({
           <button
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
-            title={isFullscreen ? 'Voltar ao modo lado a lado' : 'Tela cheia'}
+            title={isFullscreen ? t('exitFullscreen') : t('fullscreen')}
             className="rounded p-1 transition hover:opacity-75"
             style={{ color: 'var(--text-secondary)' }}
           >
@@ -506,7 +759,7 @@ export function WebEmulatorPanel({
               emuRef.current?.toggleInput(true);
               onClose();
             }}
-            title="Fechar emulador web"
+            title={t('close')}
             className="rounded p-1 transition hover:opacity-75"
             style={{ color: 'var(--text-muted)' }}
           >
@@ -544,7 +797,7 @@ export function WebEmulatorPanel({
           type="file"
           accept=".gba"
           className="hidden"
-          onChange={handleRomUpload}
+          onChange={(e) => void handleRomUpload(e)}
         />
         <input
           ref={savInputRef}
@@ -567,7 +820,7 @@ export function WebEmulatorPanel({
             }}
           >
             <FileUp className="h-3 w-3" />
-            ROM .gba
+            {t('romButton')}
           </button>
 
           <button
@@ -676,8 +929,175 @@ export function WebEmulatorPanel({
           >
             <Download className="h-3.5 w-3.5" />
           </button>
+
+          <button
+            type="button"
+            onClick={() => setShowTouch((v) => !v)}
+            title="Mostrar/ocultar controles Touch"
+            className="rounded border p-1 transition hover:opacity-80"
+            style={{
+              backgroundColor: showTouch ? 'var(--accent-soft)' : 'var(--bg-surface)',
+              borderColor: showTouch ? 'var(--accent)' : 'var(--border-default)',
+              color: showTouch ? 'var(--accent-text)' : 'var(--text-primary)',
+            }}
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+          </button>
+
+          <button
+            type="button"
+            onClick={() => {
+              setShowKeybinds((v) => !v);
+              setCapturingButton(null);
+            }}
+            title="Remapear teclas do teclado"
+            className="rounded border p-1 transition hover:opacity-80"
+            style={{
+              backgroundColor: showKeybinds ? 'var(--accent-soft)' : 'var(--bg-surface)',
+              borderColor: showKeybinds ? 'var(--accent)' : 'var(--border-default)',
+              color: showKeybinds ? 'var(--accent-text)' : 'var(--text-primary)',
+            }}
+          >
+            <Keyboard className="h-3.5 w-3.5" />
+          </button>
         </div>
       </div>
+
+      {/* Barra secundária compacta de Save States (S1 / S2 / S3) */}
+      <div
+        className="flex flex-wrap items-center justify-between gap-2 border-t px-3 py-1.5"
+        style={{
+          backgroundColor: 'var(--bg-app)',
+          borderColor: 'var(--border-subtle)',
+        }}
+      >
+        <div className="flex items-center gap-1">
+          <span
+            className="mr-1 text-[10px] font-bold tracking-wider uppercase"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {t('stateLabel')}
+          </span>
+          {([1, 2, 3] as const).map((slot) => {
+            const active = activeStateSlot === slot;
+            const time = savedSlots[slot];
+            return (
+              <button
+                key={slot}
+                type="button"
+                onClick={() => setActiveStateSlot(slot)}
+                title={
+                  time
+                    ? `Slot ${slot} (salvo às ${time}) — Shift+F${slot} salva / F${slot} carrega`
+                    : `Slot ${slot} — Shift+F${slot} salva / F${slot} carrega`
+                }
+                className="rounded border px-2 py-0.5 font-mono text-[10px] font-bold transition"
+                style={{
+                  backgroundColor: active ? 'var(--accent-soft)' : 'var(--bg-surface)',
+                  borderColor: active ? 'var(--accent)' : 'var(--border-default)',
+                  color: active ? 'var(--accent-text)' : 'var(--text-secondary)',
+                }}
+              >
+                S{slot}
+                {time ? '•' : ''}
+              </button>
+            );
+          })}
+        </div>
+
+        <div className="flex items-center gap-1.5">
+          <button
+            type="button"
+            disabled={!romLoaded}
+            onClick={() => handleSaveStateSlot(activeStateSlot)}
+            title={`Salvar State no slot S${activeStateSlot} (Shift+F${activeStateSlot})`}
+            className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold transition hover:opacity-85 disabled:opacity-40"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <Save className="h-3 w-3" style={{ color: 'var(--accent)' }} />
+            {t('saveState')}
+          </button>
+
+          <button
+            type="button"
+            disabled={!romLoaded}
+            onClick={() => handleLoadStateSlot(activeStateSlot)}
+            title={`Load S${activeStateSlot} (F${activeStateSlot})`}
+            className="inline-flex items-center gap-1 rounded border px-2 py-0.5 text-[10px] font-semibold transition hover:opacity-85 disabled:opacity-40"
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            <FolderOpen className="h-3 w-3" style={{ color: 'var(--accent)' }} />
+            {t('loadState')}
+          </button>
+        </div>
+      </div>
+
+      {/* Painel expansível de remapeamento de teclas */}
+      {showKeybinds && (
+        <div
+          className="border-t px-3 py-2"
+          style={{
+            backgroundColor: 'var(--bg-surface)',
+            borderColor: 'var(--border-default)',
+          }}
+        >
+          <div className="mb-1.5 flex items-center justify-between">
+            <span
+              className="text-[11px] font-bold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {t('remapKeyboard')}
+            </span>
+            <button
+              type="button"
+              onClick={handleResetKeybinds}
+              className="text-[10px] font-semibold underline"
+              style={{ color: 'var(--accent-text)' }}
+            >
+              {t('restoreDefault')}
+            </button>
+          </div>
+          <div className="grid grid-cols-2 gap-1.5 sm:grid-cols-5">
+            {GBA_BUTTONS.map((btn) => {
+              const isCapturing = capturingButton === btn;
+              return (
+                <button
+                  key={btn}
+                  type="button"
+                  onClick={() => setCapturingButton(isCapturing ? null : btn)}
+                  className="flex items-center justify-between rounded border px-2 py-1 text-[10px]"
+                  style={{
+                    backgroundColor: isCapturing ? 'var(--accent-soft)' : 'var(--bg-app)',
+                    borderColor: isCapturing ? 'var(--accent)' : 'var(--border-default)',
+                    color: isCapturing ? 'var(--accent-text)' : 'var(--text-primary)',
+                  }}
+                >
+                  <span className="font-bold">{btn}</span>
+                  <span className="font-mono">
+                    {isCapturing ? '...' : keybinds[btn]}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
+
+      {/* Controles Touch opcionais */}
+      {showTouch && (
+        <TouchControls
+          onPress={(btn) => emuRef.current?.buttonPress(btn)}
+          onRelease={(btn) => emuRef.current?.buttonUnpress(btn)}
+        />
+      )}
 
       {/* Status bar */}
       <div

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Compass,
+  Image as ImageIcon,
   Plus,
   Search,
   Skull,
@@ -15,6 +16,7 @@ import type {
   EncounterStatus,
   NuzlockeEncounter,
 } from '../../hooks/useNuzlockeTracker';
+import { useI18n } from '../../i18n/I18nContext';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';
 import { SpriteImage } from '../common/SpriteImage';
 
@@ -32,6 +34,7 @@ interface NuzlockePageProps {
   ) => void;
   onRemoveEncounter: (route: string) => void;
   onResetNuzlocke: () => void;
+  onGenerateRunCard?: () => Promise<void>;
 }
 
 function makeSpriteStub(species: string): PokemonInstance {
@@ -60,7 +63,9 @@ export function NuzlockePage({
   onSetEncounter,
   onRemoveEncounter,
   onResetNuzlocke,
+  onGenerateRunCard,
 }: NuzlockePageProps) {
+  const { t } = useI18n();
   const [tab, setTab] = useState<'routes' | 'graveyard'>('routes');
   const [search, setSearch] = useState('');
   const [editingRoute, setEditingRoute] = useState<string | null>(null);
@@ -126,11 +131,11 @@ export function NuzlockePage({
             style={{ color: 'var(--text-primary)' }}
           >
             <Skull className="h-5 w-5" style={{ color: 'var(--accent)' }} />
-            Nuzlocke Tracker — Kanto
+            {t('nuzlockeTitle')}
           </h2>
           <p className="mt-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Rotas, encontros selvagens (capturados ou perdidos) e mortes (HP = 0) são detectados automaticamente pela RAM do mGBA Web.
-            {currentRoute ? ` · Local atual: ${currentRoute}` : ''}
+            {t('nuzlockeSubtitle')}
+            {currentRoute ? ` · ${t('currentLocation', { route: currentRoute })}` : ''}
           </p>
         </div>
 
@@ -143,7 +148,7 @@ export function NuzlockePage({
               color: 'var(--ok-text)',
             }}
           >
-            Vivos: {stats.alive}
+            {t('alive', { count: stats.alive })}
           </span>
           <span
             className="rounded-md border px-2.5 py-1 text-xs font-semibold"
@@ -153,7 +158,7 @@ export function NuzlockePage({
               color: 'var(--danger-text)',
             }}
           >
-            RIP: {stats.dead}
+            {t('rip', { count: stats.dead })}
           </span>
           <span
             className="rounded-md border px-2.5 py-1 text-xs font-semibold"
@@ -163,7 +168,7 @@ export function NuzlockePage({
               color: 'var(--warn-text)',
             }}
           >
-            Perdidos: {stats.missed}
+            {t('missed', { count: stats.missed })}
           </span>
           <span
             className="rounded-md border px-2.5 py-1 text-xs font-semibold"
@@ -173,8 +178,23 @@ export function NuzlockePage({
               color: 'var(--text-secondary)',
             }}
           >
-            Restantes: {stats.remaining}
+            {t('remaining', { count: stats.remaining })}
           </span>
+          {onGenerateRunCard && (
+            <button
+              type="button"
+              onClick={() => void onGenerateRunCard()}
+              className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
+              style={{
+                backgroundColor: 'var(--accent)',
+                borderColor: 'var(--accent)',
+                color: 'var(--accent-on)',
+              }}
+            >
+              <ImageIcon className="h-3.5 w-3.5" />
+              {t('generateCard')}
+            </button>
+          )}
         </div>
       </div>
 
@@ -203,7 +223,7 @@ export function NuzlockePage({
                 style={{ color: 'var(--accent-text)' }}
               >
                 <Sparkles className="h-3 w-3" />
-                Encontro detectado ao vivo na RAM
+                {t('liveEncounterDetected')}
               </span>
               <p
                 className="text-sm font-bold"
@@ -251,7 +271,7 @@ export function NuzlockePage({
               }}
             >
               <CheckCircle2 className="h-3.5 w-3.5" />
-              Capturado
+              {t('caught')}
             </button>
 
             <button
@@ -273,7 +293,7 @@ export function NuzlockePage({
               }}
             >
               <XCircle className="h-3.5 w-3.5" />
-              Perdi / Fugiu
+              {t('missedBtn')}
             </button>
           </div>
         </div>
@@ -301,7 +321,7 @@ export function NuzlockePage({
             }
           >
             <Compass className="h-3.5 w-3.5" />
-            Rotas ({KANTO_ROUTES.length})
+            {t('routes', { count: KANTO_ROUTES.length })}
           </button>
 
           <button
@@ -323,7 +343,7 @@ export function NuzlockePage({
             }
           >
             <Skull className="h-3.5 w-3.5" />
-            Cemitério ({graveyard.length})
+            {t('graveyard', { count: graveyard.length })}
           </button>
         </div>
 
@@ -338,7 +358,7 @@ export function NuzlockePage({
                 type="text"
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                placeholder="Buscar rota ou Pokémon..."
+                placeholder={t('searchRoutePlaceholder')}
                 className="w-full rounded-md border py-1.5 pr-3 pl-8 text-xs focus:outline-none"
                 style={{
                   backgroundColor: 'var(--bg-surface)',
@@ -361,7 +381,7 @@ export function NuzlockePage({
               }}
             >
               <Trash2 className="h-3.5 w-3.5" />
-              Resetar Run
+              {t('resetRun')}
             </button>
           )}
         </div>
@@ -550,7 +570,7 @@ export function NuzlockePage({
                     }}
                   >
                     <Plus className="h-3 w-3" />
-                    Registrar encontro
+                    {t('registerEncounter')}
                   </button>
                 )}
               </div>
@@ -565,7 +585,7 @@ export function NuzlockePage({
             color: 'var(--text-muted)',
           }}
         >
-          Nenhuma baixa registrada até agora. Continue vivo!
+          {t('noDeathsYet')}
         </div>
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6">
