@@ -412,7 +412,8 @@ export function parseRadRed41BoxMon(
   const rawSpecies = tables.species[speciesId - 1]?.trim();
   if (!rawSpecies || !/[A-Za-z]{2,}/.test(rawSpecies)) return null;
 
-  const ivsData = view.getUint32(0x32, true);
+  const metLocation = view.getUint8(0x33);
+  const ivsData = view.getUint32(0x36, true);
   const isEgg = (ivsData >>> 30) & 0x01;
   if (isEgg === 1) return null;
 
@@ -463,8 +464,6 @@ export function parseRadRed41BoxMon(
   const ivSpa = (ivsData >>> 20) & 0x1f;
   const ivSpd = (ivsData >>> 25) & 0x1f;
   const abilityHiddenBit = (ivsData >>> 31) & 0x01;
-
-  const metLocation = view.getUint8(0x36);
 
   // Estima o nível a partir da experiência (curva Medium Fast = n^3) com clamp seguro
   const exp = view.getUint32(0x20, true);
