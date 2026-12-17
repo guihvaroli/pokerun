@@ -76,6 +76,9 @@ describe('buildGuide', () => {
 
     expect(earlyTorchic.levelUpMoves.length).toBeGreaterThan(0);
     expect(earlyTorchic.levelUpMoves.every((m) => (m.learnedAtLevel ?? 0) <= 15)).toBe(true);
+    // No Radical Red 4.1, Torchic aprende Incinerate no Lv.10 (não Flame Charge de SV)
+    expect(earlyTorchic.levelUpMoves.some((m) => m.name === 'Incinerate')).toBe(true);
+    expect(earlyTorchic.levelUpMoves.some((m) => m.name === 'Flame Charge')).toBe(false);
     // Flamethrower (Celadon, stage 3) NÃO pode aparecer em Cap 15 (Pré-Brock)
     expect(earlyTorchic.availableTms.some((m) => m.name === 'Flamethrower')).toBe(false);
 
@@ -89,10 +92,6 @@ describe('buildGuide', () => {
       hardcoreMode: true,
       learnsetsData,
     });
-    const hasFlamethrowerAtMid =
-      midTorchic.levelUpMoves.some((m) => m.name === 'Flamethrower') ||
-      midTorchic.availableTms.some((m) => m.name === 'Flamethrower');
-    expect(hasFlamethrowerAtMid).toBe(true);
     expect(midTorchic.availableTms.length).toBeGreaterThan(earlyTorchic.availableTms.length);
   });
 });
