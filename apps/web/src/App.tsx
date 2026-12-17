@@ -92,6 +92,7 @@ export function App() {
     applySavFile,
     applySavBytes,
     applyRawRamParty,
+    applyRawRamPcBox,
     clearParty,
     importShowdownToBox,
     savePartyToBox,
@@ -334,6 +335,7 @@ export function App() {
             }}
             onSyncSaveBytes={applySavBytes}
             onSyncRawRam={applyRawRamParty}
+            onSyncRawRamPcBox={applyRawRamPcBox}
             onLiveTelemetry={setLiveTelemetry}
             onEmulatorStateLoaded={handleEmulatorStateLoaded}
           />

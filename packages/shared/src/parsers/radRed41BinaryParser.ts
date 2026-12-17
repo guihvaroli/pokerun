@@ -505,6 +505,33 @@ export function parseRadRed41BoxMon(
 }
 
 /**
+ * Decodifica um buffer contínuo das PC Boxes lido diretamente da RAM (`*(0x03005010) + 4`).
+ */
+export function parseRadRed41RawPcBoxBytes(
+  rawBoxBytes: Uint8Array,
+  defaultLevel = 50,
+): PokemonInstance[] {
+  const maxSlots = Math.min(
+    540,
+    Math.floor(rawBoxBytes.length / RR41_COMPRESSED_BOX_MON_SIZE),
+  );
+  const result: PokemonInstance[] = [];
+  for (let i = 0; i < maxSlots; i++) {
+    const mon = parseRadRed41BoxMon(
+      rawBoxBytes,
+      i * RR41_COMPRESSED_BOX_MON_SIZE,
+      Math.floor(i / 30),
+      i % 30,
+      defaultLevel,
+    );
+    if (mon) {
+      result.push(mon);
+    }
+  }
+  return result;
+}
+
+/**
  * Extrai os Pokémon das PC Boxes (Sections 5..13) do slot ativo de um `.sav` RR 4.1.
  */
 function parsePcBoxesFromSlot(

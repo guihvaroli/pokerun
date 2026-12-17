@@ -219,32 +219,88 @@ export function useNuzlockeTracker(
               (!e.nickname || !mon.nickname || e.nickname.toLowerCase() === mon.nickname.toLowerCase())),
         );
 
-      // Passagem 1: registra primeiro TODOS os Pokémon com `metLocation` exato (Party + PC Box)
-      // para que nenhum Pokémon sem `metLocation` roube a rota real de outro (ex: Pewter City / Diglett's Cave).
+      // Passagem 1: atualiza evoluções pelo PID exato e registra TODOS os Pokémon com `metLocation` exato
+      // (Party + PC Box). Pokémon com `metLocation` válido nunca caem no fallback de outra rota.
       const pendingFallback: PokemonInstance[] = [];
 
       for (const mon of allOwned) {
         if (!mon.species || !/[A-Za-z]{2,}/.test(mon.species)) continue;
-        if (isAlreadyRegistered(mon)) continue;
+
+        // 1a. Match exato por personalId (PID): se evoluiu (ex: Torchic -> Combusken), atualiza a espécie na mesma rota!
+        if (mon.personalId !== undefined && mon.personalId !== 0) {
+          const pidMatch = Object.values(next).find(
+            (e) => e.personalId !== undefined && e.personalId === mon.personalId,
+          );
+          if (pidMatch) {
+            if (
+              pidMatch.species !== mon.species ||
+              pidMatch.nickname !== mon.nickname ||
+              pidMatch.level !== mon.level
+            ) {
+              next[pidMatch.route] = {
+                ...pidMatch,
+                species: mon.species,
+                nickname: mon.nickname,
+                level: mon.level,
+                updatedAt: new Date().toISOString(),
+              };
+              changed = true;
+            }
+            continue;
+          }
+        }
+
+        // 1b. Match legado por espécie + apelido (para entradas antigas sem personalId)
+        const legacyMatch = Object.values(next).find(
+          (e) =>
+            e.species.toLowerCase() === mon.species.toLowerCase() &&
+            (!e.nickname || !mon.nickname || e.nickname.toLowerCase() === mon.nickname.toLowerCase()),
+        );
+        if (legacyMatch) {
+          if (legacyMatch.personalId === undefined && mon.personalId) {
+            next[legacyMatch.route] = {
+              ...legacyMatch,
+              personalId: mon.personalId,
+              level: mon.level,
+            };
+            changed = true;
+          }
+          continue;
+        }
 
         const metRoute = resolveFireRedMetLocation(mon.metLocation);
-        if (metRoute && !next[metRoute]) {
-          next[metRoute] = {
-            route: metRoute,
-            species: mon.species,
-            nickname: mon.nickname,
-            level: mon.level,
-            personalId: mon.personalId,
-            status: mon.currentHp === 0 ? 'dead' : 'caught',
-            updatedAt: new Date().toISOString(),
-          };
-          changed = true;
-        } else {
-          pendingFallback.push(mon);
+        if (metRoute) {
+          if (!next[metRoute]) {
+            next[metRoute] = {
+              route: metRoute,
+              species: mon.species,
+              nickname: mon.nickname,
+              level: mon.level,
+              personalId: mon.personalId,
+              status: mon.currentHp === 0 ? 'dead' : 'caught',
+              updatedAt: new Date().toISOString(),
+            };
+            changed = true;
+          } else if (next[metRoute].personalId === undefined && mon.personalId) {
+            // Entrada legada na mesma rota exata (ex: evoluiu antes de ter PID salvo) -> atualiza no lugar!
+            next[metRoute] = {
+              ...next[metRoute],
+              species: mon.species,
+              nickname: mon.nickname,
+              level: mon.level,
+              personalId: mon.personalId,
+              updatedAt: new Date().toISOString(),
+            };
+            changed = true;
+          }
+          // Nunca empurra um Pokémon com `metRoute` válido para outra rota aleatória
+          continue;
         }
+
+        pendingFallback.push(mon);
       }
 
-      // Passagem 2: fallback apenas para Pokémon sem `metLocation` válido (ex: import Showdown) ou rota duplicada
+      // Passagem 2: fallback apenas para Pokémon sem `metLocation` (ex: import manual Showdown)
       for (const mon of pendingFallback) {
         if (isAlreadyRegistered(mon)) continue;
         const targetRoute =

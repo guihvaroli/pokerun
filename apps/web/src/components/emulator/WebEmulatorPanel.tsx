@@ -43,8 +43,10 @@ const RR41_ADDR_PARTY_BASE = 0x02024284;
 const RR41_ADDR_BATTLE_TYPE_FLAGS = 0x02022b4c;
 const RR41_ADDR_SAVE_BLOCK1_PTR = 0x03005008;
 const RR41_ADDR_SAVE_BLOCK2_PTR = 0x0300500c;
+const RR41_ADDR_POKEMON_STORAGE_PTR = 0x03005010;
 const RR41_ADDR_MAIN_IN_BATTLE = 0x03003529;
 const RR41_PARTY_MON_SIZE = 100;
+const RR41_PC_BOX_RAW_SIZE = 540 * 58; // 18 boxes x 30 slots x 58 bytes CompressedPokemon
 
 // Flags oficiais gBattleTypeFlags (FireRed 1.0 BPRE / CFRU)
 const BATTLE_TYPE_LINK = 0x00000002;
@@ -251,6 +253,7 @@ interface WebEmulatorPanelProps {
     label?: string,
     options?: { skipPersist?: boolean },
   ) => { ok: boolean; count: number; error?: string };
+  onSyncRawRamPcBox?: (rawBoxBytes: Uint8Array) => number;
   onLiveTelemetry?: (telemetry: LiveRamTelemetry) => void;
   onEmulatorStateLoaded?: () => void;
 }
@@ -261,6 +264,7 @@ export function WebEmulatorPanel({
   onClose,
   onSyncSaveBytes,
   onSyncRawRam,
+  onSyncRawRamPcBox,
   onLiveTelemetry,
   onEmulatorStateLoaded,
 }: WebEmulatorPanelProps) {
@@ -311,6 +315,7 @@ export function WebEmulatorPanel({
   const [capturingButton, setCapturingButton] = useState<GbaButton | null>(null);
   const lastRamSnapshotRef = useRef<string | null>(null);
   const lastTelemetrySnapshotRef = useRef<string | null>(null);
+  const lastPcBoxHashRef = useRef<number | null>(null);
   const [statusMsg, setStatusMsg] = useState<string>(
     t('loadRomHint'),
   );
@@ -474,6 +479,38 @@ export function WebEmulatorPanel({
 
     return () => window.clearInterval(timer);
   }, [isOpen, romLoaded, onSyncRawRam, onLiveTelemetry]);
+
+  // Polling ao vivo da PC Box na RAM (gPokemonStoragePtr em 0x03005010) a cada 2s
+  // Garante que capturas enviadas direto para a Box (time cheio) apareçam em tempo real no Nuzlocke!
+  useEffect(() => {
+    if (!isOpen || !romLoaded || !onSyncRawRamPcBox) return;
+
+    const timer = window.setInterval(() => {
+      const emu = emuRef.current;
+      if (!emu || typeof emu.readRamRange !== 'function') return;
+
+      const pcPtr = readUint32LE(emu.readRamRange(RR41_ADDR_POKEMON_STORAGE_PTR, 4));
+      if (pcPtr === null || pcPtr < 0x02000000 || pcPtr >= 0x02040000) return;
+
+      const rawBox = emu.readRamRange(pcPtr + 4, RR41_PC_BOX_RAW_SIZE);
+      if (!rawBox || rawBox.length < 58) return;
+
+      // Hash FNV-1a rápido (32-bit) para só reparsear a Box quando algum byte mudar
+      let hash = 0x811c9dc5;
+      for (let i = 0; i < rawBox.length; i++) {
+        hash ^= rawBox[i];
+        hash = Math.imul(hash, 0x01000193) >>> 0;
+      }
+      if (hash === lastPcBoxHashRef.current) return;
+
+      const count = onSyncRawRamPcBox(rawBox);
+      if (count > 0) {
+        lastPcBoxHashRef.current = hash;
+      }
+    }, 2000);
+
+    return () => window.clearInterval(timer);
+  }, [isOpen, romLoaded, onSyncRawRamPcBox]);
 
   // Autosave automático em slot dedicado (Slot 9) a cada 30s + ao trocar de aba / fechar página
   useEffect(() => {

@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import {
   parseRadRed41RawPartyBytes,
+  parseRadRed41RawPcBoxBytes,
   parseRadRed41SaveBytes,
   parseShowdownTeam,
   type PokemonInstance,
@@ -73,6 +74,7 @@ export interface PartySyncState {
     label?: string,
     options?: { skipPersist?: boolean },
   ) => { ok: boolean; count: number; error?: string };
+  applyRawRamPcBox: (rawBoxBytes: Uint8Array) => number;
   clearParty: () => void;
   importShowdownToBox: (
     showdownText: string,
@@ -167,6 +169,17 @@ export function usePartySync(minimalGrindingMode = true): PartySyncState {
       return { ok: true, count: parsed.length };
     },
     [persistParty, minimalGrindingMode],
+  );
+
+  const applyRawRamPcBox = useCallback(
+    (rawBoxBytes: Uint8Array) => {
+      const parsedBox = parseRadRed41RawPcBoxBytes(rawBoxBytes, 50);
+      if (parsedBox.length === 0) return 0;
+      setPcBox(parsedBox);
+      persistBox(parsedBox);
+      return parsedBox.length;
+    },
+    [persistBox],
   );
 
   const applySavBytes = useCallback(
@@ -346,6 +359,7 @@ export function usePartySync(minimalGrindingMode = true): PartySyncState {
     applySavFile,
     applySavBytes,
     applyRawRamParty,
+    applyRawRamPcBox,
     clearParty,
     importShowdownToBox,
     savePartyToBox,
