@@ -1,5 +1,5 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
-import { ClipboardPaste, Skull, X } from 'lucide-react';
+import { ChevronDown, ChevronUp, ClipboardPaste, Skull, X } from 'lucide-react';
 import type { PokemonInstance, StarterType } from '@pokerun/shared';
 import { FieldControlsBar } from './components/calc/FieldControlsBar';
 import { Matrix6v6View } from './components/calc/Matrix6v6View';
@@ -151,6 +151,7 @@ export function App() {
   const [buildGuideMon, setBuildGuideMon] = useState<PokemonInstance | null>(null);
   const [comingSoonRomName, setComingSoonRomName] = useState<string | null>(null);
   const [isWebEmuOpen, setIsWebEmuOpen] = useState(false);
+  const [isCalcCollapsedOnMobile, setIsCalcCollapsedOnMobile] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(
     () => typeof window === 'undefined' || window.innerWidth >= 1024,
   );
@@ -327,7 +328,11 @@ export function App() {
         <Suspense fallback={null}>
           <WebEmulatorPanel
             isOpen={isWebEmuOpen}
-            onClose={() => setIsWebEmuOpen(false)}
+            mobileExpanded={isCalcCollapsedOnMobile}
+            onClose={() => {
+              setIsWebEmuOpen(false);
+              setIsCalcCollapsedOnMobile(false);
+            }}
             onSyncSaveBytes={applySavBytes}
             onSyncRawRam={applyRawRamParty}
             onLiveTelemetry={setLiveTelemetry}
@@ -375,37 +380,76 @@ export function App() {
       )}
 
       {/* Coluna Direita (Desktop) / Metade Inferior (Mobile Split): Área 2 (Live Party) + Área 3 (Calculadora) */}
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
-        <LivePartyBar
-          party={party}
-          selectedPlayerIndex={selectedPlayerIdx}
-          onSelectPlayerIndex={setSelectedPlayerIdx}
-          source={source}
-          lastSyncAt={lastSyncAt}
-          lastNote={lastNote}
-          levelCap={activeBoss?.levelCap ?? 100}
-          boxCount={pcBox.length}
-          isSidebarOpen={isSidebarOpen}
-          isWebEmuOpen={isWebEmuOpen}
-          nuzlockeEnabled={runSettings.nuzlockeMode}
-          isNuzlockePageOpen={isNuzlockePageOpen}
-          onToggleSidebar={() => setIsSidebarOpen((v) => !v)}
-          onOpenImportParty={() => setIsImportPartyOpen(true)}
-          onOpenPcBox={() => setIsPcBoxOpen(true)}
-          onOpenSettings={() => setIsSettingsOpen(true)}
-          onToggleNuzlockePage={() => setIsNuzlockePageOpen((v) => !v)}
-          onToggleWebEmu={() => {
-            setIsWebEmuOpen((prev) => {
-              const next = !prev;
-              if (next) setIsSidebarOpen(false);
-              return next;
-            });
-          }}
-          onUploadSav={applySavFile}
-          onClearParty={clearParty}
-        />
+      <div
+        className={`flex min-w-0 flex-col overflow-hidden ${
+          isWebEmuOpen && isCalcCollapsedOnMobile
+            ? 'shrink-0 lg:min-h-0 lg:flex-1'
+            : 'min-h-0 flex-1'
+        }`}
+      >
+        {/* Barra com seta para compactar/expandir a calculadora no mobile quando o Emulador está aberto */}
+        {isWebEmuOpen && (
+          <button
+            type="button"
+            onClick={() => setIsCalcCollapsedOnMobile((v) => !v)}
+            className="flex w-full shrink-0 items-center justify-center gap-1.5 border-b py-1.5 text-[11px] font-bold tracking-wide transition active:opacity-80 lg:hidden"
+            style={{
+              backgroundColor: 'var(--bg-subtle)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            {isCalcCollapsedOnMobile ? (
+              <>
+                <ChevronUp className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                <span>Mostrar Calculadora</span>
+              </>
+            ) : (
+              <>
+                <ChevronDown className="h-4 w-4" style={{ color: 'var(--accent)' }} />
+                <span>Compactar Calculadora</span>
+              </>
+            )}
+          </button>
+        )}
 
-        <main className="flex-1 overflow-y-auto px-6 py-5">
+        <div className={isWebEmuOpen && isCalcCollapsedOnMobile ? 'hidden lg:block' : 'block'}>
+          <LivePartyBar
+            party={party}
+            selectedPlayerIndex={selectedPlayerIdx}
+            onSelectPlayerIndex={setSelectedPlayerIdx}
+            source={source}
+            lastSyncAt={lastSyncAt}
+            lastNote={lastNote}
+            levelCap={activeBoss?.levelCap ?? 100}
+            boxCount={pcBox.length}
+            isSidebarOpen={isSidebarOpen}
+            isWebEmuOpen={isWebEmuOpen}
+            nuzlockeEnabled={runSettings.nuzlockeMode}
+            isNuzlockePageOpen={isNuzlockePageOpen}
+            onToggleSidebar={() => setIsSidebarOpen((v) => !v)}
+            onOpenImportParty={() => setIsImportPartyOpen(true)}
+            onOpenPcBox={() => setIsPcBoxOpen(true)}
+            onOpenSettings={() => setIsSettingsOpen(true)}
+            onToggleNuzlockePage={() => setIsNuzlockePageOpen((v) => !v)}
+            onToggleWebEmu={() => {
+              setIsWebEmuOpen((prev) => {
+                const next = !prev;
+                if (next) setIsSidebarOpen(false);
+                if (!next) setIsCalcCollapsedOnMobile(false);
+                return next;
+              });
+            }}
+            onUploadSav={applySavFile}
+            onClearParty={clearParty}
+          />
+        </div>
+
+        <main
+          className={`flex-1 overflow-y-auto px-3 py-3 sm:px-6 sm:py-5 ${
+            isWebEmuOpen && isCalcCollapsedOnMobile ? 'hidden lg:block' : 'block'
+          }`}
+        >
           {recentDeathBanner && (
             <div
               className="mx-auto mb-4 flex max-w-[1440px] items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-xs font-bold"

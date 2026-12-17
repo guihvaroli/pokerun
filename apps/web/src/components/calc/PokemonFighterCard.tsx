@@ -145,10 +145,10 @@ export function PokemonFighterCard({
     >
       {/* 1. Cabeçalho do Pokémon */}
       <div
-        className="border-b px-4 py-3.5"
+        className="border-b px-3 py-3 sm:px-4 sm:py-3.5"
         style={{ borderColor: 'var(--border-default)' }}
       >
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-col gap-2.5 sm:flex-row sm:items-start sm:justify-between sm:gap-3">
           <div className="flex min-w-0 flex-1 items-center gap-3">
             <SpriteImage
               candidates={getPokemonSpriteCandidates(mon, true)}

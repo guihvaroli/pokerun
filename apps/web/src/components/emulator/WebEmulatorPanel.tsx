@@ -236,6 +236,7 @@ function isTemporaryPresetRamParty(
 
 interface WebEmulatorPanelProps {
   isOpen: boolean;
+  mobileExpanded?: boolean;
   onClose: () => void;
   onSyncSaveBytes: (
     bytes: Uint8Array,
@@ -253,6 +254,7 @@ interface WebEmulatorPanelProps {
 
 export function WebEmulatorPanel({
   isOpen,
+  mobileExpanded = false,
   onClose,
   onSyncSaveBytes,
   onSyncRawRam,
@@ -818,7 +820,9 @@ export function WebEmulatorPanel({
       className={
         isFullscreen
           ? 'fixed inset-0 z-50 flex flex-col bg-black'
-          : 'flex w-full shrink-0 flex-col border-b lg:h-full lg:w-[32vw] lg:min-w-[320px] lg:max-w-[460px] lg:border-r lg:border-b-0'
+          : mobileExpanded
+            ? 'flex min-h-0 w-full flex-1 flex-col border-b lg:h-full lg:w-[32vw] lg:min-w-[320px] lg:max-w-[460px] lg:flex-none lg:shrink-0 lg:border-r lg:border-b-0'
+            : 'flex w-full shrink-0 flex-col border-b lg:h-full lg:w-[32vw] lg:min-w-[320px] lg:max-w-[460px] lg:border-r lg:border-b-0'
       }
       style={{
         backgroundColor: isFullscreen ? '#000000' : 'var(--bg-surface)',
@@ -925,7 +929,7 @@ export function WebEmulatorPanel({
       {/* Canvas GBA (240x160 = 3:2) — altura compacta no Split-Screen mobile para deixar a calculadora livre embaixo */}
       <div
         className={
-          isFullscreen
+          isFullscreen || mobileExpanded
             ? 'relative flex min-h-0 flex-1 items-center justify-center bg-black p-2'
             : 'relative flex h-[148px] shrink-0 items-center justify-center bg-black p-1.5 sm:h-[180px] lg:h-auto lg:min-h-0 lg:flex-1 lg:p-2'
         }
@@ -1283,10 +1287,10 @@ export function WebEmulatorPanel({
         </div>
       )}
 
-      {/* Controles Touch opcionais (compacto no Split-Screen mobile, ergonômico em Fullscreen) */}
+      {/* Controles Touch opcionais (compacto no Split-Screen mobile, ergonômico em Fullscreen ou quando a calc está recolhida) */}
       {showTouch && (
         <TouchControls
-          compact={!isFullscreen}
+          compact={!isFullscreen && !mobileExpanded}
           onPress={(btn) => emuRef.current?.buttonPress(btn)}
           onRelease={(btn) => emuRef.current?.buttonUnpress(btn)}
         />
