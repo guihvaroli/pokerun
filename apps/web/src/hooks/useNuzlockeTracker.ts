@@ -219,16 +219,35 @@ export function useNuzlockeTracker(
               (!e.nickname || !mon.nickname || e.nickname.toLowerCase() === mon.nickname.toLowerCase())),
         );
 
+      // Passagem 1: registra primeiro TODOS os Pokémon com `metLocation` exato (Party + PC Box)
+      // para que nenhum Pokémon sem `metLocation` roube a rota real de outro (ex: Pewter City / Diglett's Cave).
+      const pendingFallback: PokemonInstance[] = [];
+
       for (const mon of allOwned) {
         if (!mon.species || !/[A-Za-z]{2,}/.test(mon.species)) continue;
         if (isAlreadyRegistered(mon)) continue;
 
-        // Prioridade 1: metLocation real gravado na struct do próprio Pokémon (100% exato!)
         const metRoute = resolveFireRedMetLocation(mon.metLocation);
-        // Prioridade 2: rota atual do mapa na RAM
-        // Prioridade 3: próxima rota livre (apenas se não houver metLocation)
+        if (metRoute && !next[metRoute]) {
+          next[metRoute] = {
+            route: metRoute,
+            species: mon.species,
+            nickname: mon.nickname,
+            level: mon.level,
+            personalId: mon.personalId,
+            status: mon.currentHp === 0 ? 'dead' : 'caught',
+            updatedAt: new Date().toISOString(),
+          };
+          changed = true;
+        } else {
+          pendingFallback.push(mon);
+        }
+      }
+
+      // Passagem 2: fallback apenas para Pokémon sem `metLocation` válido (ex: import Showdown) ou rota duplicada
+      for (const mon of pendingFallback) {
+        if (isAlreadyRegistered(mon)) continue;
         const targetRoute =
-          (metRoute && !next[metRoute] ? metRoute : null) ??
           (telemetry?.currentRoute && !next[telemetry.currentRoute] ? telemetry.currentRoute : null) ??
           KANTO_ROUTES.find((r) => !next[r]) ??
           null;

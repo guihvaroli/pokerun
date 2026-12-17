@@ -464,6 +464,8 @@ export function parseRadRed41BoxMon(
   const ivSpd = (ivsData >>> 25) & 0x1f;
   const abilityHiddenBit = (ivsData >>> 31) & 0x01;
 
+  const metLocation = view.getUint8(0x36);
+
   // Estima o nível a partir da experiência (curva Medium Fast = n^3) com clamp seguro
   const exp = view.getUint32(0x20, true);
   const estLevel =
@@ -494,6 +496,7 @@ export function parseRadRed41BoxMon(
     personalId,
     otId,
     otName,
+    metLocation: metLocation > 0 ? metLocation : undefined,
     rrFlags: {
       minimalGrindingMode: !hasEvs,
       isMega: species.includes('-Mega') || undefined,
