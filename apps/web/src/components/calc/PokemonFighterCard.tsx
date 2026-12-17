@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { ChevronDown, ChevronUp, Pencil, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
+import { BookOpen, ChevronDown, ChevronUp, Pencil, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type {
   BoostableStat,
   PokemonInstance,
@@ -40,6 +40,7 @@ interface PokemonFighterCardProps {
   onChangeBoost: (stat: BoostableStat, stage: number) => void;
   onChangeMeta: (patch: { item?: string; nature?: string; ability?: string }) => void;
   onResetOverride: () => void;
+  onOpenBuildGuide?: () => void;
 }
 
 const NATURES = [
@@ -113,6 +114,7 @@ export function PokemonFighterCard({
   onChangeBoost,
   onChangeMeta,
   onResetOverride,
+  onOpenBuildGuide,
 }: PokemonFighterCardProps) {
   const { lang, t } = useI18n();
   const [editingMeta, setEditingMeta] = useState(false);
@@ -237,6 +239,23 @@ export function PokemonFighterCard({
           </div>
 
           <div className="flex shrink-0 items-center gap-1.5">
+            {onOpenBuildGuide && (
+              <button
+                type="button"
+                onClick={onOpenBuildGuide}
+                title={t('buildGuideTitle')}
+                className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition hover:opacity-85"
+                style={{
+                  backgroundColor: 'var(--accent-soft)',
+                  borderColor: 'var(--accent-border)',
+                  color: 'var(--accent-text)',
+                }}
+              >
+                <BookOpen className="h-3 w-3" />
+                {t('buildGuide')}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={onToggleCrit}

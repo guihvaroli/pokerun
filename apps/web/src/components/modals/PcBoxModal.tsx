@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import {
+  BookOpen,
   Box,
   Download,
   Plus,
@@ -32,6 +33,7 @@ interface PcBoxModalProps {
   onPutIntoParty: (boxMonId: string, targetSlotIndex: number) => void;
   onRemoveFromBox: (boxMonId: string) => void;
   onClearBox: () => void;
+  onOpenBuildGuide?: (mon: PokemonInstance) => void;
 }
 
 interface BoxMatchupBadge {
@@ -55,6 +57,7 @@ export function PcBoxModal({
   onPutIntoParty,
   onRemoveFromBox,
   onClearBox,
+  onOpenBuildGuide,
 }: PcBoxModalProps) {
   const { t } = useI18n();
   const [search, setSearch] = useState('');
@@ -386,6 +389,22 @@ export function PcBoxModal({
                           : 'var(--border-default)',
                     }}
                   >
+                    {/* Botão discreto de Guia de Build no canto superior esquerdo */}
+                    {onOpenBuildGuide && (
+                      <button
+                        type="button"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onOpenBuildGuide(mon);
+                        }}
+                        title={t('buildGuideTitle')}
+                        className="absolute top-1 left-1 rounded p-0.5 opacity-0 transition group-hover:opacity-85 hover:opacity-100"
+                        style={{ color: 'var(--accent)' }}
+                      >
+                        <BookOpen className="h-3 w-3" />
+                      </button>
+                    )}
+
                     {/* Botão discreto de remover no canto superior direito */}
                     <button
                       type="button"

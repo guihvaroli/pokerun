@@ -1,6 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { ClipboardPaste, Skull, X } from 'lucide-react';
-import type { StarterType } from '@pokerun/shared';
+import type { PokemonInstance, StarterType } from '@pokerun/shared';
 import { FieldControlsBar } from './components/calc/FieldControlsBar';
 import { Matrix6v6View } from './components/calc/Matrix6v6View';
 import { OneVsOneView } from './components/calc/OneVsOneView';
@@ -24,6 +24,9 @@ const RunSettingsModal = lazy(() =>
 );
 const AboutLegalModal = lazy(() =>
   import('./components/modals/AboutLegalModal').then((m) => ({ default: m.AboutLegalModal })),
+);
+const BuildGuideModal = lazy(() =>
+  import('./components/modals/BuildGuideModal').then((m) => ({ default: m.BuildGuideModal })),
 );
 const NuzlockePage = lazy(() =>
   import('./components/nuzlocke/NuzlockePage').then((m) => ({ default: m.NuzlockePage })),
@@ -145,6 +148,7 @@ export function App() {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAboutLegalOpen, setIsAboutLegalOpen] = useState(false);
   const [aboutLegalTab, setAboutLegalTab] = useState<AboutLegalTab>('licenses');
+  const [buildGuideMon, setBuildGuideMon] = useState<PokemonInstance | null>(null);
   const [comingSoonRomName, setComingSoonRomName] = useState<string | null>(null);
   const [isWebEmuOpen, setIsWebEmuOpen] = useState(false);
   const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(
@@ -472,6 +476,7 @@ export function App() {
                     onChangeBoost={setSideBoost}
                     onChangeMeta={setSideMeta}
                     onResetOverride={resetFighterOverride}
+                    onOpenBuildGuide={setBuildGuideMon}
                   />
                 ) : (
                   <Matrix6v6View
@@ -636,6 +641,7 @@ export function App() {
             onPutIntoParty={putBoxMonIntoParty}
             onRemoveFromBox={removeFromBox}
             onClearBox={clearBox}
+            onOpenBuildGuide={setBuildGuideMon}
           />
         )}
 
@@ -657,6 +663,15 @@ export function App() {
             initialTab={aboutLegalTab}
             focusRomName={comingSoonRomName}
             onClose={() => setIsAboutLegalOpen(false)}
+          />
+        )}
+
+        {buildGuideMon && (
+          <BuildGuideModal
+            mon={buildGuideMon}
+            hardcoreMode={runSettings.hardcoreMode}
+            minimalGrindingMode={runSettings.minimalGrindingMode}
+            onClose={() => setBuildGuideMon(null)}
           />
         )}
       </Suspense>

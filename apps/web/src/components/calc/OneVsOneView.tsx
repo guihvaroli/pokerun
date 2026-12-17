@@ -45,6 +45,7 @@ interface OneVsOneViewProps {
     patch: { item?: string; nature?: string; ability?: string },
   ) => void;
   onResetOverride: (side: 'player' | 'boss', monId: string) => void;
+  onOpenBuildGuide?: (mon: PokemonInstance) => void;
 }
 
 export function OneVsOneView({
@@ -61,6 +62,7 @@ export function OneVsOneView({
   onChangeBoost,
   onChangeMeta,
   onResetOverride,
+  onOpenBuildGuide,
 }: OneVsOneViewProps) {
   const { t } = useI18n();
   const [playerCrit, setPlayerCrit] = useState(false);
@@ -319,6 +321,7 @@ export function OneVsOneView({
           }
           onChangeMeta={(patch) => onChangeMeta('player', effectivePlayer.id, patch)}
           onResetOverride={() => onResetOverride('player', effectivePlayer.id)}
+          onOpenBuildGuide={onOpenBuildGuide ? () => onOpenBuildGuide(effectivePlayer) : undefined}
         />
 
         <PokemonFighterCard
