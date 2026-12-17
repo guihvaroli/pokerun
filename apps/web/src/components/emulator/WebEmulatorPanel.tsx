@@ -818,7 +818,7 @@ export function WebEmulatorPanel({
       className={
         isFullscreen
           ? 'fixed inset-0 z-50 flex flex-col bg-black'
-          : 'flex h-full w-[32vw] min-w-[320px] max-w-[460px] shrink-0 flex-col border-r'
+          : 'flex w-full shrink-0 flex-col border-b lg:h-full lg:w-[32vw] lg:min-w-[320px] lg:max-w-[460px] lg:border-r lg:border-b-0'
       }
       style={{
         backgroundColor: isFullscreen ? '#000000' : 'var(--bg-surface)',
@@ -827,7 +827,7 @@ export function WebEmulatorPanel({
     >
       {/* Header */}
       <div
-        className="flex items-center justify-between gap-2 border-b px-3.5 py-2.5"
+        className="flex items-center justify-between gap-2 border-b px-3 py-1.5 lg:px-3.5 lg:py-2.5"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-default)',
@@ -865,7 +865,7 @@ export function WebEmulatorPanel({
           )}
           {romLoaded && !isFullscreen && (
             <span
-              className="shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold"
+              className="hidden shrink-0 rounded px-1.5 py-0.5 text-[10px] font-semibold lg:inline-block"
               style={{
                 backgroundColor: inputFocused ? 'var(--ok-bg)' : 'var(--bg-app)',
                 color: inputFocused ? 'var(--ok-text)' : 'var(--text-muted)',
@@ -877,6 +877,21 @@ export function WebEmulatorPanel({
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          {/* Atalho rápido de 1 toque para exibir/ocultar controles touch no mobile */}
+          <button
+            type="button"
+            onClick={() => setShowTouch((v) => !v)}
+            title={t('emuTouchToggleTitle')}
+            className="inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[10px] font-semibold transition hover:opacity-80 lg:hidden"
+            style={{
+              backgroundColor: showTouch ? 'var(--accent-soft)' : 'var(--bg-app)',
+              borderColor: showTouch ? 'var(--accent)' : 'var(--border-default)',
+              color: showTouch ? 'var(--accent-text)' : 'var(--text-secondary)',
+            }}
+          >
+            <Smartphone className="h-3.5 w-3.5" />
+            <span>{showTouch ? 'Pad ON' : 'Pad'}</span>
+          </button>
           <button
             type="button"
             onClick={() => setIsFullscreen((v) => !v)}
@@ -907,16 +922,20 @@ export function WebEmulatorPanel({
         </div>
       </div>
 
-      {/* Canvas GBA (240x160 = 3:2) */}
-      <div className="relative flex min-h-0 flex-1 items-center justify-center bg-black p-2">
+      {/* Canvas GBA (240x160 = 3:2) — altura compacta no Split-Screen mobile para deixar a calculadora livre embaixo */}
+      <div
+        className={
+          isFullscreen
+            ? 'relative flex min-h-0 flex-1 items-center justify-center bg-black p-2'
+            : 'relative flex h-[148px] shrink-0 items-center justify-center bg-black p-1.5 sm:h-[180px] lg:h-auto lg:min-h-0 lg:flex-1 lg:p-2'
+        }
+      >
         <canvas
           ref={canvasRef}
           width={240}
           height={160}
-          className="max-h-full max-w-full object-contain"
+          className="h-full max-h-full max-w-full object-contain lg:h-auto lg:w-full"
           style={{
-            width: isFullscreen ? 'auto' : '100%',
-            height: isFullscreen ? '100%' : 'auto',
             aspectRatio: '3 / 2',
             imageRendering: 'pixelated',
           }}
@@ -1264,17 +1283,18 @@ export function WebEmulatorPanel({
         </div>
       )}
 
-      {/* Controles Touch opcionais */}
+      {/* Controles Touch opcionais (compacto no Split-Screen mobile, ergonômico em Fullscreen) */}
       {showTouch && (
         <TouchControls
+          compact={!isFullscreen}
           onPress={(btn) => emuRef.current?.buttonPress(btn)}
           onRelease={(btn) => emuRef.current?.buttonUnpress(btn)}
         />
       )}
 
-      {/* Status bar */}
+      {/* Status bar (oculta no split mobile para economizar espaço vertical) */}
       <div
-        className="border-t px-3 py-1.5 text-[11px]"
+        className={`${isFullscreen ? 'block' : 'hidden lg:block'} border-t px-3 py-1.5 text-[11px]`}
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-subtle)',

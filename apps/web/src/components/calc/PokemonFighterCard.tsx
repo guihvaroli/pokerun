@@ -534,7 +534,7 @@ export function PokemonFighterCard({
                     key={st.label}
                     type="button"
                     onClick={() => onChangeStatus(st.value)}
-                    className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold transition"
+                    className="rounded border px-2 py-1 font-mono text-[10px] font-bold transition sm:px-1.5 sm:py-0.5"
                     style={pillStyle}
                   >
                     {st.label}
@@ -543,7 +543,7 @@ export function PokemonFighterCard({
               })}
             </div>
 
-            <div className="grid grid-cols-5 gap-2">
+            <div className="grid grid-cols-3 gap-2 sm:grid-cols-5">
               {BOOST_STATS.map(([stat, label]) => {
                 const stage = mon.boosts[stat];
                 const isModified = stage !== 0;

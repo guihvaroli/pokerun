@@ -1,6 +1,9 @@
+import { useRef } from 'react';
+
 interface TouchControlsProps {
   onPress: (button: string) => void;
   onRelease: (button: string) => void;
+  compact?: boolean;
 }
 
 interface TouchButtonProps {
@@ -43,21 +46,55 @@ function TouchButton({
   );
 }
 
-export function TouchControls({ onPress, onRelease }: TouchControlsProps) {
+const DPAD_DIRS = ['Up', 'Down', 'Left', 'Right'] as const;
+
+export function TouchControls({
+  onPress,
+  onRelease,
+  compact = false,
+}: TouchControlsProps) {
+  const activeDirRef = useRef<string | null>(null);
+
+  const setActiveDir = (next: string | null) => {
+    if (activeDirRef.current === next) return;
+    if (activeDirRef.current) onRelease(activeDirRef.current);
+    activeDirRef.current = next;
+    if (next) onPress(next);
+  };
+
+  const handleDpadPointer = (e: React.PointerEvent<HTMLDivElement>) => {
+    e.preventDefault();
+    const el = document.elementFromPoint(e.clientX, e.clientY) as HTMLElement | null;
+    const dir = el?.dataset?.dpadDir ?? null;
+    setActiveDir(dir);
+  };
+
+  const releaseAllDirs = () => {
+    if (activeDirRef.current) {
+      onRelease(activeDirRef.current);
+      activeDirRef.current = null;
+    } else {
+      for (const d of DPAD_DIRS) onRelease(d);
+    }
+  };
+
+  const dpadBtnSize = compact ? 'h-8 w-8 text-[11px]' : 'h-12 w-12 text-sm';
+  const abBtnSize = compact ? 'h-10 w-10 text-sm' : 'h-14 w-14 text-base';
+
   return (
     <div
-      className="touch-none select-none border-t px-3 py-2.5"
+      className={`touch-none select-none border-t ${compact ? 'px-2.5 py-1.5' : 'px-4 py-3 pb-safe'}`}
       style={{
         backgroundColor: 'var(--bg-app)',
         borderColor: 'var(--border-default)',
       }}
     >
       {/* L / Select / Start / R */}
-      <div className="mb-2 flex items-center justify-between gap-2">
+      <div className={`${compact ? 'mb-1.5' : 'mb-3'} flex items-center justify-between gap-2`}>
         <TouchButton
           label="L"
           gbaButton="L"
-          className="px-4 py-1"
+          className={compact ? 'px-3.5 py-0.5 text-[11px]' : 'px-5 py-1.5 text-xs'}
           onPress={onPress}
           onRelease={onRelease}
         />
@@ -65,14 +102,14 @@ export function TouchControls({ onPress, onRelease }: TouchControlsProps) {
           <TouchButton
             label="SEL"
             gbaButton="Select"
-            className="px-2.5 py-1 text-[10px]"
+            className={compact ? 'px-2 py-0.5 text-[10px]' : 'px-3 py-1 text-[11px]'}
             onPress={onPress}
             onRelease={onRelease}
           />
           <TouchButton
             label="START"
             gbaButton="Start"
-            className="px-2.5 py-1 text-[10px]"
+            className={compact ? 'px-2 py-0.5 text-[10px]' : 'px-3 py-1 text-[11px]'}
             onPress={onPress}
             onRelease={onRelease}
           />
@@ -80,47 +117,78 @@ export function TouchControls({ onPress, onRelease }: TouchControlsProps) {
         <TouchButton
           label="R"
           gbaButton="R"
-          className="px-4 py-1"
+          className={compact ? 'px-3.5 py-0.5 text-[11px]' : 'px-5 py-1.5 text-xs'}
           onPress={onPress}
           onRelease={onRelease}
         />
       </div>
 
-      {/* D-Pad à esquerda e B / A à direita */}
+      {/* D-Pad à esquerda (com suporte a deslizar o polegar) e B / A à direita */}
       <div className="flex items-center justify-between gap-4">
-        <div className="grid grid-cols-3 gap-1">
+        <div
+          className="grid touch-none grid-cols-3 gap-1"
+          onPointerDown={handleDpadPointer}
+          onPointerMove={(e) => {
+            if (e.buttons > 0 || e.pressure > 0) handleDpadPointer(e);
+          }}
+          onPointerUp={(e) => {
+            e.preventDefault();
+            releaseAllDirs();
+          }}
+          onPointerCancel={releaseAllDirs}
+          onPointerLeave={releaseAllDirs}
+        >
           <div />
-          <TouchButton
-            label="▲"
-            gbaButton="Up"
-            className="h-9 w-9"
-            onPress={onPress}
-            onRelease={onRelease}
-          />
+          <div
+            data-dpad-dir="Up"
+            className={`flex items-center justify-center rounded-md border font-mono font-bold ${dpadBtnSize}`}
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            ▲
+          </div>
           <div />
-          <TouchButton
-            label="◀"
-            gbaButton="Left"
-            className="h-9 w-9"
-            onPress={onPress}
-            onRelease={onRelease}
+          <div
+            data-dpad-dir="Left"
+            className={`flex items-center justify-center rounded-md border font-mono font-bold ${dpadBtnSize}`}
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            ◀
+          </div>
+          <div
+            className="rounded-sm"
+            style={{ backgroundColor: 'var(--border-subtle)' }}
           />
+          <div
+            data-dpad-dir="Right"
+            className={`flex items-center justify-center rounded-md border font-mono font-bold ${dpadBtnSize}`}
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            ▶
+          </div>
           <div />
-          <TouchButton
-            label="▶"
-            gbaButton="Right"
-            className="h-9 w-9"
-            onPress={onPress}
-            onRelease={onRelease}
-          />
-          <div />
-          <TouchButton
-            label="▼"
-            gbaButton="Down"
-            className="h-9 w-9"
-            onPress={onPress}
-            onRelease={onRelease}
-          />
+          <div
+            data-dpad-dir="Down"
+            className={`flex items-center justify-center rounded-md border font-mono font-bold ${dpadBtnSize}`}
+            style={{
+              backgroundColor: 'var(--bg-surface)',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
+            }}
+          >
+            ▼
+          </div>
           <div />
         </div>
 
@@ -128,14 +196,14 @@ export function TouchControls({ onPress, onRelease }: TouchControlsProps) {
           <TouchButton
             label="B"
             gbaButton="B"
-            className="mt-4 h-11 w-11 rounded-full text-sm"
+            className={`mt-4 rounded-full ${abBtnSize}`}
             onPress={onPress}
             onRelease={onRelease}
           />
           <TouchButton
             label="A"
             gbaButton="A"
-            className="-mt-4 h-11 w-11 rounded-full text-sm"
+            className={`-mt-4 rounded-full ${abBtnSize}`}
             onPress={onPress}
             onRelease={onRelease}
           />

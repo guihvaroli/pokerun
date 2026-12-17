@@ -170,8 +170,12 @@ export function Matrix6v6View({
               }}
             >
               <th
-                className="w-40 px-3.5 py-2.5 text-left text-[11px] font-bold tracking-wider uppercase"
-                style={{ color: 'var(--text-secondary)' }}
+                className="sticky left-0 z-10 w-36 border-r px-3 py-2.5 text-left text-[11px] font-bold tracking-wider uppercase sm:w-40 sm:px-3.5"
+                style={{
+                  color: 'var(--text-secondary)',
+                  backgroundColor: 'var(--bg-app)',
+                  borderColor: 'var(--border-default)',
+                }}
               >
                 Seu Time \ Boss
               </th>
@@ -223,8 +227,11 @@ export function Matrix6v6View({
                 style={{ borderColor: 'var(--border-default)' }}
               >
                 <td
-                  className="px-3 py-2 align-middle"
-                  style={{ backgroundColor: 'var(--bg-app)' }}
+                  className="sticky left-0 z-10 border-r px-2.5 py-2 align-middle sm:px-3"
+                  style={{
+                    backgroundColor: 'var(--bg-app)',
+                    borderColor: 'var(--border-default)',
+                  }}
                 >
                   <div className="flex items-center gap-2">
                     <SpriteImage

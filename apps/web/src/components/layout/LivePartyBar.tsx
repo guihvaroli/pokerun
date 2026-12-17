@@ -120,20 +120,20 @@ export const LivePartyBar = memo(function LivePartyBar({
 
   return (
     <header
-      className="shrink-0 border-b px-4 py-2.5"
+      className="shrink-0 border-b px-2.5 py-2 sm:px-4 sm:py-2.5"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-strong)',
       }}
     >
       {/* Linha superior enxuta */}
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+      <div className="flex items-center justify-between gap-1.5 sm:flex-wrap sm:gap-2">
+        <div className="flex min-w-0 items-center gap-2 text-xs sm:gap-2.5">
           <button
             type="button"
             onClick={onToggleSidebar}
             title={isSidebarOpen ? 'Recolher lista de bosses' : 'Mostrar lista de bosses'}
-            className="inline-flex h-7 w-7 items-center justify-center rounded-md border transition hover:opacity-80"
+            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-md border transition hover:opacity-80 sm:h-7 sm:w-7"
             style={{
               backgroundColor: 'var(--bg-app)',
               borderColor: 'var(--border-default)',
@@ -148,7 +148,7 @@ export const LivePartyBar = memo(function LivePartyBar({
           </button>
 
           <span
-            className="text-[11px] font-bold tracking-wider uppercase"
+            className="truncate text-[11px] font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-primary)' }}
           >
             {t('yourTeam')}
@@ -180,7 +180,7 @@ export const LivePartyBar = memo(function LivePartyBar({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div className="flex shrink-0 items-center gap-1 sm:flex-wrap sm:gap-1.5">
           <input
             ref={fileInputRef}
             type="file"
@@ -202,7 +202,8 @@ export const LivePartyBar = memo(function LivePartyBar({
             <button
               type="button"
               onClick={() => setImportMenuOpen((v) => !v)}
-              className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
+              title=".sav / Showdown"
+              className="inline-flex h-8 items-center gap-1 rounded-md border px-2 text-xs font-semibold transition hover:opacity-85 sm:h-auto sm:gap-1.5 sm:px-2.5 sm:py-1"
               style={{
                 backgroundColor: importMenuOpen ? 'var(--accent-soft)' : 'var(--bg-app)',
                 borderColor: importMenuOpen ? 'var(--accent)' : 'var(--border-default)',
@@ -210,7 +211,7 @@ export const LivePartyBar = memo(function LivePartyBar({
               }}
             >
               <Upload className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-              <span>.sav / Showdown</span>
+              <span className="hidden sm:inline">.sav / Showdown</span>
               <ChevronDown className="h-3 w-3 opacity-70" />
             </button>
 
@@ -270,7 +271,8 @@ export const LivePartyBar = memo(function LivePartyBar({
           <button
             type="button"
             onClick={onToggleWebEmu}
-            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
+            title={t('webEmulator')}
+            className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition hover:opacity-85 sm:h-auto sm:px-2.5 sm:py-1"
             style={
               isWebEmuOpen
                 ? {
@@ -286,13 +288,14 @@ export const LivePartyBar = memo(function LivePartyBar({
             }
           >
             <Gamepad2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            {t('webEmulator')}
+            <span className="hidden xs:inline sm:inline">{t('webEmulator')}</span>
           </button>
 
           <button
             type="button"
             onClick={onOpenPcBox}
-            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
+            title={t('pcBox')}
+            className="inline-flex h-8 items-center gap-1 rounded-md border px-2 text-xs font-semibold transition hover:opacity-85 sm:h-auto sm:gap-1.5 sm:px-2.5 sm:py-1"
             style={{
               backgroundColor: 'var(--bg-app)',
               borderColor: 'var(--border-default)',
@@ -300,14 +303,16 @@ export const LivePartyBar = memo(function LivePartyBar({
             }}
           >
             <Box className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            {t('pcBox')}{boxCount > 0 ? ` (${boxCount})` : ''}
+            <span className="hidden sm:inline">{t('pcBox')}</span>
+            {boxCount > 0 && <span className="font-mono text-[11px]">({boxCount})</span>}
           </button>
 
           {nuzlockeEnabled && (
             <button
               type="button"
               onClick={onToggleNuzlockePage}
-              className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
+              title={t('nuzlocke')}
+              className="inline-flex h-8 items-center gap-1.5 rounded-md border px-2 text-xs font-semibold transition hover:opacity-85 sm:h-auto sm:px-2.5 sm:py-1"
               style={
                 isNuzlockePageOpen
                   ? {
@@ -323,7 +328,7 @@ export const LivePartyBar = memo(function LivePartyBar({
               }
             >
               <Skull className="h-3.5 w-3.5" />
-              {t('nuzlocke')}
+              <span className="hidden sm:inline">{t('nuzlocke')}</span>
             </button>
           )}
 
@@ -331,7 +336,7 @@ export const LivePartyBar = memo(function LivePartyBar({
             type="button"
             onClick={onOpenSettings}
             title={t('runSettings')}
-            className="inline-flex items-center justify-center rounded-md border p-1.5 transition hover:opacity-85"
+            className="inline-flex h-8 w-8 items-center justify-center rounded-md border transition hover:opacity-85 sm:h-auto sm:w-auto sm:p-1.5"
             style={{
               backgroundColor: 'var(--bg-app)',
               borderColor: 'var(--border-default)',
@@ -343,12 +348,12 @@ export const LivePartyBar = memo(function LivePartyBar({
         </div>
       </div>
 
-      {/* 6 slots compactos e legíveis */}
+      {/* 6 slots compactos: carrossel horizontal no mobile, grid no md+ */}
       <div
         className={
           isWebEmuOpen
-            ? 'mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3'
-            : 'mt-2 grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6'
+            ? 'no-scrollbar mt-1.5 flex gap-1.5 overflow-x-auto pb-0.5 md:mt-2 md:grid md:grid-cols-3 md:overflow-visible md:pb-0'
+            : 'no-scrollbar mt-1.5 flex gap-1.5 overflow-x-auto pb-0.5 md:mt-2 md:grid md:grid-cols-3 md:gap-2 md:overflow-visible md:pb-0 lg:grid-cols-6'
         }
       >
         {Array.from({ length: 6 }).map((_, idx) => {
@@ -357,7 +362,7 @@ export const LivePartyBar = memo(function LivePartyBar({
             return (
               <div
                 key={`empty-${idx}`}
-                className="flex h-[52px] items-center justify-center rounded-lg border border-dashed text-[11px]"
+                className="flex h-[52px] w-[124px] shrink-0 items-center justify-center rounded-lg border border-dashed text-[11px] md:w-auto"
                 style={{
                   borderColor: 'var(--border-default)',
                   color: 'var(--text-muted)',
@@ -383,7 +388,7 @@ export const LivePartyBar = memo(function LivePartyBar({
               key={mon.id}
               type="button"
               onClick={() => onSelectPlayerIndex(idx)}
-              className="flex flex-col justify-between rounded-lg border px-2.5 py-1.5 text-left transition"
+              className="flex w-[136px] shrink-0 flex-col justify-between rounded-lg border px-2 py-1.5 text-left transition md:w-auto md:px-2.5"
               style={{
                 backgroundColor: isSelected
                   ? 'var(--accent-soft)'

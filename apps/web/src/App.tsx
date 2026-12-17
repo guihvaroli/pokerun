@@ -316,7 +316,7 @@ export function App() {
 
   return (
     <div
-      className="flex h-screen w-screen overflow-hidden"
+      className="flex h-[100dvh] w-screen flex-col overflow-hidden lg:flex-row"
       style={{
         backgroundColor: 'var(--bg-app)',
         color: 'var(--text-primary)',
@@ -374,8 +374,8 @@ export function App() {
         </>
       )}
 
-      {/* Coluna Direita: Área 2 (Live Party) + Área 3 (Calculadora) */}
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+      {/* Coluna Direita (Desktop) / Metade Inferior (Mobile Split): Área 2 (Live Party) + Área 3 (Calculadora) */}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col overflow-hidden">
         <LivePartyBar
           party={party}
           selectedPlayerIndex={selectedPlayerIdx}
