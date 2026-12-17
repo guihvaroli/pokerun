@@ -5,7 +5,6 @@ import {
   Flame,
   Leaf,
   Moon,
-  Plus,
   Search,
   Sun,
 } from 'lucide-react';
@@ -32,7 +31,6 @@ interface BossSidebarProps {
   onToggleTheme: () => void;
   onSelectBoss: (bossId: string) => void;
   onToggleDefeated: (bossId: string) => void;
-  onOpenManageBosses: () => void;
   onSelectComingSoonRom?: (romName: string) => void;
   onOpenAboutLegal?: (tab: AboutLegalTab) => void;
 }
@@ -77,7 +75,6 @@ export function BossSidebar({
   onToggleTheme,
   onSelectBoss,
   onToggleDefeated,
-  onOpenManageBosses,
   onSelectComingSoonRom,
   onOpenAboutLegal,
 }: BossSidebarProps) {
@@ -465,23 +462,9 @@ export function BossSidebar({
 
       {/* Rodapé limpo */}
       <div
-        className="space-y-2 border-t p-3"
+        className="border-t p-3"
         style={{ borderColor: 'var(--border-default)' }}
       >
-        <button
-          type="button"
-          onClick={onOpenManageBosses}
-          className="flex w-full items-center justify-center gap-1.5 rounded-md border px-3 py-2 text-xs font-semibold transition hover:opacity-85"
-          style={{
-            backgroundColor: 'var(--bg-subtle)',
-            borderColor: 'var(--border-strong)',
-            color: 'var(--text-primary)',
-          }}
-        >
-          <Plus className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-          {t('manageBosses')}
-        </button>
-
         <div
           className="flex items-center justify-center gap-3 text-[11px]"
           style={{ color: 'var(--text-muted)' }}

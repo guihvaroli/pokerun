@@ -16,9 +16,6 @@ import type { LiveRamTelemetry } from './components/emulator/WebEmulatorPanel';
 const ImportPartyModal = lazy(() =>
   import('./components/modals/ImportPartyModal').then((m) => ({ default: m.ImportPartyModal })),
 );
-const ManageBossesModal = lazy(() =>
-  import('./components/modals/ManageBossesModal').then((m) => ({ default: m.ManageBossesModal })),
-);
 const PcBoxModal = lazy(() =>
   import('./components/modals/PcBoxModal').then((m) => ({ default: m.PcBoxModal })),
 );
@@ -104,13 +101,7 @@ export function App() {
   const {
     bosses,
     defeatedIds,
-    seedIds,
     toggleDefeated,
-    upsertBoss,
-    deleteCustomBoss,
-    importBossesJson,
-    exportBossesJson,
-    resetCustomBosses,
   } = useBossProgress(runSettings.hardcoreMode);
 
   const [playerStarter, setPlayerStarter] = useState<StarterType | null>(() =>
@@ -150,7 +141,6 @@ export function App() {
   const [selectedBossMonIdx, setSelectedBossMonIdx] = useState(0);
   const [viewMode, setViewMode] = useState<CalcViewMode>('1v1');
   const [isImportPartyOpen, setIsImportPartyOpen] = useState(false);
-  const [isManageBossesOpen, setIsManageBossesOpen] = useState(false);
   const [isPcBoxOpen, setIsPcBoxOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isAboutLegalOpen, setIsAboutLegalOpen] = useState(false);
@@ -365,7 +355,6 @@ export function App() {
                 }
               }}
               onToggleDefeated={toggleDefeated}
-              onOpenManageBosses={() => setIsManageBossesOpen(true)}
               onSelectComingSoonRom={(romName) => {
                 setComingSoonRomName(romName);
                 setAboutLegalTab('support');
@@ -668,20 +657,6 @@ export function App() {
             initialTab={aboutLegalTab}
             focusRomName={comingSoonRomName}
             onClose={() => setIsAboutLegalOpen(false)}
-          />
-        )}
-
-        {isManageBossesOpen && (
-          <ManageBossesModal
-            isOpen={isManageBossesOpen}
-            bosses={bosses}
-            seedIds={seedIds}
-            onClose={() => setIsManageBossesOpen(false)}
-            onUpsertBoss={upsertBoss}
-            onDeleteCustomBoss={deleteCustomBoss}
-            onExportJson={exportBossesJson}
-            onImportJson={importBossesJson}
-            onResetToSeed={resetCustomBosses}
           />
         )}
       </Suspense>
