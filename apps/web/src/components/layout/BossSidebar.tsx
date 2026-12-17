@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { memo, useMemo, useState } from 'react';
 import {
   Check,
   Droplet,
@@ -65,7 +65,7 @@ const STARTER_OPTIONS: Array<{
   },
 ];
 
-export function BossSidebar({
+export const BossSidebar = memo(function BossSidebar({
   bosses,
   selectedBossId,
   defeatedIds,
@@ -378,6 +378,8 @@ export function BossSidebar({
                       ? 'var(--accent-soft)'
                       : 'transparent',
                     borderBottomColor: 'var(--border-subtle)',
+                    contentVisibility: 'auto',
+                    containIntrinsicSize: '0 62px',
                   }}
                 >
                   <div className="flex min-w-0 flex-1 items-center gap-2.5">
@@ -489,4 +491,4 @@ export function BossSidebar({
       </div>
     </aside>
   );
-}
+});

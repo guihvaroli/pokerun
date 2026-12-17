@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { memo, useEffect, useRef, useState } from 'react';
 import {
   AlertTriangle,
   Box,
@@ -63,7 +63,7 @@ function formatTime(iso: string | null): string {
   }
 }
 
-export function LivePartyBar({
+export const LivePartyBar = memo(function LivePartyBar({
   party,
   selectedPlayerIndex,
   onSelectPlayerIndex,
@@ -475,4 +475,4 @@ export function LivePartyBar({
       </div>
     </header>
   );
-}
+});

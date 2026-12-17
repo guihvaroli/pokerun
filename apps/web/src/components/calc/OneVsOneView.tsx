@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { memo, useEffect, useMemo, useState } from 'react';
 import { Gauge } from 'lucide-react';
 import type {
   BoostableStat,
@@ -48,7 +48,7 @@ interface OneVsOneViewProps {
   onOpenBuildGuide?: (mon: PokemonInstance) => void;
 }
 
-export function OneVsOneView({
+export const OneVsOneView = memo(function OneVsOneView({
   playerMon,
   boss,
   selectedBossIndex,
@@ -350,4 +350,4 @@ export function OneVsOneView({
       </div>
     </div>
   );
-}
+});

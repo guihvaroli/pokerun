@@ -1,13 +1,24 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import type { TrainerBattle } from '@pokerun/shared';
-import hardcoreTrainersJson from '../data/hardcore_trainers.seed.json';
-import normalTrainersJson from '../data/normal_trainers.seed.json';
 
 const DEFEATED_STORAGE_KEY = 'rr41_defeated_bosses_v1';
 const CUSTOM_BOSSES_STORAGE_KEY = 'rr41_custom_bosses_v1';
 
-const HARDCORE_SEED_TRAINERS = hardcoreTrainersJson as TrainerBattle[];
-const NORMAL_SEED_TRAINERS = normalTrainersJson as TrainerBattle[];
+let cachedHardcoreSeed: TrainerBattle[] | null = null;
+let cachedNormalSeed: TrainerBattle[] | null = null;
+
+async function loadTrainerSeed(hardcoreMode: boolean): Promise<TrainerBattle[]> {
+  if (hardcoreMode) {
+    if (cachedHardcoreSeed) return cachedHardcoreSeed;
+    const mod = await import('../data/hardcore_trainers.seed.json');
+    cachedHardcoreSeed = (mod.default ?? mod) as TrainerBattle[];
+    return cachedHardcoreSeed;
+  }
+  if (cachedNormalSeed) return cachedNormalSeed;
+  const mod = await import('../data/normal_trainers.seed.json');
+  cachedNormalSeed = (mod.default ?? mod) as TrainerBattle[];
+  return cachedNormalSeed;
+}
 
 function loadDefeatedSet(): Set<string> {
   try {
@@ -40,11 +51,23 @@ function loadCustomBosses(): TrainerBattle[] {
 }
 
 export function useBossProgress(hardcoreMode = true) {
-  const activeSeed = hardcoreMode ? HARDCORE_SEED_TRAINERS : NORMAL_SEED_TRAINERS;
+  const [activeSeed, setActiveSeed] = useState<TrainerBattle[]>(() =>
+    hardcoreMode ? (cachedHardcoreSeed ?? []) : (cachedNormalSeed ?? []),
+  );
   const [defeatedIds, setDefeatedIds] = useState<Set<string>>(() => loadDefeatedSet());
   const [customBosses, setCustomBosses] = useState<TrainerBattle[]>(() =>
     loadCustomBosses(),
   );
+
+  useEffect(() => {
+    let cancelled = false;
+    void loadTrainerSeed(hardcoreMode).then((seed) => {
+      if (!cancelled) setActiveSeed(seed);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hardcoreMode]);
 
   const persistDefeated = (next: Set<string>) => {
     try {
@@ -151,10 +174,12 @@ export function useBossProgress(hardcoreMode = true) {
     persistCustom([]);
   }, []);
 
+  const seedIds = useMemo(() => new Set(activeSeed.map((b) => b.id)), [activeSeed]);
+
   return {
     bosses,
     defeatedIds,
-    seedIds: new Set(activeSeed.map((b) => b.id)),
+    seedIds,
     toggleDefeated,
     upsertBoss,
     deleteCustomBoss,
