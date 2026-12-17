@@ -10,6 +10,8 @@ import {
 } from './components/calc/WorkspaceHeader';
 import { BossSidebar } from './components/layout/BossSidebar';
 import { LivePartyBar } from './components/layout/LivePartyBar';
+import { ErrorBoundary } from './components/common/ErrorBoundary';
+import { NuzlockePage } from './components/nuzlocke/NuzlockePage';
 import type { AboutLegalTab } from './components/modals/AboutLegalModal';
 import type { LiveRamTelemetry } from './components/emulator/WebEmulatorPanel';
 
@@ -27,9 +29,6 @@ const AboutLegalModal = lazy(() =>
 );
 const BuildGuideModal = lazy(() =>
   import('./components/modals/BuildGuideModal').then((m) => ({ default: m.BuildGuideModal })),
-);
-const NuzlockePage = lazy(() =>
-  import('./components/nuzlocke/NuzlockePage').then((m) => ({ default: m.NuzlockePage })),
 );
 const WebEmulatorPanel = lazy(() =>
   import('./components/emulator/WebEmulatorPanel').then((m) => ({ default: m.WebEmulatorPanel })),
@@ -450,6 +449,7 @@ export function App() {
             isWebEmuOpen && isCalcCollapsedOnMobile ? 'hidden lg:block' : 'block'
           }`}
         >
+          <ErrorBoundary onReset={() => setIsNuzlockePageOpen(false)}>
           {recentDeathBanner && (
             <div
               className="mx-auto mb-4 flex max-w-[1440px] items-center justify-between gap-3 rounded-lg border px-4 py-2.5 text-xs font-bold"
@@ -474,17 +474,15 @@ export function App() {
           )}
 
           {runSettings.nuzlockeMode && isNuzlockePageOpen ? (
-            <Suspense fallback={null}>
-              <NuzlockePage
-                encounters={nuzlockeEncounters}
-                liveWildMon={liveTelemetry?.wildMon ?? null}
-                currentRoute={liveTelemetry?.currentRoute ?? null}
-                onSetEncounter={setRouteEncounter}
-                onRemoveEncounter={removeRouteEncounter}
-                onResetNuzlocke={resetNuzlocke}
-                onGenerateRunCard={handleGenerateRunCard}
-              />
-            </Suspense>
+            <NuzlockePage
+              encounters={nuzlockeEncounters}
+              liveWildMon={liveTelemetry?.wildMon ?? null}
+              currentRoute={liveTelemetry?.currentRoute ?? null}
+              onSetEncounter={setRouteEncounter}
+              onRemoveEncounter={removeRouteEncounter}
+              onResetNuzlocke={resetNuzlocke}
+              onGenerateRunCard={handleGenerateRunCard}
+            />
           ) : activeBoss ? (
             <div className="mx-auto max-w-[1440px] space-y-5">
               <WorkspaceHeader
@@ -656,10 +654,12 @@ export function App() {
               {t('selectBossToStart')}
             </div>
           )}
+          </ErrorBoundary>
         </main>
       </div>
 
-      {/* Modais (carregados sob demanda) */}
+      {/* Modais (carregados sob demanda, isolados por ErrorBoundary) */}
+      <ErrorBoundary>
       <Suspense fallback={null}>
         {isImportPartyOpen && (
           <ImportPartyModal
@@ -721,6 +721,7 @@ export function App() {
           />
         )}
       </Suspense>
+      </ErrorBoundary>
     </div>
   );
 }

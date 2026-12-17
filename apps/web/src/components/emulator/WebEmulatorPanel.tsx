@@ -61,6 +61,9 @@ const NON_NUZLOCKE_BATTLE_FLAGS =
   BATTLE_TYPE_TRAINER_TOWER;
 
 const SAVESTATE_SLOTS_STORAGE_KEY = 'rr41_savestate_slots_v1';
+const AUTOSAVE_TIME_STORAGE_KEY = 'rr41_autosave_time_v1';
+const AUTOSAVE_STATE_SLOT = 9;
+const AUTOSAVE_INTERVAL_MS = 30_000;
 const KEYBINDS_STORAGE_KEY = 'rr41_keybinds_v1';
 
 const GBA_BUTTONS = [
@@ -280,6 +283,13 @@ export function WebEmulatorPanel({
   const [inputFocused, setInputFocused] = useState(true);
   const [activeStateSlot, setActiveStateSlot] = useState<1 | 2 | 3>(1);
   const [savedSlots, setSavedSlots] = useState<Record<number, string>>(() => loadSavedSlots());
+  const [autosaveTime, setAutosaveTime] = useState<string | null>(() => {
+    try {
+      return localStorage.getItem(AUTOSAVE_TIME_STORAGE_KEY);
+    } catch {
+      return null;
+    }
+  });
   const [showTouch, setShowTouch] = useState<boolean>(
     () => typeof window !== 'undefined' && window.innerWidth < 768,
   );
@@ -465,6 +475,58 @@ export function WebEmulatorPanel({
     return () => window.clearInterval(timer);
   }, [isOpen, romLoaded, onSyncRawRam, onLiveTelemetry]);
 
+  // Autosave automático em slot dedicado (Slot 9) a cada 30s + ao trocar de aba / fechar página
+  useEffect(() => {
+    if (!isOpen || !romLoaded) return;
+
+    const runAutosave = () => {
+      const emu = emuRef.current;
+      if (!emu) return;
+      try {
+        const ok = emu.saveState(AUTOSAVE_STATE_SLOT);
+        if (ok) {
+          void emu.FSSync();
+          const time = new Date().toLocaleTimeString(LANGUAGE_LOCALES[langRef.current], {
+            hour: '2-digit',
+            minute: '2-digit',
+          });
+          setAutosaveTime(time);
+          try {
+            localStorage.setItem(AUTOSAVE_TIME_STORAGE_KEY, time);
+          } catch {
+            // ignore
+          }
+        }
+      } catch {
+        // ignore autosave errors
+      }
+    };
+
+    const timer = window.setInterval(() => {
+      if (!paused) runAutosave();
+    }, AUTOSAVE_INTERVAL_MS);
+
+    const onVisibilityChange = () => {
+      if (document.visibilityState === 'hidden') {
+        runAutosave();
+      }
+    };
+
+    const onBeforeUnload = (e: BeforeUnloadEvent) => {
+      runAutosave();
+      e.preventDefault();
+      e.returnValue = '';
+    };
+
+    document.addEventListener('visibilitychange', onVisibilityChange);
+    window.addEventListener('beforeunload', onBeforeUnload);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', onVisibilityChange);
+      window.removeEventListener('beforeunload', onBeforeUnload);
+    };
+  }, [isOpen, romLoaded, paused]);
+
   // Captura de tecla para remapeamento de controles
   useEffect(() => {
     if (!isOpen || !capturingButton) return;
@@ -608,6 +670,22 @@ export function WebEmulatorPanel({
     } else {
       setStatusMsg(t('emuSaveStateSaveErr', { slot }));
     }
+  };
+
+  const handleLoadAutosave = () => {
+    const emu = emuRef.current;
+    if (!emu || !romLoaded) return;
+    const ok = emu.loadState(AUTOSAVE_STATE_SLOT);
+    if (ok) {
+      lastRamSnapshotRef.current = null;
+      lastTelemetrySnapshotRef.current = null;
+      onEmulatorStateLoaded?.();
+    }
+    setStatusMsg(
+      ok
+        ? `Autosave restaurado (${autosaveTime ?? ''}).`
+        : 'Nenhum autosave encontrado para esta ROM.',
+    );
   };
 
   const handleLoadStateSlot = (slot: 1 | 2 | 3) => {
@@ -1202,6 +1280,23 @@ export function WebEmulatorPanel({
         </div>
 
         <div className="flex items-center gap-1.5">
+          {autosaveTime && (
+            <button
+              type="button"
+              disabled={!romLoaded}
+              onClick={handleLoadAutosave}
+              title={`Restaurar último Autosave automático (${autosaveTime})`}
+              className="inline-flex items-center gap-1 rounded border px-2 py-0.5 font-mono text-[10px] font-bold transition hover:opacity-85 disabled:opacity-40"
+              style={{
+                backgroundColor: 'var(--ok-bg)',
+                borderColor: 'var(--ok-border)',
+                color: 'var(--ok-text)',
+              }}
+            >
+              Auto {autosaveTime}
+            </button>
+          )}
+
           <button
             type="button"
             disabled={!romLoaded}
