@@ -1,8 +1,10 @@
 import { describe, expect, it } from 'vitest';
 import {
   buildPokemonGuide,
+  getAvailableMovesForProgression,
   isHardcoreBannedMove,
   loadPokemonBuildsData,
+  loadPokemonLearnsetsData,
 } from '../buildGuide';
 
 describe('buildGuide', () => {
@@ -56,5 +58,41 @@ describe('buildGuide', () => {
     if (sd) {
       expect(sd.hardcoreBanned).toBe(true);
     }
+  });
+
+  it('filters level-up moves by Level Cap and TMs by Radical Red 4.1 progression stage', async () => {
+    const learnsetsData = await loadPokemonLearnsetsData();
+
+    // Torchic no início do jogo (Cap 15, Pré-Brock): só golpes <= Lv.15 e TMs stage 0
+    const earlyTorchic = getAvailableMovesForProgression({
+      species: 'Torchic',
+      baseStats: { hp: 45, atk: 60, def: 40, spa: 70, spd: 50, spe: 45 },
+      types: ['Fire'],
+      maxLevel: 15,
+      levelCap: 15,
+      hardcoreMode: true,
+      learnsetsData,
+    });
+
+    expect(earlyTorchic.levelUpMoves.length).toBeGreaterThan(0);
+    expect(earlyTorchic.levelUpMoves.every((m) => (m.learnedAtLevel ?? 0) <= 15)).toBe(true);
+    // Flamethrower (Celadon, stage 3) NÃO pode aparecer em Cap 15 (Pré-Brock)
+    expect(earlyTorchic.availableTms.some((m) => m.name === 'Flamethrower')).toBe(false);
+
+    // Em Celadon (Cap 44, stage 3), Flamethrower já está liberado!
+    const midTorchic = getAvailableMovesForProgression({
+      species: 'Torchic',
+      baseStats: { hp: 45, atk: 60, def: 40, spa: 70, spd: 50, spe: 45 },
+      types: ['Fire'],
+      maxLevel: 44,
+      levelCap: 44,
+      hardcoreMode: true,
+      learnsetsData,
+    });
+    const hasFlamethrowerAtMid =
+      midTorchic.levelUpMoves.some((m) => m.name === 'Flamethrower') ||
+      midTorchic.availableTms.some((m) => m.name === 'Flamethrower');
+    expect(hasFlamethrowerAtMid).toBe(true);
+    expect(midTorchic.availableTms.length).toBeGreaterThan(earlyTorchic.availableTms.length);
   });
 });

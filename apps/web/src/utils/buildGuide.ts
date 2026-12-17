@@ -1,5 +1,9 @@
 import { Generations } from '@smogon/calc';
 import type { StatsTable } from '@pokerun/shared';
+import {
+  resolveProgressionStage,
+  RR41_TM_BY_NAME,
+} from '../data/rr41Tms';
 import { getSpeciesOverride, mergeBaseStats } from '../engine/rr41Overrides';
 import type { LanguageCode } from '../i18n/translations';
 import { getNatureTooltip, normalizeDexId } from './dexTooltips';
@@ -36,6 +40,172 @@ export async function loadPokemonBuildsData(): Promise<PokemonBuildsBundle> {
     });
   }
   return loadingBuildsPromise;
+}
+
+export interface CompactLearnset {
+  /** Level-up moves: [moveName, level][] */
+  l: Array<[string, number]>;
+  /** TM moves available in Radical Red 4.1 */
+  t: string[];
+}
+
+export type PokemonLearnsetsBundle = Record<string, CompactLearnset>;
+
+let cachedLearnsets: PokemonLearnsetsBundle | null = null;
+let loadingLearnsetsPromise: Promise<PokemonLearnsetsBundle> | null = null;
+
+export async function loadPokemonLearnsetsData(): Promise<PokemonLearnsetsBundle> {
+  if (cachedLearnsets) return cachedLearnsets;
+  if (!loadingLearnsetsPromise) {
+    loadingLearnsetsPromise = import('../data/pokemonLearnsets.json').then((mod) => {
+      cachedLearnsets = (mod.default ?? mod) as unknown as PokemonLearnsetsBundle;
+      return cachedLearnsets;
+    });
+  }
+  return loadingLearnsetsPromise;
+}
+
+export function getCachedPokemonLearnsetsData(): PokemonLearnsetsBundle | null {
+  return cachedLearnsets;
+}
+
+export interface ProgressionMoveEntry {
+  name: string;
+  source: 'level' | 'tm';
+  learnedAtLevel?: number;
+  tmLocation?: string;
+  hardcoreBanned: boolean;
+}
+
+const HIGH_VALUE_STATUS_MOVES = new Set([
+  'protect', 'willowisp', 'thunderwave', 'toxic', 'roost', 'recover',
+  'softboiled', 'slackoff', 'synthesis', 'moonlight', 'morningsun',
+  'taunt', 'defog', 'substitute', 'swordsdance', 'dragondance', 'nastyplot',
+  'calmmind', 'bulkup', 'quiverdance', 'shellsmash', 'stealthrock', 'spikes',
+  'toxicspikes', 'stickyweb', 'trickroom', 'tailwind', 'encore', 'spore',
+  'sleeppowder', 'yawn', 'leechseed', 'reflect', 'lightscreen', 'auroraveil',
+]);
+
+function scoreMoveForBuild(
+  moveName: string,
+  baseStats: StatsTable,
+  types: string[],
+  hardcoreMode: boolean,
+): number {
+  const id = normalizeDexId(moveName);
+  const mv = GEN9.moves.get(id as Parameters<typeof GEN9.moves.get>[0]);
+  if (!mv) return 10;
+
+  const banned = hardcoreMode && isHardcoreBannedMove(moveName);
+  let score = 0;
+
+  if (mv.category === 'Status') {
+    score = HIGH_VALUE_STATUS_MOVES.has(id) ? 92 : 12;
+  } else {
+    let bp = mv.basePower || 50;
+    if (mv.multihit) {
+      bp = bp * 2.4;
+    }
+    const isStab = types.includes(mv.type);
+    score = bp * (isStab ? 1.45 : 1.0);
+
+    const isPhys = mv.category === 'Physical';
+    if (isPhys && baseStats.atk >= baseStats.spa) {
+      score *= 1.25;
+    } else if (!isPhys && baseStats.spa >= baseStats.atk) {
+      score *= 1.25;
+    } else if (Math.abs(baseStats.atk - baseStats.spa) >= 25) {
+      score *= 0.55;
+    }
+
+    if (mv.priority && mv.priority > 0) {
+      score += 28;
+    }
+    // Pivot moves são muito valiosos em Nuzlocke/Hardcore
+    if (id === 'uturn' || id === 'voltswitch' || id === 'flipturn' || id === 'partingshot') {
+      score += 35;
+    }
+  }
+
+  // Mantém golpes banidos visíveis, mas prioriza golpes legais no Hardcore
+  if (banned) {
+    score *= 0.5;
+  }
+
+  return score;
+}
+
+/**
+ * Retorna os melhores golpes disponíveis AGORA para o Pokémon:
+ * - Golpes naturais por Level-Up até `max(currentLevel, levelCap)`
+ * - TMs do Radical Red 4.1 já desbloqueados no estágio atual (`levelCap`)
+ */
+export function getAvailableMovesForProgression(params: {
+  species: string;
+  baseStats: StatsTable;
+  types: string[];
+  maxLevel: number;
+  levelCap: number;
+  hardcoreMode: boolean;
+  learnsetsData: PokemonLearnsetsBundle | null;
+}): {
+  levelUpMoves: ProgressionMoveEntry[];
+  availableTms: ProgressionMoveEntry[];
+} {
+  const { species, baseStats, types, maxLevel, levelCap, hardcoreMode, learnsetsData } = params;
+  if (!learnsetsData) {
+    return { levelUpMoves: [], availableTms: [] };
+  }
+
+  const entry = learnsetsData[normalizeDexId(species)];
+  if (!entry) {
+    return { levelUpMoves: [], availableTms: [] };
+  }
+
+  const stage = resolveProgressionStage(levelCap);
+  const seenLevelMoves = new Set<string>();
+
+  const levelCandidates: Array<ProgressionMoveEntry & { _score: number }> = [];
+  for (const [mvName, lvl] of entry.l) {
+    if (lvl > maxLevel) continue;
+    const key = mvName.toLowerCase();
+    if (seenLevelMoves.has(key)) continue;
+    seenLevelMoves.add(key);
+    levelCandidates.push({
+      name: mvName,
+      source: 'level',
+      learnedAtLevel: lvl,
+      hardcoreBanned: hardcoreMode && isHardcoreBannedMove(mvName),
+      _score: scoreMoveForBuild(mvName, baseStats, types, hardcoreMode),
+    });
+  }
+
+  levelCandidates.sort((a, b) => b._score - a._score);
+  const levelUpMoves: ProgressionMoveEntry[] = levelCandidates
+    .slice(0, 8)
+    .map(({ _score: _, ...rest }) => rest);
+
+  const tmCandidates: Array<ProgressionMoveEntry & { _score: number }> = [];
+  for (const mvName of entry.t) {
+    const key = mvName.toLowerCase();
+    if (seenLevelMoves.has(key)) continue;
+    const tmInfo = RR41_TM_BY_NAME.get(key);
+    if (!tmInfo || tmInfo.stage > stage) continue;
+    tmCandidates.push({
+      name: mvName,
+      source: 'tm',
+      tmLocation: tmInfo.location,
+      hardcoreBanned: hardcoreMode && isHardcoreBannedMove(mvName),
+      _score: scoreMoveForBuild(mvName, baseStats, types, hardcoreMode),
+    });
+  }
+
+  tmCandidates.sort((a, b) => b._score - a._score);
+  const availableTms: ProgressionMoveEntry[] = tmCandidates
+    .slice(0, 8)
+    .map(({ _score: _, ...rest }) => rest);
+
+  return { levelUpMoves, availableTms };
 }
 
 export function getCachedPokemonBuildsData(): PokemonBuildsBundle | null {

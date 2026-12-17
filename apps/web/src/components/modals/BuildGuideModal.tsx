@@ -17,10 +17,14 @@ import {
 import { useI18n } from '../../i18n/I18nContext';
 import {
   buildPokemonGuide,
+  getAvailableMovesForProgression,
   getCachedPokemonBuildsData,
+  getCachedPokemonLearnsetsData,
   loadPokemonBuildsData,
+  loadPokemonLearnsetsData,
   type BuildRoleKey,
   type PokemonBuildsBundle,
+  type PokemonLearnsetsBundle,
 } from '../../utils/buildGuide';
 import {
   getAbilityTooltip,
@@ -38,6 +42,8 @@ import { SpriteImage } from '../common/SpriteImage';
 
 interface BuildGuideModalProps {
   mon: PokemonInstance | null;
+  levelCap: number;
+  currentSplit: string;
   hardcoreMode: boolean;
   minimalGrindingMode: boolean;
   onClose: () => void;
@@ -101,14 +107,20 @@ function statBarColor(value: number): string {
 
 export function BuildGuideModal({
   mon,
+  levelCap,
+  currentSplit,
   hardcoreMode,
   minimalGrindingMode,
   onClose,
 }: BuildGuideModalProps) {
   const { lang, t } = useI18n();
   const [viewedSpecies, setViewedSpecies] = useState<string>(mon?.species ?? '');
+  const [movesTab, setMovesTab] = useState<'now' | 'endgame'>('now');
   const [buildsData, setBuildsData] = useState<PokemonBuildsBundle | null>(() =>
     getCachedPokemonBuildsData(),
+  );
+  const [learnsetsData, setLearnsetsData] = useState<PokemonLearnsetsBundle | null>(() =>
+    getCachedPokemonLearnsetsData(),
   );
   const [dexBundle, setDexBundle] = useState<DexDescriptionsBundle | null>(() =>
     getCachedDexDescriptions(),
@@ -117,6 +129,7 @@ export function BuildGuideModal({
   useEffect(() => {
     if (mon) {
       setViewedSpecies(mon.species);
+      setMovesTab('now');
     }
   }, [mon]);
 
@@ -128,6 +141,11 @@ export function BuildGuideModal({
         if (!cancelled) setBuildsData(b);
       });
     }
+    if (!learnsetsData) {
+      void loadPokemonLearnsetsData().then((l) => {
+        if (!cancelled) setLearnsetsData(l);
+      });
+    }
     if (!dexBundle) {
       void loadDexDescriptions().then((d) => {
         if (!cancelled) setDexBundle(d);
@@ -136,7 +154,7 @@ export function BuildGuideModal({
     return () => {
       cancelled = true;
     };
-  }, [mon, buildsData, dexBundle]);
+  }, [mon, buildsData, learnsetsData, dexBundle]);
 
   // Fecha no Escape
   useEffect(() => {
@@ -172,6 +190,21 @@ export function BuildGuideModal({
     mon?.nature,
     mon?.ability,
   ]);
+
+  const effectiveCap = Math.max(mon?.level ?? 1, levelCap);
+
+  const progressionMoves = useMemo(() => {
+    if (!guide) return { levelUpMoves: [], availableTms: [] };
+    return getAvailableMovesForProgression({
+      species: guide.species,
+      baseStats: guide.baseStats,
+      types: guide.types,
+      maxLevel: effectiveCap,
+      levelCap,
+      hardcoreMode,
+      learnsetsData,
+    });
+  }, [guide, effectiveCap, levelCap, hardcoreMode, learnsetsData]);
 
   if (!mon || !guide) return null;
 
@@ -603,7 +636,7 @@ export function BuildGuideModal({
             </div>
           </div>
 
-          {/* 4. Melhores Golpes (Movesets) */}
+          {/* 4. Melhores Golpes: Disponível agora (Level-Up + TMs do split) vs Build Final */}
           <div
             className="rounded-lg border p-3.5"
             style={{
@@ -612,12 +645,49 @@ export function BuildGuideModal({
             }}
           >
             <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
-              <h3
-                className="text-[11px] font-bold tracking-wider uppercase"
-                style={{ color: 'var(--text-muted)' }}
-              >
-                {t('buildRecommendedMoves')}
-              </h3>
+              <div className="flex flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => setMovesTab('now')}
+                  className="rounded-md border px-2.5 py-1 text-[11px] font-bold transition"
+                  style={
+                    movesTab === 'now'
+                      ? {
+                          backgroundColor: 'var(--accent)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--accent-on)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--border-default)',
+                          color: 'var(--text-secondary)',
+                        }
+                  }
+                >
+                  {t('buildTabNow', { cap: effectiveCap })}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setMovesTab('endgame')}
+                  className="rounded-md border px-2.5 py-1 text-[11px] font-bold transition"
+                  style={
+                    movesTab === 'endgame'
+                      ? {
+                          backgroundColor: 'var(--accent)',
+                          borderColor: 'var(--accent)',
+                          color: 'var(--accent-on)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--border-default)',
+                          color: 'var(--text-secondary)',
+                        }
+                  }
+                >
+                  {t('buildTabEndgame')}
+                </button>
+              </div>
+
               {hardcoreMode && (
                 <span
                   className="inline-flex items-center gap-1 rounded px-2 py-0.5 text-[10px] font-semibold"
@@ -632,7 +702,156 @@ export function BuildGuideModal({
               )}
             </div>
 
-            {!buildsData ? (
+            {movesTab === 'now' ? (
+              !learnsetsData ? (
+                <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                  {t('buildLoading')}
+                </p>
+              ) : (
+                <div className="space-y-3">
+                  {/* Golpes naturais por Level-Up até o Level Cap */}
+                  <div
+                    className="rounded-md border p-2.5"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                  >
+                    <p
+                      className="mb-2 text-[11px] font-bold"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {t('buildLevelUpHeading', { cap: effectiveCap })}
+                    </p>
+                    {progressionMoves.levelUpMoves.length === 0 ? (
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                        {t('buildNoLevelMoves')}
+                      </p>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {progressionMoves.levelUpMoves.map((mv) => {
+                          const tip = getMoveTooltip(mv.name, lang, dexBundle);
+                          return (
+                            <span
+                              key={`lvl-${mv.name}`}
+                              className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium"
+                              style={
+                                mv.hardcoreBanned
+                                  ? {
+                                      backgroundColor: 'var(--danger-bg)',
+                                      borderColor: 'var(--danger-border)',
+                                      color: 'var(--danger-text)',
+                                    }
+                                  : {
+                                      backgroundColor: 'var(--bg-app)',
+                                      borderColor: 'var(--border-default)',
+                                      color: 'var(--text-primary)',
+                                    }
+                              }
+                            >
+                              <InfoTooltip
+                                title={mv.name}
+                                subtitle={tip.metaLine}
+                                description={tip.description}
+                              >
+                                <span className={mv.hardcoreBanned ? 'line-through opacity-85' : ''}>
+                                  {mv.name}
+                                </span>
+                              </InfoTooltip>
+                              <span
+                                className="font-mono text-[10px]"
+                                style={{ color: 'var(--text-muted)' }}
+                              >
+                                Lv.{mv.learnedAtLevel}
+                              </span>
+                              {mv.hardcoreBanned && (
+                                <span className="text-[9px] font-bold uppercase">
+                                  {t('buildHardcoreBanned')}
+                                </span>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* TMs disponíveis no ponto atual da run */}
+                  <div
+                    className="rounded-md border p-2.5"
+                    style={{
+                      backgroundColor: 'var(--bg-surface)',
+                      borderColor: 'var(--border-subtle)',
+                    }}
+                  >
+                    <p
+                      className="mb-2 text-[11px] font-bold"
+                      style={{ color: 'var(--text-primary)' }}
+                    >
+                      {t('buildAvailableTmsHeading', { split: currentSplit })}
+                    </p>
+                    {progressionMoves.availableTms.length === 0 ? (
+                      <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
+                        {t('buildNoTmsAtStage')}
+                      </p>
+                    ) : (
+                      <div className="flex flex-wrap gap-1.5">
+                        {progressionMoves.availableTms.map((mv) => {
+                          const tip = getMoveTooltip(mv.name, lang, dexBundle);
+                          return (
+                            <span
+                              key={`tm-${mv.name}`}
+                              className="inline-flex items-center gap-1.5 rounded-md border px-2 py-1 text-xs font-medium"
+                              style={
+                                mv.hardcoreBanned
+                                  ? {
+                                      backgroundColor: 'var(--danger-bg)',
+                                      borderColor: 'var(--danger-border)',
+                                      color: 'var(--danger-text)',
+                                    }
+                                  : {
+                                      backgroundColor: 'var(--bg-app)',
+                                      borderColor: 'var(--border-default)',
+                                      color: 'var(--text-primary)',
+                                    }
+                              }
+                            >
+                              <InfoTooltip
+                                title={mv.name}
+                                subtitle={
+                                  mv.tmLocation
+                                    ? `TM · ${mv.tmLocation}${tip.metaLine ? ` · ${tip.metaLine}` : ''}`
+                                    : tip.metaLine
+                                }
+                                description={tip.description}
+                              >
+                                <span className={mv.hardcoreBanned ? 'line-through opacity-85' : ''}>
+                                  {mv.name}
+                                </span>
+                              </InfoTooltip>
+                              <span
+                                className="rounded px-1 text-[9px] font-bold"
+                                style={{
+                                  backgroundColor: 'var(--accent-soft)',
+                                  color: 'var(--accent-text)',
+                                }}
+                              >
+                                TM
+                              </span>
+                              {mv.hardcoreBanned && (
+                                <span className="text-[9px] font-bold uppercase">
+                                  {t('buildHardcoreBanned')}
+                                </span>
+                              )}
+                            </span>
+                          );
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )
+            ) : !buildsData ? (
               <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
                 {t('buildLoading')}
               </p>

@@ -669,6 +669,8 @@ export function App() {
         {buildGuideMon && (
           <BuildGuideModal
             mon={buildGuideMon}
+            levelCap={activeBoss?.levelCap ?? 100}
+            currentSplit={activeBoss?.split ?? 'Endgame'}
             hardcoreMode={runSettings.hardcoreMode}
             minimalGrindingMode={runSettings.minimalGrindingMode}
             onClose={() => setBuildGuideMon(null)}
