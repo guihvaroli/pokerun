@@ -44,7 +44,24 @@ export function FieldControlsBar({
   onResetField,
 }: FieldControlsBarProps) {
   const { t } = useI18n();
+  const [expanded, setExpanded] = useState(false);
   const [showExtras, setShowExtras] = useState(false);
+
+  const activeSummary = useMemo(() => {
+    const badges: string[] = [];
+    if (field.weather.type !== 'None') {
+      badges.push(`${field.weather.type}${field.weather.isPermanent ? ' (PERM)' : ''}`);
+    }
+    if (field.terrain.type !== 'None') {
+      badges.push(`${field.terrain.type} Terrain${field.terrain.isPermanent ? ' (PERM)' : ''}`);
+    }
+    if (field.pseudoWeather.trickRoom.active) badges.push('Trick Room');
+    if (field.pseudoWeather.tailwind.active) badges.push(`Tailwind (${field.pseudoWeather.tailwind.appliesTo})`);
+    if (field.gameType === 'Doubles') badges.push('Doubles');
+    if (field.pseudoWeather.gravity.active) badges.push('Gravity');
+    if (field.pseudoWeather.wonderRoom.active) badges.push('Wonder Room');
+    return badges;
+  }, [field]);
 
   const activeExtrasCount = useMemo(() => {
     let count = 0;
@@ -88,14 +105,92 @@ export function FieldControlsBar({
         boxShadow: 'var(--shadow-card)',
       }}
     >
-      {/* Linha principal limpa */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-3.5 py-2.5 text-xs">
-        <span
-          className="text-[11px] font-bold tracking-wider uppercase"
-          style={{ color: 'var(--text-muted)' }}
+      {/* Cabeçalho compacto colapsável */}
+      <div className="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 text-xs">
+        <button
+          type="button"
+          onClick={() => setExpanded((v) => !v)}
+          className="flex min-w-0 flex-1 flex-wrap items-center gap-2 text-left"
         >
-          Campo
-        </span>
+          <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
+          <span
+            className="text-[11px] font-bold tracking-wider uppercase"
+            style={{ color: 'var(--text-muted)' }}
+          >
+            {t('field')}
+          </span>
+          {activeSummary.length > 0 ? (
+            <div className="flex flex-wrap items-center gap-1.5">
+              {activeSummary.map((item) => (
+                <span
+                  key={item}
+                  className="rounded border px-1.5 py-0.5 text-[10px] font-semibold"
+                  style={{
+                    backgroundColor: 'var(--accent-soft)',
+                    borderColor: 'var(--accent-border)',
+                    color: 'var(--accent-text)',
+                  }}
+                >
+                  {item}
+                </span>
+              ))}
+              {activeExtrasCount > 0 && (
+                <span
+                  className="rounded border px-1.5 py-0.5 text-[10px] font-semibold"
+                  style={{
+                    backgroundColor: 'var(--bg-subtle)',
+                    borderColor: 'var(--border-default)',
+                    color: 'var(--text-secondary)',
+                  }}
+                >
+                  +{activeExtrasCount} {t('extras')}
+                </span>
+              )}
+            </div>
+          ) : (
+            <span className="text-[11px]" style={{ color: 'var(--text-muted)' }}>
+              {t('none')}
+            </span>
+          )}
+        </button>
+
+        <div className="flex items-center gap-1.5">
+          {fieldModified && (
+            <button
+              type="button"
+              onClick={onResetField}
+              className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-semibold transition hover:opacity-85"
+              style={{
+                backgroundColor: 'var(--warn-bg)',
+                borderColor: 'var(--warn-border)',
+                color: 'var(--warn-text)',
+              }}
+            >
+              <RotateCcw className="h-3 w-3" />
+              {t('resetField')}
+            </button>
+          )}
+          <button
+            type="button"
+            onClick={() => setExpanded((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-0.5 text-[11px] font-medium transition hover:opacity-80"
+            style={{
+              backgroundColor: expanded ? 'var(--bg-subtle)' : 'var(--bg-app)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+          </button>
+        </div>
+      </div>
+
+      {/* Linha principal expansível */}
+      {expanded && (
+      <div
+        className="flex flex-wrap items-center gap-x-4 gap-y-2 border-t px-3.5 py-2.5 text-xs"
+        style={{ borderColor: 'var(--border-subtle)' }}
+      >
 
         {/* Clima */}
         <div className="flex items-center gap-1.5">
@@ -259,8 +354,8 @@ export function FieldControlsBar({
               }}
             >
               <option value="boss">Boss</option>
-              <option value="player">Você</option>
-              <option value="both">Ambos</option>
+              <option value="player">{t('you')}</option>
+              <option value="both">{t('both')}</option>
             </select>
           )}
         </div>
@@ -310,9 +405,10 @@ export function FieldControlsBar({
           </button>
         </div>
       </div>
+      )}
 
       {/* Gaveta expansível: Formato, Gravity, Wonder Room, Hazards & Screens */}
-      {showExtras && (
+      {expanded && showExtras && (
         <div
           className="space-y-2.5 border-t px-3.5 py-3 text-xs"
           style={{
@@ -326,7 +422,7 @@ export function FieldControlsBar({
                 className="text-[11px] font-semibold"
                 style={{ color: 'var(--text-muted)' }}
               >
-                Formato:
+                {t('format')}:
               </span>
               {(['Singles', 'Doubles'] as GameType[]).map((gt) => {
                 const active = field.gameType === gt;
@@ -398,8 +494,8 @@ export function FieldControlsBar({
           <div className="grid grid-cols-1 gap-2.5 md:grid-cols-2">
             {(
               [
-                ['player', 'Seu Lado'],
-                ['boss', 'Lado do Boss'],
+                ['player', t('yourSide')],
+                ['boss', t('bossSide')],
               ] as const
             ).map(([side, label]) => {
               const sc = field.sideConditions[side];

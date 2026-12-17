@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Pencil, RotateCcw, Sparkles } from 'lucide-react';
+import { ChevronDown, ChevronUp, Pencil, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type {
   BoostableStat,
   PokemonInstance,
@@ -107,11 +107,14 @@ export function PokemonFighterCard({
 }: PokemonFighterCardProps) {
   const { t } = useI18n();
   const [editingMeta, setEditingMeta] = useState(false);
+  const [showTurnControls, setShowTurnControls] = useState(false);
   const itemDatalistId = `rr41-items-${side}-${mon.id}`;
   const hpPct =
     realMaxHp > 0
       ? Math.max(0, Math.min(100, Math.round((realCurrentHp / realMaxHp) * 100)))
       : 100;
+  const activeBoostCount = BOOST_STATS.filter(([stat]) => mon.boosts[stat] !== 0).length;
+  const activeTurnExtrasCount = activeBoostCount + (mon.status ? 1 : 0);
 
   return (
     <section
@@ -276,7 +279,7 @@ export function PokemonFighterCard({
                 type="text"
                 list={itemDatalistId}
                 value={mon.item ?? ''}
-                placeholder="Sem item"
+                placeholder={t('noItem')}
                 onChange={(e) => onChangeMeta({ item: e.target.value })}
                 className="w-full rounded border px-2 py-1 text-xs focus:outline-none"
                 style={{
@@ -363,7 +366,7 @@ export function PokemonFighterCard({
             className="py-6 text-center text-xs"
             style={{ color: 'var(--text-muted)' }}
           >
-            Nenhum golpe cadastrado neste Pokémon.
+            {t('noMoves')}
           </p>
         ) : (
           moves.map((mv, idx) => (
@@ -380,17 +383,16 @@ export function PokemonFighterCard({
         )}
       </div>
 
-      {/* 3. Ajustes de Turno (HP%, Status e Boosts) — limpo e organizado na base */}
+      {/* 3. Ajustes de Turno: HP sempre acessível + Status/Boosts recolhíveis */}
       <div
-        className="space-y-3 border-t px-4 py-3"
+        className="space-y-2.5 border-t px-4 py-2.5"
         style={{
           backgroundColor: 'var(--bg-app)',
           borderColor: 'var(--border-default)',
         }}
       >
-        {/* HP% + Status */}
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex min-w-[190px] flex-1 items-center gap-2.5">
+        <div className="flex flex-wrap items-center justify-between gap-2.5">
+          <div className="flex min-w-[170px] flex-1 items-center gap-2">
             <span
               className="text-[11px] font-semibold"
               style={{ color: 'var(--text-secondary)' }}
@@ -414,91 +416,120 @@ export function PokemonFighterCard({
             </span>
           </div>
 
-          <div className="flex items-center gap-1">
-            {STATUSES.map((st) => {
-              const active = mon.status === st.value;
-              const pillStyle =
-                st.value && active
-                  ? {
-                      backgroundColor: STATUS_COLORS[st.value].bg,
-                      borderColor: STATUS_COLORS[st.value].bg,
-                      color: STATUS_COLORS[st.value].text,
-                    }
-                  : active
+          <button
+            type="button"
+            onClick={() => setShowTurnControls((v) => !v)}
+            className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-[11px] font-semibold transition hover:opacity-85"
+            style={{
+              backgroundColor:
+                showTurnControls || activeTurnExtrasCount > 0
+                  ? 'var(--accent-soft)'
+                  : 'var(--bg-surface)',
+              borderColor:
+                activeTurnExtrasCount > 0 ? 'var(--accent)' : 'var(--border-default)',
+              color:
+                activeTurnExtrasCount > 0 ? 'var(--accent-text)' : 'var(--text-secondary)',
+            }}
+          >
+            <SlidersHorizontal className="h-3 w-3" />
+            <span>
+              Status / Boosts{activeTurnExtrasCount > 0 ? ` (${activeTurnExtrasCount})` : ''}
+            </span>
+            {showTurnControls ? (
+              <ChevronUp className="h-3 w-3" />
+            ) : (
+              <ChevronDown className="h-3 w-3" />
+            )}
+          </button>
+        </div>
+
+        {showTurnControls && (
+          <div className="space-y-2.5 border-t pt-2.5" style={{ borderColor: 'var(--border-subtle)' }}>
+            <div className="flex flex-wrap items-center gap-1">
+              {STATUSES.map((st) => {
+                const active = mon.status === st.value;
+                const pillStyle =
+                  st.value && active
                     ? {
-                        backgroundColor: 'var(--text-primary)',
-                        borderColor: 'var(--text-primary)',
-                        color: 'var(--bg-surface)',
+                        backgroundColor: STATUS_COLORS[st.value].bg,
+                        borderColor: STATUS_COLORS[st.value].bg,
+                        color: STATUS_COLORS[st.value].text,
                       }
-                    : {
-                        backgroundColor: 'var(--bg-surface)',
-                        borderColor: 'var(--border-default)',
-                        color: 'var(--text-muted)',
-                      };
+                    : active
+                      ? {
+                          backgroundColor: 'var(--text-primary)',
+                          borderColor: 'var(--text-primary)',
+                          color: 'var(--bg-surface)',
+                        }
+                      : {
+                          backgroundColor: 'var(--bg-surface)',
+                          borderColor: 'var(--border-default)',
+                          color: 'var(--text-muted)',
+                        };
 
-              return (
-                <button
-                  key={st.label}
-                  type="button"
-                  onClick={() => onChangeStatus(st.value)}
-                  className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold transition"
-                  style={pillStyle}
-                >
-                  {st.label}
-                </button>
-              );
-            })}
+                return (
+                  <button
+                    key={st.label}
+                    type="button"
+                    onClick={() => onChangeStatus(st.value)}
+                    className="rounded border px-1.5 py-0.5 font-mono text-[10px] font-bold transition"
+                    style={pillStyle}
+                  >
+                    {st.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="grid grid-cols-5 gap-2">
+              {BOOST_STATS.map(([stat, label]) => {
+                const stage = mon.boosts[stat];
+                const isModified = stage !== 0;
+
+                return (
+                  <label key={stat} className="flex flex-col gap-1">
+                    <div className="flex items-baseline justify-between text-[11px]">
+                      <span
+                        className="font-semibold"
+                        style={{ color: 'var(--text-secondary)' }}
+                      >
+                        {label}
+                      </span>
+                      <span
+                        className="font-mono text-[10px] tabular-nums"
+                        style={{ color: 'var(--text-muted)' }}
+                      >
+                        {stats[stat]}
+                      </span>
+                    </div>
+                    <select
+                      value={stage}
+                      onChange={(e) => onChangeBoost(stat, Number(e.target.value))}
+                      className="w-full rounded-md border px-1.5 py-1 font-mono text-xs font-semibold tabular-nums focus:outline-none"
+                      style={{
+                        backgroundColor: isModified
+                          ? 'var(--accent-soft)'
+                          : 'var(--bg-surface)',
+                        borderColor: isModified
+                          ? 'var(--accent)'
+                          : 'var(--border-default)',
+                        color: isModified
+                          ? 'var(--accent-text)'
+                          : 'var(--text-primary)',
+                      }}
+                    >
+                      {BOOST_STAGES.map((s) => (
+                        <option key={s} value={s}>
+                          {s > 0 ? `+${s}` : s === 0 ? '0' : String(s)}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                );
+              })}
+            </div>
           </div>
-        </div>
-
-        {/* Boosts em uma fileira super limpa */}
-        <div className="grid grid-cols-5 gap-2">
-          {BOOST_STATS.map(([stat, label]) => {
-            const stage = mon.boosts[stat];
-            const isModified = stage !== 0;
-
-            return (
-              <label key={stat} className="flex flex-col gap-1">
-                <div className="flex items-baseline justify-between text-[11px]">
-                  <span
-                    className="font-semibold"
-                    style={{ color: 'var(--text-secondary)' }}
-                  >
-                    {label}
-                  </span>
-                  <span
-                    className="font-mono text-[10px] tabular-nums"
-                    style={{ color: 'var(--text-muted)' }}
-                  >
-                    {stats[stat]}
-                  </span>
-                </div>
-                <select
-                  value={stage}
-                  onChange={(e) => onChangeBoost(stat, Number(e.target.value))}
-                  className="w-full rounded-md border px-1.5 py-1 font-mono text-xs font-semibold tabular-nums focus:outline-none"
-                  style={{
-                    backgroundColor: isModified
-                      ? 'var(--accent-soft)'
-                      : 'var(--bg-surface)',
-                    borderColor: isModified
-                      ? 'var(--accent)'
-                      : 'var(--border-default)',
-                    color: isModified
-                      ? 'var(--accent-text)'
-                      : 'var(--text-primary)',
-                  }}
-                >
-                  {BOOST_STAGES.map((s) => (
-                    <option key={s} value={s}>
-                      {s > 0 ? `+${s}` : s === 0 ? '0' : String(s)}
-                    </option>
-                  ))}
-                </select>
-              </label>
-            );
-          })}
-        </div>
+        )}
       </div>
     </section>
   );

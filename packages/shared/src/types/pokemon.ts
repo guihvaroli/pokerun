@@ -36,6 +36,12 @@ export interface PokemonInstance {
   maxHp: number;
   status: StatusCondition;
   boosts: BoostsTable;
+  /** Personality Value (PID, offset 0x00 do PartyMon) — identifica unicamente a instância. */
+  personalId?: number;
+  /** Original Trainer ID (offset 0x04 do PartyMon: TID + SID como uint32). */
+  otId?: number;
+  /** Original Trainer Name (offset 0x14 do PartyMon, até 7 caracteres Gen 3). */
+  otName?: string;
   /** ID de região MAPSEC (byte 0x45 do PartyMon no FireRed/CFRU) indicando onde foi capturado. */
   metLocation?: number;
   spriteUrl?: string;

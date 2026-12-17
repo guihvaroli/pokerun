@@ -1,8 +1,20 @@
-import { useRef, useState } from 'react';
-import { AlertTriangle, Box, ClipboardPaste, FileUp, Gamepad2, Globe, Settings, Skull, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import {
+  AlertTriangle,
+  Box,
+  ChevronDown,
+  ClipboardPaste,
+  FileUp,
+  Gamepad2,
+  PanelLeft,
+  PanelLeftClose,
+  Settings,
+  Skull,
+  Trash2,
+  Upload,
+} from 'lucide-react';
 import type { PokemonInstance, SyncSource } from '@pokerun/shared';
 import { useI18n } from '../../i18n/I18nContext';
-import { SUPPORTED_LANGUAGES, type LanguageCode } from '../../i18n/translations';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';
 import { STATUS_COLORS } from '../../utils/typeColors';
 import { SpriteImage } from '../common/SpriteImage';
@@ -16,9 +28,11 @@ interface LivePartyBarProps {
   lastNote: string | null;
   levelCap: number;
   boxCount: number;
+  isSidebarOpen: boolean;
   isWebEmuOpen: boolean;
   nuzlockeEnabled: boolean;
   isNuzlockePageOpen: boolean;
+  onToggleSidebar: () => void;
   onOpenImportParty: () => void;
   onOpenPcBox: () => void;
   onOpenSettings: () => void;
@@ -58,9 +72,11 @@ export function LivePartyBar({
   lastNote,
   levelCap,
   boxCount,
+  isSidebarOpen,
   isWebEmuOpen,
   nuzlockeEnabled,
   isNuzlockePageOpen,
+  onToggleSidebar,
   onOpenImportParty,
   onOpenPcBox,
   onOpenSettings,
@@ -69,9 +85,22 @@ export function LivePartyBar({
   onUploadSav,
   onClearParty,
 }: LivePartyBarProps) {
-  const { lang, setLang, t } = useI18n();
+  const { t } = useI18n();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const importMenuRef = useRef<HTMLDivElement | null>(null);
   const [savError, setSavError] = useState<string | null>(null);
+  const [importMenuOpen, setImportMenuOpen] = useState(false);
+
+  useEffect(() => {
+    if (!importMenuOpen) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (importMenuRef.current && !importMenuRef.current.contains(e.target as Node)) {
+        setImportMenuOpen(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [importMenuOpen]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -91,15 +120,33 @@ export function LivePartyBar({
 
   return (
     <header
-      className="shrink-0 border-b px-5 py-3"
+      className="shrink-0 border-b px-4 py-2.5"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-strong)',
       }}
     >
-      {/* Linha superior ultra-enxuta */}
+      {/* Linha superior enxuta */}
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex flex-wrap items-center gap-3 text-xs">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs">
+          <button
+            type="button"
+            onClick={onToggleSidebar}
+            title={isSidebarOpen ? 'Recolher lista de bosses' : 'Mostrar lista de bosses'}
+            className="inline-flex h-7 w-7 items-center justify-center rounded-md border transition hover:opacity-80"
+            style={{
+              backgroundColor: 'var(--bg-app)',
+              borderColor: 'var(--border-default)',
+              color: 'var(--text-secondary)',
+            }}
+          >
+            {isSidebarOpen ? (
+              <PanelLeftClose className="h-3.5 w-3.5" />
+            ) : (
+              <PanelLeft className="h-3.5 w-3.5" />
+            )}
+          </button>
+
           <span
             className="text-[11px] font-bold tracking-wider uppercase"
             style={{ color: 'var(--text-primary)' }}
@@ -108,12 +155,12 @@ export function LivePartyBar({
           </span>
 
           <span
-            className="h-3.5 w-px"
+            className="hidden h-3.5 w-px sm:inline-block"
             style={{ backgroundColor: 'var(--border-default)' }}
           />
 
           <div
-            className="inline-flex items-center gap-1.5"
+            className="hidden items-center gap-1.5 sm:inline-flex"
             title={lastNote ?? undefined}
           >
             <span
@@ -133,7 +180,7 @@ export function LivePartyBar({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-1.5">
           <input
             ref={fileInputRef}
             type="file"
@@ -149,35 +196,113 @@ export function LivePartyBar({
               {savError}
             </span>
           )}
-          {party.length > 0 && (
+
+          {/* Menu unificado de Importação (.sav / Showdown / Limpar) */}
+          <div ref={importMenuRef} className="relative">
             <button
               type="button"
-              onClick={onClearParty}
-              title={t('clearLoadedParty')}
-              className="inline-flex items-center gap-1 rounded-md border px-2 py-1 text-xs font-medium transition hover:opacity-80"
+              onClick={() => setImportMenuOpen((v) => !v)}
+              className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
               style={{
-                backgroundColor: 'var(--bg-app)',
-                borderColor: 'var(--border-default)',
-                color: 'var(--text-secondary)',
+                backgroundColor: importMenuOpen ? 'var(--accent-soft)' : 'var(--bg-app)',
+                borderColor: importMenuOpen ? 'var(--accent)' : 'var(--border-default)',
+                color: importMenuOpen ? 'var(--accent-text)' : 'var(--text-primary)',
               }}
             >
-              <Trash2 className="h-3.5 w-3.5" />
-              {t('clear')}
+              <Upload className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+              <span>.sav / Showdown</span>
+              <ChevronDown className="h-3 w-3 opacity-70" />
             </button>
-          )}
+
+            {importMenuOpen && (
+              <div
+                className="absolute right-0 z-40 mt-1.5 w-44 overflow-hidden rounded-lg border py-1 shadow-lg"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
+                }}
+              >
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImportMenuOpen(false);
+                    fileInputRef.current?.click();
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs font-medium transition hover:opacity-80"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  <FileUp className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                  {t('attachSav')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setImportMenuOpen(false);
+                    onOpenImportParty();
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs font-medium transition hover:opacity-80"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  <ClipboardPaste className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                  {t('showdown')}
+                </button>
+                {party.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setImportMenuOpen(false);
+                      onClearParty();
+                    }}
+                    className="flex w-full items-center gap-2 border-t px-3 py-1.5 text-left text-xs font-medium transition hover:opacity-80"
+                    style={{
+                      borderColor: 'var(--border-subtle)',
+                      color: 'var(--danger-text)',
+                    }}
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                    {t('clear')}
+                  </button>
+                )}
+              </div>
+            )}
+          </div>
+
           <button
             type="button"
-            onClick={() => fileInputRef.current?.click()}
+            onClick={onToggleWebEmu}
+            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
+            style={
+              isWebEmuOpen
+                ? {
+                    backgroundColor: 'var(--accent-soft)',
+                    borderColor: 'var(--accent)',
+                    color: 'var(--accent-text)',
+                  }
+                : {
+                    backgroundColor: 'var(--bg-app)',
+                    borderColor: 'var(--border-default)',
+                    color: 'var(--text-primary)',
+                  }
+            }
+          >
+            <Gamepad2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+            {t('webEmulator')}
+          </button>
+
+          <button
+            type="button"
+            onClick={onOpenPcBox}
             className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
             style={{
               backgroundColor: 'var(--bg-app)',
-              borderColor: 'var(--border-strong)',
+              borderColor: 'var(--border-default)',
               color: 'var(--text-primary)',
             }}
           >
-            <FileUp className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            {t('attachSav')}
+            <Box className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+            {t('pcBox')}{boxCount > 0 ? ` (${boxCount})` : ''}
           </button>
+
           {nuzlockeEnabled && (
             <button
               type="button"
@@ -201,86 +326,6 @@ export function LivePartyBar({
               {t('nuzlocke')}
             </button>
           )}
-          <button
-            type="button"
-            onClick={onToggleWebEmu}
-            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
-            style={
-              isWebEmuOpen
-                ? {
-                    backgroundColor: 'var(--accent-soft)',
-                    borderColor: 'var(--accent)',
-                    color: 'var(--accent-text)',
-                  }
-                : {
-                    backgroundColor: 'var(--bg-app)',
-                    borderColor: 'var(--border-default)',
-                    color: 'var(--text-primary)',
-                  }
-            }
-          >
-            <Gamepad2 className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            {t('webEmulator')}
-          </button>
-          <button
-            type="button"
-            onClick={onOpenPcBox}
-            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
-            style={{
-              backgroundColor: 'var(--bg-app)',
-              borderColor: 'var(--border-default)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <Box className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            {t('pcBox')}{boxCount > 0 ? ` (${boxCount})` : ''}
-          </button>
-          <button
-            type="button"
-            onClick={onOpenImportParty}
-            className="inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs font-semibold transition hover:opacity-85"
-            style={{
-              backgroundColor: 'var(--bg-app)',
-              borderColor: 'var(--border-default)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <ClipboardPaste className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
-            {t('showdown')}
-          </button>
-
-          {/* Seletor rápido de idioma */}
-          <div
-            className="inline-flex items-center gap-1 rounded-md border px-1.5 py-1"
-            style={{
-              backgroundColor: 'var(--bg-app)',
-              borderColor: 'var(--border-default)',
-              color: 'var(--text-secondary)',
-            }}
-            title={t('selectLanguage')}
-          >
-            <Globe className="h-3.5 w-3.5 shrink-0" style={{ color: 'var(--accent)' }} />
-            <select
-              aria-label={t('selectLanguage')}
-              value={lang}
-              onChange={(e) => setLang(e.target.value as LanguageCode)}
-              className="cursor-pointer bg-transparent text-[11px] font-bold focus:outline-none"
-              style={{ color: 'var(--text-primary)' }}
-            >
-              {SUPPORTED_LANGUAGES.map((item) => (
-                <option
-                  key={item.code}
-                  value={item.code}
-                  style={{
-                    backgroundColor: 'var(--bg-surface)',
-                    color: 'var(--text-primary)',
-                  }}
-                >
-                  {item.shortLabel}
-                </option>
-              ))}
-            </select>
-          </div>
 
           <button
             type="button"
@@ -298,12 +343,12 @@ export function LivePartyBar({
         </div>
       </div>
 
-      {/* 6 slots limpos e legíveis (3 colunas quando mGBA Web está aberto para não cortar nomes) */}
+      {/* 6 slots compactos e legíveis */}
       <div
         className={
           isWebEmuOpen
-            ? 'mt-2.5 grid grid-cols-2 gap-2 sm:grid-cols-3'
-            : 'mt-2.5 grid grid-cols-2 gap-2.5 md:grid-cols-3 lg:grid-cols-6'
+            ? 'mt-2 grid grid-cols-2 gap-1.5 sm:grid-cols-3'
+            : 'mt-2 grid grid-cols-2 gap-2 md:grid-cols-3 lg:grid-cols-6'
         }
       >
         {Array.from({ length: 6 }).map((_, idx) => {
@@ -312,7 +357,7 @@ export function LivePartyBar({
             return (
               <div
                 key={`empty-${idx}`}
-                className="flex h-[64px] items-center justify-center rounded-lg border border-dashed text-[11px]"
+                className="flex h-[52px] items-center justify-center rounded-lg border border-dashed text-[11px]"
                 style={{
                   borderColor: 'var(--border-default)',
                   color: 'var(--text-muted)',
@@ -338,7 +383,7 @@ export function LivePartyBar({
               key={mon.id}
               type="button"
               onClick={() => onSelectPlayerIndex(idx)}
-              className="flex flex-col justify-between rounded-lg border px-3 py-2 text-left transition"
+              className="flex flex-col justify-between rounded-lg border px-2.5 py-1.5 text-left transition"
               style={{
                 backgroundColor: isSelected
                   ? 'var(--accent-soft)'
@@ -355,7 +400,7 @@ export function LivePartyBar({
                 <SpriteImage
                   candidates={getPokemonSpriteCandidates(mon, true)}
                   alt={mon.species}
-                  size={38}
+                  size={32}
                   animateFallback
                 />
                 <div className="min-w-0 flex-1">
@@ -385,7 +430,7 @@ export function LivePartyBar({
                             ? t('overCapTitle', { cap: levelCap })
                             : t('levelTooltip', { level: mon.level })
                         }
-                        className="inline-flex items-center gap-0.5 font-mono text-[11px] font-semibold tabular-nums"
+                        className="inline-flex items-center gap-0.5 font-mono text-[10px] font-semibold tabular-nums"
                         style={{
                           color: overCap
                             ? 'var(--danger-text)'
@@ -399,7 +444,7 @@ export function LivePartyBar({
                   </div>
 
                   <div
-                    className="mt-0.5 truncate text-[11px]"
+                    className="truncate text-[10px]"
                     style={{ color: 'var(--text-muted)' }}
                   >
                     {mon.item || mon.ability || t('noItem')}
@@ -407,9 +452,9 @@ export function LivePartyBar({
                 </div>
               </div>
 
-              <div className="mt-2 flex items-center gap-2">
+              <div className="mt-1.5 flex items-center gap-1.5">
                 <div
-                  className="h-1.5 flex-1 overflow-hidden rounded-full"
+                  className="h-1 flex-1 overflow-hidden rounded-full"
                   style={{ backgroundColor: 'var(--border-subtle)' }}
                 >
                   <div

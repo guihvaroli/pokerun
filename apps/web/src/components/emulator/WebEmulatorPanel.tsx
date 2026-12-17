@@ -9,6 +9,7 @@ import {
   Keyboard,
   Maximize2,
   Minimize2,
+  MoreHorizontal,
   Pause,
   Play,
   RefreshCw,
@@ -19,7 +20,13 @@ import {
   VolumeX,
   X,
 } from 'lucide-react';
-import { parseRadRed41PartyEntry, type PokemonInstance } from '@pokerun/shared';
+import {
+  decodeGen3Text,
+  FIRERED_METLOC_IN_GAME_TRADE,
+  parseRadRed41PartyEntry,
+  parseRadRed41RawPartyBytes,
+  type PokemonInstance,
+} from '@pokerun/shared';
 import { resolveFireRedMapLocation } from '../../data/kantoRoutes';
 import { detectRomHeaderTitle } from '../../data/romProfiles';
 import { useGamepadBridge } from '../../hooks/useGamepadBridge';
@@ -35,7 +42,23 @@ const RR41_ADDR_ENEMY_BASE = 0x0202402c;
 const RR41_ADDR_PARTY_BASE = 0x02024284;
 const RR41_ADDR_BATTLE_TYPE_FLAGS = 0x02022b4c;
 const RR41_ADDR_SAVE_BLOCK1_PTR = 0x03005008;
+const RR41_ADDR_SAVE_BLOCK2_PTR = 0x0300500c;
+const RR41_ADDR_MAIN_IN_BATTLE = 0x03003529;
 const RR41_PARTY_MON_SIZE = 100;
+
+// Flags oficiais gBattleTypeFlags (FireRed 1.0 BPRE / CFRU)
+const BATTLE_TYPE_LINK = 0x00000002;
+const BATTLE_TYPE_TRAINER = 0x00000008;
+const BATTLE_TYPE_BATTLE_TOWER = 0x00000100;
+const BATTLE_TYPE_OLD_MAN_TUTORIAL = 0x00000200;
+const BATTLE_TYPE_POKEDUDE = 0x00010000;
+const BATTLE_TYPE_TRAINER_TOWER = 0x00080000;
+const NON_NUZLOCKE_BATTLE_FLAGS =
+  BATTLE_TYPE_LINK |
+  BATTLE_TYPE_BATTLE_TOWER |
+  BATTLE_TYPE_OLD_MAN_TUTORIAL |
+  BATTLE_TYPE_POKEDUDE |
+  BATTLE_TYPE_TRAINER_TOWER;
 
 const SAVESTATE_SLOTS_STORAGE_KEY = 'rr41_savestate_slots_v1';
 const KEYBINDS_STORAGE_KEY = 'rr41_keybinds_v1';
@@ -116,6 +139,99 @@ export interface LiveRamTelemetry {
   currentRoute: string | null;
   wildMon: PokemonInstance | null;
   isInWildBattle: boolean;
+  /** True quando gMain.inBattle (0x03003529 bit 1) indica combate ativo. */
+  isInBattle: boolean;
+  /** True quando está em batalha contra treinador (BATTLE_TYPE_TRAINER = 0x08). */
+  isTrainerBattle: boolean;
+  /** True em batalhas especiais/temporárias (Frontier/Battle Tower, Link, Old Man, PokeDude, Trainer Tower). */
+  isNonNuzlockeBattle: boolean;
+  /** Bitmask cru de gBattleTypeFlags (0x02022B4C). */
+  battleFlags: number;
+  /** Trainer ID (TID + SID, uint32) lido de gSaveBlock2Ptr + 0x0A. */
+  playerTrainerId: number | null;
+  /** Nome do jogador lido de gSaveBlock2Ptr + 0x00. */
+  playerName: string | null;
+}
+
+function readUint32LE(bytes: Uint8Array | null | undefined, offset = 0): number | null {
+  if (!bytes || bytes.length < offset + 4) return null;
+  return (
+    (bytes[offset] |
+      (bytes[offset + 1] << 8) |
+      (bytes[offset + 2] << 16) |
+      (bytes[offset + 3] << 24)) >>>
+    0
+  );
+}
+
+function readLiveTelemetryFromEmu(emu: mGBAEmulator): LiveRamTelemetry {
+  let currentRoute: string | null = null;
+  const sb1Ptr = readUint32LE(emu.readRamRange(RR41_ADDR_SAVE_BLOCK1_PTR, 4));
+  if (sb1Ptr !== null && sb1Ptr >= 0x02000000 && sb1Ptr < 0x02040000) {
+    const mapGroup = emu.readBus8(sb1Ptr + 4);
+    const mapNum = emu.readBus8(sb1Ptr + 5);
+    if (mapGroup >= 0 && mapNum >= 0) {
+      currentRoute = resolveFireRedMapLocation(mapGroup, mapNum);
+    }
+  }
+
+  let playerTrainerId: number | null = null;
+  let playerName: string | null = null;
+  const sb2Ptr = readUint32LE(emu.readRamRange(RR41_ADDR_SAVE_BLOCK2_PTR, 4));
+  if (sb2Ptr !== null && sb2Ptr >= 0x02000000 && sb2Ptr < 0x02040000) {
+    const sb2Header = emu.readRamRange(sb2Ptr, 14);
+    if (sb2Header && sb2Header.length >= 14) {
+      const name = decodeGen3Text(sb2Header, 0, 8);
+      if (name) playerName = name;
+      const tid = readUint32LE(sb2Header, 0x0a);
+      if (tid !== null && tid > 0) playerTrainerId = tid;
+    }
+  }
+
+  const inBattleByte = emu.readBus8(RR41_ADDR_MAIN_IN_BATTLE);
+  const isInBattle = (inBattleByte & 0x02) !== 0;
+
+  const battleFlags = readUint32LE(emu.readRamRange(RR41_ADDR_BATTLE_TYPE_FLAGS, 4)) ?? 0;
+  const isTrainerBattle = isInBattle && (battleFlags & BATTLE_TYPE_TRAINER) !== 0;
+  const isNonNuzlockeBattle = isInBattle && (battleFlags & NON_NUZLOCKE_BATTLE_FLAGS) !== 0;
+
+  const enemyCount = emu.readBus8(RR41_ADDR_ENEMY_COUNT);
+  let wildMon: PokemonInstance | null = null;
+  if (isInBattle && !isTrainerBattle && !isNonNuzlockeBattle && enemyCount === 1) {
+    const enemyRaw = emu.readRamRange(RR41_ADDR_ENEMY_BASE, RR41_PARTY_MON_SIZE);
+    wildMon = enemyRaw ? parseRadRed41PartyEntry(enemyRaw, 0, 0, 'wild') : null;
+  }
+
+  return {
+    currentRoute,
+    wildMon,
+    isInWildBattle: Boolean(wildMon && isInBattle && !isTrainerBattle && !isNonNuzlockeBattle),
+    isInBattle,
+    isTrainerBattle,
+    isNonNuzlockeBattle,
+    battleFlags,
+    playerTrainerId,
+    playerName,
+  };
+}
+
+function isTemporaryPresetRamParty(
+  rawBytes: Uint8Array,
+  partyCount: number,
+  telemetry: LiveRamTelemetry,
+): boolean {
+  if (telemetry.isNonNuzlockeBattle) return true;
+  if (telemetry.playerTrainerId === null || telemetry.playerTrainerId === 0) return false;
+  const parsed = parseRadRed41RawPartyBytes(rawBytes, partyCount, 'mgba-web');
+  if (parsed.length === 0) return false;
+  // Se nenhum Pokémon da party pertence ao Trainer ID do jogador (nem é troca NPC in-game),
+  // trata-se de um time temporário/pré-settado (ex: puzzle battle / rental / tutorial).
+  const hasOwnedMon = parsed.some(
+    (m) =>
+      m.otId === telemetry.playerTrainerId ||
+      m.metLocation === FIRERED_METLOC_IN_GAME_TRADE,
+  );
+  return !hasOwnedMon;
 }
 
 interface WebEmulatorPanelProps {
@@ -129,8 +245,10 @@ interface WebEmulatorPanelProps {
     rawBytes: Uint8Array,
     partyCount?: number,
     label?: string,
+    options?: { skipPersist?: boolean },
   ) => { ok: boolean; count: number; error?: string };
   onLiveTelemetry?: (telemetry: LiveRamTelemetry) => void;
+  onEmulatorStateLoaded?: () => void;
 }
 
 export function WebEmulatorPanel({
@@ -139,6 +257,7 @@ export function WebEmulatorPanel({
   onSyncSaveBytes,
   onSyncRawRam,
   onLiveTelemetry,
+  onEmulatorStateLoaded,
 }: WebEmulatorPanelProps) {
   const { lang, t } = useI18n();
   const tRef = useRef(t);
@@ -163,9 +282,23 @@ export function WebEmulatorPanel({
     () => typeof window !== 'undefined' && window.innerWidth < 768,
   );
   const [showKeybinds, setShowKeybinds] = useState(false);
+  const [showMoreMenu, setShowMoreMenu] = useState(false);
+  const moreMenuRef = useRef<HTMLDivElement | null>(null);
   const [keybinds, setKeybinds] = useState<Record<GbaButton, string>>(() => loadKeybinds());
+
+  useEffect(() => {
+    if (!showMoreMenu) return;
+    const onPointerDown = (e: PointerEvent) => {
+      if (moreMenuRef.current && !moreMenuRef.current.contains(e.target as Node)) {
+        setShowMoreMenu(false);
+      }
+    };
+    window.addEventListener('pointerdown', onPointerDown);
+    return () => window.removeEventListener('pointerdown', onPointerDown);
+  }, [showMoreMenu]);
   const [capturingButton, setCapturingButton] = useState<GbaButton | null>(null);
   const lastRamSnapshotRef = useRef<string | null>(null);
+  const lastTelemetrySnapshotRef = useRef<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string>(
     t('loadRomHint'),
   );
@@ -276,7 +409,7 @@ export function WebEmulatorPanel({
     return () => window.removeEventListener('pointerdown', onPointerDown, true);
   }, [isOpen]);
 
-  // Polling ao vivo da RAM (gPlayerParty em 0x02024284) a cada 500ms usando o fork custom do mGBA-WASM
+  // Polling ao vivo da RAM (gPlayerParty em 0x02024284 + telemetria de batalha/mapa/OT) a cada 500ms
   useEffect(() => {
     if (!isOpen || !romLoaded) return;
 
@@ -284,6 +417,27 @@ export function WebEmulatorPanel({
       const emu = emuRef.current;
       if (!emu || typeof emu.readBus8 !== 'function' || typeof emu.readRamRange !== 'function') {
         return;
+      }
+
+      // Sempre atualiza a telemetria leve (mapa, inBattle, gBattleTypeFlags, playerTrainerId, wildMon)
+      // mesmo quando os bytes da party não mudaram, evitando estado obsoleto ao entrar/sair de batalha.
+      const telemetry = readLiveTelemetryFromEmu(emu);
+      if (onLiveTelemetry) {
+        const tSnap = [
+          telemetry.currentRoute ?? '',
+          telemetry.isInBattle ? '1' : '0',
+          telemetry.isTrainerBattle ? '1' : '0',
+          telemetry.isNonNuzlockeBattle ? '1' : '0',
+          telemetry.battleFlags,
+          telemetry.playerTrainerId ?? '',
+          telemetry.playerName ?? '',
+          telemetry.wildMon ? `${telemetry.wildMon.species}:${telemetry.wildMon.level}:${telemetry.wildMon.personalId ?? ''}` : '',
+        ].join('|');
+
+        if (tSnap !== lastTelemetrySnapshotRef.current) {
+          lastTelemetrySnapshotRef.current = tSnap;
+          onLiveTelemetry(telemetry);
+        }
       }
 
       const partyCount = emu.readBus8(RR41_ADDR_PARTY_COUNT);
@@ -299,54 +453,10 @@ export function WebEmulatorPanel({
       }
       if (snap === lastRamSnapshotRef.current) return;
 
-      const res = onSyncRawRam(raw, partyCount, 'mGBA Web RAM');
+      const skipPersist = isTemporaryPresetRamParty(raw, partyCount, telemetry);
+      const res = onSyncRawRam(raw, partyCount, 'mGBA Web RAM', { skipPersist });
       if (res.ok) {
         lastRamSnapshotRef.current = snap;
-      }
-
-      // Lê mapa atual (gSaveBlock1Ptr -> mapGroup/mapNum) + batalha selvagem (gBattleTypeFlags + gEnemyParty[0])
-      if (onLiveTelemetry) {
-        let currentRoute: string | null = null;
-        const ptrBytes = emu.readRamRange(RR41_ADDR_SAVE_BLOCK1_PTR, 4);
-        if (ptrBytes && ptrBytes.length === 4) {
-          const sb1Ptr =
-            (ptrBytes[0] |
-              (ptrBytes[1] << 8) |
-              (ptrBytes[2] << 16) |
-              (ptrBytes[3] << 24)) >>>
-            0;
-          if (sb1Ptr >= 0x02000000 && sb1Ptr < 0x02040000) {
-            const mapGroup = emu.readBus8(sb1Ptr + 4);
-            const mapNum = emu.readBus8(sb1Ptr + 5);
-            if (mapGroup >= 0 && mapNum >= 0) {
-              currentRoute = resolveFireRedMapLocation(mapGroup, mapNum);
-            }
-          }
-        }
-
-        const flagBytes = emu.readRamRange(RR41_ADDR_BATTLE_TYPE_FLAGS, 4);
-        const battleFlags =
-          flagBytes && flagBytes.length === 4
-            ? ((flagBytes[0] |
-                (flagBytes[1] << 8) |
-                (flagBytes[2] << 16) |
-                (flagBytes[3] << 24)) >>>
-                0)
-            : 0;
-        const isTrainerBattle = (battleFlags & 0x08) !== 0;
-
-        const enemyCount = emu.readBus8(RR41_ADDR_ENEMY_COUNT);
-        let wildMon: PokemonInstance | null = null;
-        if (!isTrainerBattle && enemyCount === 1) {
-          const enemyRaw = emu.readRamRange(RR41_ADDR_ENEMY_BASE, RR41_PARTY_MON_SIZE);
-          wildMon = enemyRaw ? parseRadRed41PartyEntry(enemyRaw, 0, 0, 'wild') : null;
-        }
-
-        onLiveTelemetry({
-          currentRoute,
-          wildMon,
-          isInWildBattle: Boolean(wildMon && !isTrainerBattle),
-        });
       }
     }, 500);
 
@@ -419,6 +529,11 @@ export function WebEmulatorPanel({
         }
       } else {
         const ok = emu.loadState(slot);
+        if (ok) {
+          lastRamSnapshotRef.current = null;
+          lastTelemetrySnapshotRef.current = null;
+          onEmulatorStateLoaded?.();
+        }
         setStatusMsg(
           ok
             ? tRef.current('emuSaveStateLoaded', { slot })
@@ -429,7 +544,7 @@ export function WebEmulatorPanel({
 
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [isOpen, romLoaded, inputFocused, capturingButton]);
+  }, [isOpen, romLoaded, inputFocused, capturingButton, onEmulatorStateLoaded]);
 
   if (!isOpen) return null;
 
@@ -497,6 +612,11 @@ export function WebEmulatorPanel({
     const emu = emuRef.current;
     if (!emu || !romLoaded) return;
     const ok = emu.loadState(slot);
+    if (ok) {
+      lastRamSnapshotRef.current = null;
+      lastTelemetrySnapshotRef.current = null;
+      onEmulatorStateLoaded?.();
+    }
     setStatusMsg(
       ok
         ? t('emuSaveStateLoaded', { slot })
@@ -591,6 +711,9 @@ export function WebEmulatorPanel({
       // ignore
     }
     emu.quickReload();
+    lastRamSnapshotRef.current = null;
+    lastTelemetrySnapshotRef.current = null;
+    onEmulatorStateLoaded?.();
     setPaused(false);
     setStatusMsg(t('emuGameReset', { rom: romLoaded }));
   };
@@ -629,11 +752,14 @@ export function WebEmulatorPanel({
 
     // Tenta ler direto da RAM ao vivo primeiro (sem precisar salvar o jogo!)
     if (typeof emu.readBus8 === 'function' && typeof emu.readRamRange === 'function') {
+      const telemetry = readLiveTelemetryFromEmu(emu);
+      onLiveTelemetry?.(telemetry);
       const partyCount = emu.readBus8(RR41_ADDR_PARTY_COUNT);
       if (partyCount >= 1 && partyCount <= 6) {
         const raw = emu.readRamRange(RR41_ADDR_PARTY_BASE, partyCount * RR41_PARTY_MON_SIZE);
         if (raw && raw.length >= partyCount * RR41_PARTY_MON_SIZE) {
-          const res = onSyncRawRam(raw, partyCount, 'Web Emulator RAM');
+          const skipPersist = isTemporaryPresetRamParty(raw, partyCount, telemetry);
+          const res = onSyncRawRam(raw, partyCount, 'Web Emulator RAM', { skipPersist });
           if (res.ok) {
             setStatusMsg(t('emuRamSynced', { count: res.count }));
             return;
@@ -870,21 +996,6 @@ export function WebEmulatorPanel({
           <button
             type="button"
             disabled={!romLoaded}
-            onClick={handleSoftReset}
-            title={t('emuSoftResetTitle')}
-            className="rounded border p-1 transition hover:opacity-80 disabled:opacity-40"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-default)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <RotateCcw className="h-3.5 w-3.5" />
-          </button>
-
-          <button
-            type="button"
-            disabled={!romLoaded}
             onClick={handleCycleSpeed}
             title={t('emuSpeedTitle')}
             className="inline-flex items-center gap-0.5 rounded border px-1.5 py-1 font-mono text-[10px] font-bold transition hover:opacity-80 disabled:opacity-40"
@@ -913,66 +1024,115 @@ export function WebEmulatorPanel({
             {muted ? <VolumeX className="h-3.5 w-3.5" /> : <Volume2 className="h-3.5 w-3.5" />}
           </button>
 
-          <button
-            type="button"
-            disabled={!romLoaded}
-            onClick={handleManualSync}
-            title={t('emuSyncNowTitle')}
-            className="rounded border p-1 transition hover:opacity-80 disabled:opacity-40"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-default)',
-              color: 'var(--accent)',
-            }}
-          >
-            <RefreshCw className="h-3.5 w-3.5" />
-          </button>
+          {/* Menu secundário (⋯): Sync manual, Download .sav, Soft Reset, Touch, Teclas */}
+          <div ref={moreMenuRef} className="relative">
+            <button
+              type="button"
+              onClick={() => setShowMoreMenu((v) => !v)}
+              title="Mais opções"
+              className="rounded border p-1 transition hover:opacity-80"
+              style={{
+                backgroundColor:
+                  showMoreMenu || showKeybinds || showTouch
+                    ? 'var(--accent-soft)'
+                    : 'var(--bg-surface)',
+                borderColor:
+                  showMoreMenu || showKeybinds || showTouch
+                    ? 'var(--accent)'
+                    : 'var(--border-default)',
+                color:
+                  showMoreMenu || showKeybinds || showTouch
+                    ? 'var(--accent-text)'
+                    : 'var(--text-primary)',
+              }}
+            >
+              <MoreHorizontal className="h-3.5 w-3.5" />
+            </button>
 
-          <button
-            type="button"
-            disabled={!romLoaded}
-            onClick={() => void handleDownloadSave()}
-            title={t('emuDownloadSavTitle')}
-            className="rounded border p-1 transition hover:opacity-80 disabled:opacity-40"
-            style={{
-              backgroundColor: 'var(--bg-surface)',
-              borderColor: 'var(--border-default)',
-              color: 'var(--text-primary)',
-            }}
-          >
-            <Download className="h-3.5 w-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => setShowTouch((v) => !v)}
-            title={t('emuTouchToggleTitle')}
-            className="rounded border p-1 transition hover:opacity-80"
-            style={{
-              backgroundColor: showTouch ? 'var(--accent-soft)' : 'var(--bg-surface)',
-              borderColor: showTouch ? 'var(--accent)' : 'var(--border-default)',
-              color: showTouch ? 'var(--accent-text)' : 'var(--text-primary)',
-            }}
-          >
-            <Smartphone className="h-3.5 w-3.5" />
-          </button>
-
-          <button
-            type="button"
-            onClick={() => {
-              setShowKeybinds((v) => !v);
-              setCapturingButton(null);
-            }}
-            title={t('emuRemapKeysTitle')}
-            className="rounded border p-1 transition hover:opacity-80"
-            style={{
-              backgroundColor: showKeybinds ? 'var(--accent-soft)' : 'var(--bg-surface)',
-              borderColor: showKeybinds ? 'var(--accent)' : 'var(--border-default)',
-              color: showKeybinds ? 'var(--accent-text)' : 'var(--text-primary)',
-            }}
-          >
-            <Keyboard className="h-3.5 w-3.5" />
-          </button>
+            {showMoreMenu && (
+              <div
+                className="absolute right-0 bottom-full z-40 mb-1.5 w-48 overflow-hidden rounded-lg border py-1 shadow-lg"
+                style={{
+                  backgroundColor: 'var(--bg-surface)',
+                  borderColor: 'var(--border-strong)',
+                }}
+              >
+                <button
+                  type="button"
+                  disabled={!romLoaded}
+                  onClick={() => {
+                    setShowMoreMenu(false);
+                    handleManualSync();
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs font-medium transition hover:opacity-80 disabled:opacity-40"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  <RefreshCw className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                  {t('emuSyncNowTitle')}
+                </button>
+                <button
+                  type="button"
+                  disabled={!romLoaded}
+                  onClick={() => {
+                    setShowMoreMenu(false);
+                    void handleDownloadSave();
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs font-medium transition hover:opacity-80 disabled:opacity-40"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  <Download className="h-3.5 w-3.5" style={{ color: 'var(--accent)' }} />
+                  {t('emuDownloadSavTitle')}
+                </button>
+                <button
+                  type="button"
+                  disabled={!romLoaded}
+                  onClick={() => {
+                    setShowMoreMenu(false);
+                    handleSoftReset();
+                  }}
+                  className="flex w-full items-center gap-2 px-3 py-1.5 text-left text-xs font-medium transition hover:opacity-80 disabled:opacity-40"
+                  style={{ color: 'var(--text-primary)' }}
+                >
+                  <RotateCcw className="h-3.5 w-3.5" style={{ color: 'var(--text-secondary)' }} />
+                  {t('emuSoftResetTitle')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMoreMenu(false);
+                    setShowTouch((v) => !v);
+                  }}
+                  className="flex w-full items-center justify-between gap-2 border-t px-3 py-1.5 text-left text-xs font-medium transition hover:opacity-80"
+                  style={{
+                    borderColor: 'var(--border-subtle)',
+                    color: showTouch ? 'var(--accent-text)' : 'var(--text-primary)',
+                  }}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Smartphone className="h-3.5 w-3.5" />
+                    {t('emuTouchToggleTitle')}
+                  </span>
+                  {showTouch && <span className="text-[10px] font-bold">ON</span>}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setShowMoreMenu(false);
+                    setShowKeybinds((v) => !v);
+                    setCapturingButton(null);
+                  }}
+                  className="flex w-full items-center justify-between gap-2 px-3 py-1.5 text-left text-xs font-medium transition hover:opacity-80"
+                  style={{ color: showKeybinds ? 'var(--accent-text)' : 'var(--text-primary)' }}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Keyboard className="h-3.5 w-3.5" />
+                    {t('emuRemapKeysTitle')}
+                  </span>
+                  {showKeybinds && <span className="text-[10px] font-bold">ON</span>}
+                </button>
+              </div>
+            )}
+          </div>
         </div>
       </div>
 

@@ -5,30 +5,60 @@ import {
   parseRadRed41SaveBytes,
   RR41_PARTY_DATA_OFFSET,
   RR41_PARTY_SECTOR_ID,
+  RR41_SAVEBLOCK2_PLAYER_NAME_OFFSET,
+  RR41_SAVEBLOCK2_SECTOR_ID,
+  RR41_SAVEBLOCK2_TRAINER_ID_OFFSET,
   SECTOR_SIZE_BYTES,
   SLOT_SIZE_BYTES,
 } from '../radRed41BinaryParser.js';
+
+function writeGen3Text(buf: Uint8Array, offset: number, text: string, maxLen: number) {
+  for (let i = 0; i < maxLen; i++) {
+    if (i >= text.length) {
+      buf[offset + i] = 0xff;
+      break;
+    }
+    const ch = text.charCodeAt(i);
+    if (ch >= 65 && ch <= 90) {
+      buf[offset + i] = 0xbb + (ch - 65);
+    } else if (ch >= 97 && ch <= 122) {
+      buf[offset + i] = 0xd5 + (ch - 97);
+    } else {
+      buf[offset + i] = 0x00;
+    }
+  }
+}
 
 function writePartyMon(
   buf: Uint8Array,
   offset: number,
   opts: {
     personalId: number;
+    otId?: number;
+    otName?: string;
     speciesId: number;
     itemId?: number;
     moves?: number[];
     level: number;
     currentHp: number;
     maxHp: number;
+    metLocation?: number;
   },
 ) {
   const view = new DataView(buf.buffer, buf.byteOffset + offset, 100);
   view.setUint32(0, opts.personalId, true);
+  view.setUint32(4, opts.otId ?? 0, true);
+  if (opts.otName) {
+    writeGen3Text(buf, offset + 20, opts.otName, 7);
+  }
   view.setUint16(32, opts.speciesId, true);
   view.setUint16(34, opts.itemId ?? 0, true);
   (opts.moves ?? [1]).forEach((mv, idx) => {
     view.setUint16(44 + idx * 2, mv, true);
   });
+  if (opts.metLocation !== undefined) {
+    view.setUint8(69, opts.metLocation);
+  }
   // 31 IVs em todos os stats, isEgg=0, hiddenBit=0
   const all31 = 31 | (31 << 5) | (31 << 10) | (31 << 15) | (31 << 20) | (31 << 25);
   view.setUint32(72, all31, true);
@@ -95,5 +125,43 @@ describe('radRed41BinaryParser', () => {
     expect(res.party[0].nature).toBe('Adamant');
     expect(res.party[0].currentHp).toBe(35);
     expect(res.party[0].maxHp).toBe(40);
+  });
+
+  it('extracts personalId, otId, otName and SaveBlock2 player identity from Section 0', () => {
+    const sav = new Uint8Array(GBA_SAVE_SIZE_BYTES);
+    const trainerId = 0x12345678;
+
+    // Section 0 (SaveBlock2) no Slot A
+    writeSectionFooter(sav, 0, RR41_SAVEBLOCK2_SECTOR_ID, 7);
+    writeGen3Text(sav, RR41_SAVEBLOCK2_PLAYER_NAME_OFFSET, 'Red', 8);
+    new DataView(sav.buffer, 0, SECTOR_SIZE_BYTES).setUint32(
+      RR41_SAVEBLOCK2_TRAINER_ID_OFFSET,
+      trainerId,
+      true,
+    );
+
+    // Section 1 (Party) no Slot A (sector 1)
+    const sec1Offset = SECTOR_SIZE_BYTES;
+    writeSectionFooter(sav, sec1Offset, RR41_PARTY_SECTOR_ID, 7);
+    writePartyMon(sav, sec1Offset + RR41_PARTY_DATA_OFFSET, {
+      personalId: 0xdeadbeef,
+      otId: trainerId,
+      otName: 'Red',
+      speciesId: 4,
+      level: 12,
+      currentHp: 32,
+      maxHp: 32,
+      metLocation: 157,
+    });
+
+    const res = parseRadRed41SaveBytes(sav);
+    expect(res.ok).toBe(true);
+    expect(res.playerTrainerId).toBe(trainerId);
+    expect(res.playerName).toBe('Red');
+    expect(res.party).toHaveLength(1);
+    expect(res.party[0].personalId).toBe(0xdeadbeef);
+    expect(res.party[0].otId).toBe(trainerId);
+    expect(res.party[0].otName).toBe('Red');
+    expect(res.party[0].metLocation).toBe(157);
   });
 });

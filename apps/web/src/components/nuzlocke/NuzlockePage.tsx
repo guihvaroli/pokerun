@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   CheckCircle2,
   Compass,
@@ -76,7 +76,18 @@ export function NuzlockePage({
     () => KANTO_ROUTES.find((r) => !encounters[r]) ?? KANTO_ROUTES[0],
     [encounters],
   );
-  const [selectedLiveRoute, setSelectedLiveRoute] = useState<string>(nextEmptyRoute);
+  const [selectedLiveRoute, setSelectedLiveRoute] = useState<string>(
+    () => (currentRoute && KANTO_ROUTES.includes(currentRoute) ? currentRoute : nextEmptyRoute),
+  );
+
+  // Sincroniza automaticamente a rota selecionada no banner ao vivo quando a rota da RAM ou a próxima rota livre muda
+  useEffect(() => {
+    if (currentRoute && KANTO_ROUTES.includes(currentRoute)) {
+      setSelectedLiveRoute(currentRoute);
+    } else if (encounters[selectedLiveRoute]) {
+      setSelectedLiveRoute(nextEmptyRoute);
+    }
+  }, [currentRoute, nextEmptyRoute, encounters, selectedLiveRoute]);
 
   const stats = useMemo(() => {
     const all = Object.values(encounters);

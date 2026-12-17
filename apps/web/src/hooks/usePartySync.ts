@@ -44,10 +44,16 @@ function loadInitialBox(): PokemonInstance[] {
   return [];
 }
 
+export interface PlayerIdentity {
+  trainerId: number | null;
+  playerName: string | null;
+}
+
 export interface PartySyncState {
   party: PokemonInstance[];
   pcBox: PokemonInstance[];
   source: SyncSource;
+  savePlayerIdentity: PlayerIdentity;
   lastSyncAt: string | null;
   lastNote: string | null;
   applyShowdownParty: (
@@ -65,6 +71,7 @@ export interface PartySyncState {
     rawBytes: Uint8Array,
     partyCount?: number,
     label?: string,
+    options?: { skipPersist?: boolean },
   ) => { ok: boolean; count: number; error?: string };
   clearParty: () => void;
   importShowdownToBox: (
@@ -77,10 +84,14 @@ export interface PartySyncState {
   clearBox: () => void;
 }
 
-export function usePartySync(): PartySyncState {
+export function usePartySync(minimalGrindingMode = true): PartySyncState {
   const [party, setParty] = useState<PokemonInstance[]>(() => loadInitialParty());
   const [pcBox, setPcBox] = useState<PokemonInstance[]>(() => loadInitialBox());
   const [source, setSource] = useState<SyncSource>('manual');
+  const [savePlayerIdentity, setSavePlayerIdentity] = useState<PlayerIdentity>({
+    trainerId: null,
+    playerName: null,
+  });
   const [lastSyncAt, setLastSyncAt] = useState<string | null>(null);
   const [lastNote, setLastNote] = useState<string | null>(
     'Abra o mGBA Web, anexe um .sav ou importe via Showdown',
@@ -107,7 +118,7 @@ export function usePartySync(): PartySyncState {
       const parsed = parseShowdownTeam(showdownText, {
         defaultLevel,
         idPrefix: 'manual',
-        minimalGrindingMode: true,
+        minimalGrindingMode,
       });
 
       if (parsed.length === 0) {
@@ -126,11 +137,16 @@ export function usePartySync(): PartySyncState {
 
       return { ok: true, count: parsed.length };
     },
-    [persistParty],
+    [persistParty, minimalGrindingMode],
   );
 
   const applyRawRamParty = useCallback(
-    (rawBytes: Uint8Array, partyCount?: number, label = 'mGBA Web RAM') => {
+    (
+      rawBytes: Uint8Array,
+      partyCount?: number,
+      label = 'mGBA Web RAM',
+      options?: { skipPersist?: boolean },
+    ) => {
       const parsed = parseRadRed41RawPartyBytes(rawBytes, partyCount, 'mgba-web');
       if (parsed.length === 0) {
         return {
@@ -144,11 +160,13 @@ export function usePartySync(): PartySyncState {
       setSource('mgba-lua');
       setLastSyncAt(new Date().toISOString());
       setLastNote(`${label} (${parsed.length} Pokémon ao vivo)`);
-      persistParty(parsed);
+      if (!options?.skipPersist) {
+        persistParty(parsed);
+      }
 
       return { ok: true, count: parsed.length };
     },
-    [persistParty],
+    [persistParty, minimalGrindingMode],
   );
 
   const applySavBytes = useCallback(
@@ -164,6 +182,12 @@ export function usePartySync(): PartySyncState {
 
       setParty(parsed.party);
       setSource('sav-watcher');
+      if (parsed.playerTrainerId !== undefined || parsed.playerName !== undefined) {
+        setSavePlayerIdentity({
+          trainerId: parsed.playerTrainerId ?? null,
+          playerName: parsed.playerName ?? null,
+        });
+      }
       setLastSyncAt(new Date().toISOString());
       setLastNote(
         `${label} (Slot ${parsed.activeSlot}, ${parsed.party.length} Party${
@@ -214,7 +238,7 @@ export function usePartySync(): PartySyncState {
       const parsed = parseShowdownTeam(showdownText, {
         defaultLevel,
         idPrefix: `box-${Date.now()}`,
-        minimalGrindingMode: true,
+        minimalGrindingMode,
         maxCount: 120,
       });
 
@@ -234,7 +258,7 @@ export function usePartySync(): PartySyncState {
 
       return { ok: true, count: parsed.length };
     },
-    [persistBox],
+    [persistBox, minimalGrindingMode],
   );
 
   const savePartyToBox = useCallback(() => {
@@ -315,6 +339,7 @@ export function usePartySync(): PartySyncState {
     party,
     pcBox,
     source,
+    savePlayerIdentity,
     lastSyncAt,
     lastNote,
     applyShowdownParty,

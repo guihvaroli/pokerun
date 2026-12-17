@@ -12,10 +12,15 @@ export const SLOT_SIZE_BYTES = SECTOR_SIZE_BYTES * SECTORS_PER_SLOT;
 export const FIRERED_SECTOR_SIGNATURE = 0x08012025;
 
 // Offsets verificados do Pokémon Radical Red 4.1 (CFRU)
+export const RR41_SAVEBLOCK2_SECTOR_ID = 0x00;
+export const RR41_SAVEBLOCK2_PLAYER_NAME_OFFSET = 0x0000;
+export const RR41_SAVEBLOCK2_TRAINER_ID_OFFSET = 0x000a;
 export const RR41_PARTY_SECTOR_ID = 0x01;
 export const RR41_PARTY_DATA_OFFSET = 0x0038;
 export const RR41_PARTY_MON_STRUCT_SIZE = 100;
 export const RR41_MAX_PARTY_SIZE = 6;
+/** MAPSEC especial de trocas com NPC in-game (METLOC_IN_GAME_TRADE = 0xFE). */
+export const FIRERED_METLOC_IN_GAME_TRADE = 254;
 
 const NATURES = [
   'Hardy',
@@ -156,14 +161,18 @@ const SPECIES_CALC_ALIASES: Record<string, string> = {
   'Morpeko-Full-Belly': 'Morpeko',
 };
 
-function decodeGen3Nickname(bytes: Uint8Array, offset: number, length = 10): string {
+export function decodeGen3Text(bytes: Uint8Array, offset: number, length = 10): string {
   let out = '';
-  for (let i = 0; i < length; i++) {
+  for (let i = 0; i < length && offset + i < bytes.length; i++) {
     const b = bytes[offset + i];
     if (b === 0xff) break;
     out += GEN3_CHAR_MAP[b] ?? '';
   }
   return out.trim();
+}
+
+function decodeGen3Nickname(bytes: Uint8Array, offset: number, length = 10): string {
+  return decodeGen3Text(bytes, offset, length);
 }
 
 function decodeGen3Status(statusWord: number): StatusCondition {
@@ -225,6 +234,7 @@ export function parseRadRed41PartyEntry(
 
   const view = new DataView(bytes.buffer, bytes.byteOffset + entryOffset, RR41_PARTY_MON_STRUCT_SIZE);
   const personalId = view.getUint32(0, true);
+  const otId = view.getUint32(4, true);
   const speciesId = view.getUint16(32, true);
   const level = view.getUint8(84);
 
@@ -244,6 +254,8 @@ export function parseRadRed41PartyEntry(
     rawNickname && rawNickname.toLowerCase() !== species.toLowerCase()
       ? rawNickname
       : undefined;
+  const rawOtName = decodeGen3Text(bytes, entryOffset + 20, 7);
+  const otName = rawOtName || undefined;
 
   const moves: string[] = [];
   for (let m = 0; m < 4; m++) {
@@ -312,6 +324,9 @@ export function parseRadRed41PartyEntry(
     maxHp,
     status: decodeGen3Status(statusWord),
     boosts: createDefaultBoosts(),
+    personalId,
+    otId,
+    otName,
     metLocation: metLocation > 0 ? metLocation : undefined,
     rrFlags: {
       minimalGrindingMode: !hasEvs,
@@ -366,6 +381,8 @@ export interface RadRed41SavParseResult {
   ok: boolean;
   party: PokemonInstance[];
   pcBox?: PokemonInstance[];
+  playerTrainerId?: number;
+  playerName?: string;
   activeSlot?: 'A' | 'B';
   saveIndex?: number;
   errorCode?: 'INVALID_FILE_SIZE' | 'NO_VALID_SAVE_SLOT' | 'EMPTY_PARTY';
@@ -388,6 +405,7 @@ export function parseRadRed41BoxMon(
 
   const view = new DataView(bytes.buffer, bytes.byteOffset + offset, RR41_COMPRESSED_BOX_MON_SIZE);
   const personalId = view.getUint32(0, true);
+  const otId = view.getUint32(4, true);
   const speciesId = view.getUint16(0x1c, true);
   if (personalId === 0 || speciesId === 0) return null;
 
@@ -407,6 +425,8 @@ export function parseRadRed41BoxMon(
     rawNickname && rawNickname.toLowerCase() !== species.toLowerCase()
       ? rawNickname
       : undefined;
+  const rawOtName = decodeGen3Text(bytes, offset + 0x14, 7);
+  const otName = rawOtName || undefined;
 
   // 4 moves empacotados em 10 bits cada a partir de 0x27 (5 bytes = 40 bits)
   const b0 = bytes[offset + 0x27];
@@ -471,6 +491,9 @@ export function parseRadRed41BoxMon(
     maxHp: estMaxHp,
     status: null,
     boosts: createDefaultBoosts(),
+    personalId,
+    otId,
+    otName,
     rrFlags: {
       minimalGrindingMode: !hasEvs,
       isMega: species.includes('-Mega') || undefined,
@@ -591,11 +614,31 @@ export function parseRadRed41SaveBytes(bytes: Uint8Array): RadRed41SavParseResul
   const avgLevel = party.length > 0 ? party[0].level : 50;
   const pcBox = parsePcBoxesFromSlot(bytes, activeBlock, avgLevel);
 
+  // Lê Section 0 (SaveBlock2) do slot ativo para extrair playerTrainerId e playerName
+  let playerTrainerId: number | undefined;
+  let playerName: string | undefined;
+  for (let s = 0; s < SECTORS_PER_SLOT; s++) {
+    const offset = activeBlock * SLOT_SIZE_BYTES + s * SECTOR_SIZE_BYTES;
+    if (offset + SECTOR_SIZE_BYTES > bytes.length) continue;
+    const view = new DataView(bytes.buffer, bytes.byteOffset + offset, SECTOR_SIZE_BYTES);
+    const sectionId = view.getUint16(0x0ff4, true);
+    const signature = view.getUint32(0x0ff8, true);
+    if (sectionId === RR41_SAVEBLOCK2_SECTOR_ID && signature === FIRERED_SECTOR_SIGNATURE) {
+      const tid = view.getUint32(RR41_SAVEBLOCK2_TRAINER_ID_OFFSET, true);
+      if (tid > 0) playerTrainerId = tid;
+      const name = decodeGen3Text(bytes, offset + RR41_SAVEBLOCK2_PLAYER_NAME_OFFSET, 8);
+      if (name) playerName = name;
+      break;
+    }
+  }
+
   if (party.length === 0) {
     return {
       ok: false,
       party: [],
       pcBox,
+      playerTrainerId,
+      playerName,
       activeSlot: bestSection.slot,
       saveIndex: bestSection.saveIndex,
       errorCode: 'EMPTY_PARTY',
@@ -607,6 +650,8 @@ export function parseRadRed41SaveBytes(bytes: Uint8Array): RadRed41SavParseResul
     ok: true,
     party,
     pcBox,
+    playerTrainerId,
+    playerName,
     activeSlot: bestSection.slot,
     saveIndex: bestSection.saveIndex,
   };

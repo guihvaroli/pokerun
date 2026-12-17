@@ -130,9 +130,9 @@ export function OneVsOneView({
           };
 
   return (
-    <div className="space-y-4">
-      {/* Seletor limpo do Time do Boss */}
-      <div className="space-y-1.5">
+    <div className="space-y-3">
+      {/* Seletor compacto do Time do Boss */}
+      <div className="space-y-1">
         <span
           className="text-[11px] font-bold tracking-wider uppercase"
           style={{ color: 'var(--text-muted)' }}
@@ -142,8 +142,8 @@ export function OneVsOneView({
         <div
           className={
             compactLayout
-              ? 'grid grid-cols-2 gap-2 sm:grid-cols-3'
-              : 'grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6'
+              ? 'grid grid-cols-2 gap-1.5 sm:grid-cols-3'
+              : 'grid grid-cols-2 gap-1.5 sm:grid-cols-3 lg:grid-cols-6'
           }
         >
           {boss.team.map((mon, idx) => {
@@ -153,7 +153,7 @@ export function OneVsOneView({
                 key={mon.id}
                 type="button"
                 onClick={() => onSelectBossIndex(idx)}
-                className="flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition"
+                className="flex items-center gap-2 rounded-lg border px-2 py-1.5 text-left transition"
                 style={{
                   backgroundColor: active
                     ? 'var(--accent-soft)'
@@ -169,7 +169,7 @@ export function OneVsOneView({
                 <SpriteImage
                   candidates={getPokemonSpriteCandidates(mon, true)}
                   alt={mon.species}
-                  size={38}
+                  size={32}
                   animateFallback
                 />
                 <div className="min-w-0 flex-1">
@@ -181,14 +181,14 @@ export function OneVsOneView({
                       {mon.species}
                     </span>
                     <span
-                      className="font-mono text-[11px] tabular-nums"
+                      className="font-mono text-[10px] tabular-nums"
                       style={{ color: 'var(--text-muted)' }}
                     >
                       Lv.{mon.level}
                     </span>
                   </div>
                   <p
-                    className="mt-0.5 truncate text-[11px]"
+                    className="truncate text-[10px]"
                     style={{ color: 'var(--text-secondary)' }}
                   >
                     {mon.item || mon.ability || '—'}
@@ -200,9 +200,9 @@ export function OneVsOneView({
         </div>
       </div>
 
-      {/* Comparador de Speed limpo */}
+      {/* Comparador de Speed compacto */}
       <div
-        className="flex flex-wrap items-center justify-between gap-3 rounded-lg border px-4 py-2.5"
+        className="flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-1.5"
         style={{
           backgroundColor: 'var(--bg-surface)',
           borderColor: 'var(--border-default)',

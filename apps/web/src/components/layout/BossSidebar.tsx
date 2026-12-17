@@ -278,95 +278,68 @@ export function BossSidebar({
           </select>
         </div>
 
-        {/* Filtros minimalistas com sublinhado */}
+        {/* Filtros minimalistas + mini-seletor inline do Inicial */}
         <div
-          className="mt-3 flex items-center gap-4 border-b text-xs"
+          className="mt-2.5 flex items-center justify-between gap-2 border-b text-xs"
           style={{ borderColor: 'var(--border-subtle)' }}
         >
-          {(
-            [
-              ['all', t('filterAll')],
-              ['pending', t('filterPending')],
-              ['defeated', t('filterDefeated')],
-            ] as const
-          ).map(([value, label]) => {
-            const active = filter === value;
-            return (
-              <button
-                key={value}
-                type="button"
-                onClick={() => setFilter(value)}
-                className="-mb-px border-b-2 pb-2 font-medium transition"
-                style={{
-                  borderColor: active ? 'var(--accent)' : 'transparent',
-                  color: active ? 'var(--text-primary)' : 'var(--text-muted)',
-                }}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
-      </div>
+          <div className="flex items-center gap-3">
+            {(
+              [
+                ['all', t('filterAll')],
+                ['pending', t('filterPending')],
+                ['defeated', t('filterDefeated')],
+              ] as const
+            ).map(([value, label]) => {
+              const active = filter === value;
+              return (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setFilter(value)}
+                  className="-mb-px border-b-2 pb-1.5 font-medium transition"
+                  style={{
+                    borderColor: active ? 'var(--accent)' : 'transparent',
+                    color: active ? 'var(--text-primary)' : 'var(--text-muted)',
+                  }}
+                >
+                  {label}
+                </button>
+              );
+            })}
+          </div>
 
-      {/* Retângulo tricolor de seleção do tipo do Inicial (acima da lista de bosses) */}
-      <div
-        className="border-b px-4 py-2.5"
-        style={{
-          backgroundColor: 'var(--bg-app)',
-          borderColor: 'var(--border-default)',
-        }}
-      >
-        <div className="mb-1.5 flex items-center justify-between text-[11px]">
-          <span
-            className="font-semibold"
-            style={{ color: 'var(--text-secondary)' }}
+          <div
+            className="mb-1 flex items-center gap-1"
+            title={t('starterTypeHeading')}
           >
-            {t('starterTypeHeading')}
-          </span>
-          <span style={{ color: 'var(--text-muted)' }}>
-            {playerStarter === 'fire'
-              ? t('starterFireSummary')
-              : playerStarter === 'water'
-                ? t('starterWaterSummary')
-                : playerStarter === 'grass'
-                  ? t('starterGrassSummary')
-                  : t('starterAllRivals')}
-          </span>
-        </div>
+            {STARTER_OPTIONS.map(({ type, titleKey, bg, iconColor, Icon }) => {
+              const title = t(titleKey);
+              const isSelected = playerStarter === type;
+              const isDimmed = playerStarter !== null && !isSelected;
 
-        <div className="grid h-9 grid-cols-3 overflow-hidden rounded-md">
-          {STARTER_OPTIONS.map(({ type, titleKey, bg, iconColor, Icon }) => {
-            const title = t(titleKey);
-            const isSelected = playerStarter === type;
-            const isDimmed = playerStarter !== null && !isSelected;
-
-            return (
-              <button
-                key={type}
-                type="button"
-                title={title}
-                aria-label={title}
-                aria-pressed={isSelected}
-                onClick={() => onSelectStarter(type)}
-                className={`flex items-center justify-center transition ${
-                  isDimmed ? 'opacity-35 hover:opacity-75' : 'opacity-100'
-                }`}
-                style={{
-                  backgroundColor: bg,
-                  color: iconColor,
-                  boxShadow: isSelected
-                    ? `inset 0 -3px 0 0 ${iconColor}`
-                    : 'none',
-                }}
-              >
-                <Icon
-                  className="h-[18px] w-[18px] stroke-[2.2]"
-                  style={{ fill: `${iconColor}33` }}
-                />
-              </button>
-            );
-          })}
+              return (
+                <button
+                  key={type}
+                  type="button"
+                  title={title}
+                  aria-label={title}
+                  aria-pressed={isSelected}
+                  onClick={() => onSelectStarter(type)}
+                  className={`flex h-5 w-5 items-center justify-center rounded transition ${
+                    isDimmed ? 'opacity-30 hover:opacity-75' : 'opacity-100'
+                  }`}
+                  style={{
+                    backgroundColor: bg,
+                    color: iconColor,
+                    boxShadow: isSelected ? `0 0 0 1.5px ${iconColor}` : 'none',
+                  }}
+                >
+                  <Icon className="h-3 w-3 stroke-[2.3]" />
+                </button>
+              );
+            })}
+          </div>
         </div>
       </div>
 

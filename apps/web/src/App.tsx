@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { ClipboardPaste, Skull, X } from 'lucide-react';
 import type { StarterType } from '@pokerun/shared';
 import { FieldControlsBar } from './components/calc/FieldControlsBar';
@@ -10,13 +10,30 @@ import {
 } from './components/calc/WorkspaceHeader';
 import { BossSidebar } from './components/layout/BossSidebar';
 import { LivePartyBar } from './components/layout/LivePartyBar';
-import { ImportPartyModal } from './components/modals/ImportPartyModal';
-import { ManageBossesModal } from './components/modals/ManageBossesModal';
-import { PcBoxModal } from './components/modals/PcBoxModal';
-import { RunSettingsModal } from './components/modals/RunSettingsModal';
-import { AboutLegalModal, type AboutLegalTab } from './components/modals/AboutLegalModal';
-import { NuzlockePage } from './components/nuzlocke/NuzlockePage';
-import { WebEmulatorPanel, type LiveRamTelemetry } from './components/emulator/WebEmulatorPanel';
+import type { AboutLegalTab } from './components/modals/AboutLegalModal';
+import type { LiveRamTelemetry } from './components/emulator/WebEmulatorPanel';
+
+const ImportPartyModal = lazy(() =>
+  import('./components/modals/ImportPartyModal').then((m) => ({ default: m.ImportPartyModal })),
+);
+const ManageBossesModal = lazy(() =>
+  import('./components/modals/ManageBossesModal').then((m) => ({ default: m.ManageBossesModal })),
+);
+const PcBoxModal = lazy(() =>
+  import('./components/modals/PcBoxModal').then((m) => ({ default: m.PcBoxModal })),
+);
+const RunSettingsModal = lazy(() =>
+  import('./components/modals/RunSettingsModal').then((m) => ({ default: m.RunSettingsModal })),
+);
+const AboutLegalModal = lazy(() =>
+  import('./components/modals/AboutLegalModal').then((m) => ({ default: m.AboutLegalModal })),
+);
+const NuzlockePage = lazy(() =>
+  import('./components/nuzlocke/NuzlockePage').then((m) => ({ default: m.NuzlockePage })),
+);
+const WebEmulatorPanel = lazy(() =>
+  import('./components/emulator/WebEmulatorPanel').then((m) => ({ default: m.WebEmulatorPanel })),
+);
 import { useBattleState } from './hooks/useBattleState';
 import { useBossProgress } from './hooks/useBossProgress';
 import { useNuzlockeTracker } from './hooks/useNuzlockeTracker';
@@ -69,6 +86,7 @@ export function App() {
     party,
     pcBox,
     source,
+    savePlayerIdentity,
     lastSyncAt,
     lastNote,
     applyShowdownParty,
@@ -81,7 +99,7 @@ export function App() {
     putBoxMonIntoParty,
     removeFromBox,
     clearBox,
-  } = usePartySync();
+  } = usePartySync(runSettings.minimalGrindingMode);
 
   const {
     bosses,
@@ -139,8 +157,15 @@ export function App() {
   const [aboutLegalTab, setAboutLegalTab] = useState<AboutLegalTab>('licenses');
   const [comingSoonRomName, setComingSoonRomName] = useState<string | null>(null);
   const [isWebEmuOpen, setIsWebEmuOpen] = useState(false);
+  const [isSidebarOpen, setIsSidebarOpen] = useState<boolean>(
+    () => typeof window === 'undefined' || window.innerWidth >= 1024,
+  );
   const [isNuzlockePageOpen, setIsNuzlockePageOpen] = useState(false);
   const [liveTelemetry, setLiveTelemetry] = useState<LiveRamTelemetry | null>(null);
+  const [emulatorStateEpoch, setEmulatorStateEpoch] = useState(0);
+  const handleEmulatorStateLoaded = useCallback(() => {
+    setEmulatorStateEpoch((n) => n + 1);
+  }, []);
 
   // Persiste o último boss selecionado em localStorage
   useEffect(() => {
@@ -206,6 +231,9 @@ export function App() {
     pcBox,
     liveTelemetry,
     activeBoss?.name,
+    source,
+    savePlayerIdentity,
+    emulatorStateEpoch,
   );
 
   useEffect(() => {
@@ -214,16 +242,10 @@ export function App() {
     }
   }, [runSettings.nuzlockeMode, isNuzlockePageOpen]);
 
-  // SEO dinâmico / título da aba
+  // Mantém o título limpo da aba do navegador como "PokeRun"
   useEffect(() => {
-    if (runSettings.nuzlockeMode && isNuzlockePageOpen) {
-      document.title = 'Nuzlocke Tracker — PokeRun';
-    } else if (activeBoss) {
-      document.title = `${activeBoss.name} (Cap ${activeBoss.levelCap}) — PokeRun`;
-    } else {
-      document.title = 'PokeRun — Live Calc & Nuzlocke Companion';
-    }
-  }, [runSettings.nuzlockeMode, isNuzlockePageOpen, activeBoss]);
+    document.title = 'PokeRun';
+  }, []);
 
   const nuzlockeStats = useMemo(() => {
     const vals = Object.values(nuzlockeEncounters);
@@ -306,38 +328,58 @@ export function App() {
         color: 'var(--text-primary)',
       }}
     >
-      {/* Painel esquerdo opcional: mGBA Web lado a lado (~2/5 da tela) */}
-      <WebEmulatorPanel
-        isOpen={isWebEmuOpen}
-        onClose={() => setIsWebEmuOpen(false)}
-        onSyncSaveBytes={applySavBytes}
-        onSyncRawRam={applyRawRamParty}
-        onLiveTelemetry={setLiveTelemetry}
-      />
+      {/* Painel esquerdo opcional: mGBA Web lado a lado (carregado sob demanda) */}
+      {isWebEmuOpen && (
+        <Suspense fallback={null}>
+          <WebEmulatorPanel
+            isOpen={isWebEmuOpen}
+            onClose={() => setIsWebEmuOpen(false)}
+            onSyncSaveBytes={applySavBytes}
+            onSyncRawRam={applyRawRamParty}
+            onLiveTelemetry={setLiveTelemetry}
+            onEmulatorStateLoaded={handleEmulatorStateLoaded}
+          />
+        </Suspense>
+      )}
 
-      {/* Área 1: Sidebar Esquerda (Progressão da Run) */}
-      <BossSidebar
-        bosses={visibleBosses}
-        selectedBossId={activeBoss?.id ?? ''}
-        defeatedIds={defeatedIds}
-        theme={theme}
-        playerStarter={playerStarter}
-        onSelectStarter={handleToggleStarter}
-        onToggleTheme={toggleTheme}
-        onSelectBoss={setSelectedBossId}
-        onToggleDefeated={toggleDefeated}
-        onOpenManageBosses={() => setIsManageBossesOpen(true)}
-        onSelectComingSoonRom={(romName) => {
-          setComingSoonRomName(romName);
-          setAboutLegalTab('support');
-          setIsAboutLegalOpen(true);
-        }}
-        onOpenAboutLegal={(tab) => {
-          setComingSoonRomName(null);
-          setAboutLegalTab(tab);
-          setIsAboutLegalOpen(true);
-        }}
-      />
+      {/* Área 1: Sidebar Esquerda (Progressão da Run) — colapsável e drawer em telas estreitas */}
+      {isSidebarOpen && (
+        <>
+          <div
+            className="fixed inset-0 z-30 bg-black/45 lg:hidden"
+            onClick={() => setIsSidebarOpen(false)}
+          />
+          <div className="fixed inset-y-0 left-0 z-40 h-full lg:static lg:z-auto">
+            <BossSidebar
+              bosses={visibleBosses}
+              selectedBossId={activeBoss?.id ?? ''}
+              defeatedIds={defeatedIds}
+              theme={theme}
+              playerStarter={playerStarter}
+              onSelectStarter={handleToggleStarter}
+              onToggleTheme={toggleTheme}
+              onSelectBoss={(id) => {
+                setSelectedBossId(id);
+                if (typeof window !== 'undefined' && window.innerWidth < 1024) {
+                  setIsSidebarOpen(false);
+                }
+              }}
+              onToggleDefeated={toggleDefeated}
+              onOpenManageBosses={() => setIsManageBossesOpen(true)}
+              onSelectComingSoonRom={(romName) => {
+                setComingSoonRomName(romName);
+                setAboutLegalTab('support');
+                setIsAboutLegalOpen(true);
+              }}
+              onOpenAboutLegal={(tab) => {
+                setComingSoonRomName(null);
+                setAboutLegalTab(tab);
+                setIsAboutLegalOpen(true);
+              }}
+            />
+          </div>
+        </>
+      )}
 
       {/* Coluna Direita: Área 2 (Live Party) + Área 3 (Calculadora) */}
       <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
@@ -350,14 +392,22 @@ export function App() {
           lastNote={lastNote}
           levelCap={activeBoss?.levelCap ?? 100}
           boxCount={pcBox.length}
+          isSidebarOpen={isSidebarOpen}
           isWebEmuOpen={isWebEmuOpen}
           nuzlockeEnabled={runSettings.nuzlockeMode}
           isNuzlockePageOpen={isNuzlockePageOpen}
+          onToggleSidebar={() => setIsSidebarOpen((v) => !v)}
           onOpenImportParty={() => setIsImportPartyOpen(true)}
           onOpenPcBox={() => setIsPcBoxOpen(true)}
           onOpenSettings={() => setIsSettingsOpen(true)}
           onToggleNuzlockePage={() => setIsNuzlockePageOpen((v) => !v)}
-          onToggleWebEmu={() => setIsWebEmuOpen((v) => !v)}
+          onToggleWebEmu={() => {
+            setIsWebEmuOpen((prev) => {
+              const next = !prev;
+              if (next) setIsSidebarOpen(false);
+              return next;
+            });
+          }}
           onUploadSav={applySavFile}
           onClearParty={clearParty}
         />
@@ -387,15 +437,17 @@ export function App() {
           )}
 
           {runSettings.nuzlockeMode && isNuzlockePageOpen ? (
-            <NuzlockePage
-              encounters={nuzlockeEncounters}
-              liveWildMon={liveTelemetry?.wildMon ?? null}
-              currentRoute={liveTelemetry?.currentRoute ?? null}
-              onSetEncounter={setRouteEncounter}
-              onRemoveEncounter={removeRouteEncounter}
-              onResetNuzlocke={resetNuzlocke}
-              onGenerateRunCard={handleGenerateRunCard}
-            />
+            <Suspense fallback={null}>
+              <NuzlockePage
+                encounters={nuzlockeEncounters}
+                liveWildMon={liveTelemetry?.wildMon ?? null}
+                currentRoute={liveTelemetry?.currentRoute ?? null}
+                onSetEncounter={setRouteEncounter}
+                onRemoveEncounter={removeRouteEncounter}
+                onResetNuzlocke={resetNuzlocke}
+                onGenerateRunCard={handleGenerateRunCard}
+              />
+            </Suspense>
           ) : activeBoss ? (
             <div className="mx-auto max-w-[1440px] space-y-5">
               <WorkspaceHeader
@@ -531,7 +583,7 @@ export function App() {
                               >
                                 {mon.ability || '—'} ·{' '}
                                 <strong style={{ color: 'var(--text-primary)' }}>
-                                  {mon.item || 'Sem item'}
+                                  {mon.item || t('noItem')}
                                 </strong>
                               </p>
                             </div>
@@ -569,58 +621,70 @@ export function App() {
         </main>
       </div>
 
-      {/* Modais */}
-      <ImportPartyModal
-        isOpen={isImportPartyOpen}
-        defaultLevel={activeBoss?.levelCap ?? 27}
-        onClose={() => setIsImportPartyOpen(false)}
-        onImport={applyShowdownParty}
-      />
+      {/* Modais (carregados sob demanda) */}
+      <Suspense fallback={null}>
+        {isImportPartyOpen && (
+          <ImportPartyModal
+            isOpen={isImportPartyOpen}
+            defaultLevel={activeBoss?.levelCap ?? 27}
+            onClose={() => setIsImportPartyOpen(false)}
+            onImport={applyShowdownParty}
+          />
+        )}
 
-      <PcBoxModal
-        isOpen={isPcBoxOpen}
-        pcBox={pcBox}
-        party={party}
-        selectedSlotIndex={selectedPlayerIdx}
-        defaultLevel={activeBoss?.levelCap ?? 27}
-        targetBossMon={activeBoss?.team[selectedBossMonIdx] ?? activeBoss?.team[0] ?? null}
-        field={field}
-        onClose={() => setIsPcBoxOpen(false)}
-        onSavePartyToBox={savePartyToBox}
-        onImportShowdownToBox={importShowdownToBox}
-        onPutIntoParty={putBoxMonIntoParty}
-        onRemoveFromBox={removeFromBox}
-        onClearBox={clearBox}
-      />
+        {isPcBoxOpen && (
+          <PcBoxModal
+            isOpen={isPcBoxOpen}
+            pcBox={pcBox}
+            party={party}
+            selectedSlotIndex={selectedPlayerIdx}
+            defaultLevel={activeBoss?.levelCap ?? 27}
+            targetBossMon={activeBoss?.team[selectedBossMonIdx] ?? activeBoss?.team[0] ?? null}
+            field={field}
+            onClose={() => setIsPcBoxOpen(false)}
+            onSavePartyToBox={savePartyToBox}
+            onImportShowdownToBox={importShowdownToBox}
+            onPutIntoParty={putBoxMonIntoParty}
+            onRemoveFromBox={removeFromBox}
+            onClearBox={clearBox}
+          />
+        )}
 
-      <RunSettingsModal
-        isOpen={isSettingsOpen}
-        settings={runSettings}
-        onClose={() => setIsSettingsOpen(false)}
-        onToggleHardcore={toggleHardcoreMode}
-        onToggleMgm={toggleMinimalGrindingMode}
-        onToggleNuzlocke={toggleNuzlockeMode}
-        onGenerateRunCard={handleGenerateRunCard}
-      />
+        {isSettingsOpen && (
+          <RunSettingsModal
+            isOpen={isSettingsOpen}
+            settings={runSettings}
+            onClose={() => setIsSettingsOpen(false)}
+            onToggleHardcore={toggleHardcoreMode}
+            onToggleMgm={toggleMinimalGrindingMode}
+            onToggleNuzlocke={toggleNuzlockeMode}
+            onGenerateRunCard={handleGenerateRunCard}
+          />
+        )}
 
-      <AboutLegalModal
-        isOpen={isAboutLegalOpen}
-        initialTab={aboutLegalTab}
-        focusRomName={comingSoonRomName}
-        onClose={() => setIsAboutLegalOpen(false)}
-      />
+        {isAboutLegalOpen && (
+          <AboutLegalModal
+            isOpen={isAboutLegalOpen}
+            initialTab={aboutLegalTab}
+            focusRomName={comingSoonRomName}
+            onClose={() => setIsAboutLegalOpen(false)}
+          />
+        )}
 
-      <ManageBossesModal
-        isOpen={isManageBossesOpen}
-        bosses={bosses}
-        seedIds={seedIds}
-        onClose={() => setIsManageBossesOpen(false)}
-        onUpsertBoss={upsertBoss}
-        onDeleteCustomBoss={deleteCustomBoss}
-        onExportJson={exportBossesJson}
-        onImportJson={importBossesJson}
-        onResetToSeed={resetCustomBosses}
-      />
+        {isManageBossesOpen && (
+          <ManageBossesModal
+            isOpen={isManageBossesOpen}
+            bosses={bosses}
+            seedIds={seedIds}
+            onClose={() => setIsManageBossesOpen(false)}
+            onUpsertBoss={upsertBoss}
+            onDeleteCustomBoss={deleteCustomBoss}
+            onExportJson={exportBossesJson}
+            onImportJson={importBossesJson}
+            onResetToSeed={resetCustomBosses}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }
