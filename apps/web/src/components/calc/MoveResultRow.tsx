@@ -1,13 +1,25 @@
 import type { MoveCalcSummary } from '../../engine/damageEngine';
+import { useI18n } from '../../i18n/I18nContext';
+import { getMoveTooltip, type DexDescriptionsBundle } from '../../utils/dexTooltips';
 import { getTypeDotColor } from '../../utils/typeColors';
+import { InfoTooltip } from '../common/InfoTooltip';
 
 interface MoveResultRowProps {
   move: MoveCalcSummary;
   perspective: 'offense' | 'threat';
+  dexBundle?: DexDescriptionsBundle | null;
+  onEnsureDexLoaded?: () => void;
 }
 
-export function MoveResultRow({ move, perspective }: MoveResultRowProps) {
+export function MoveResultRow({
+  move,
+  perspective,
+  dexBundle = null,
+  onEnsureDexLoaded,
+}: MoveResultRowProps) {
+  const { lang } = useI18n();
   const isStatus = move.category === 'Status';
+  const moveTip = getMoveTooltip(move.moveName, lang, dexBundle);
 
   const koStyle = (() => {
     if (isStatus || move.maxDamage === 0) {
@@ -78,12 +90,19 @@ export function MoveResultRow({ move, perspective }: MoveResultRowProps) {
             title={move.moveType}
             style={{ backgroundColor: getTypeDotColor(move.moveType) }}
           />
-          <span
-            className="truncate text-sm font-semibold"
-            style={{ color: 'var(--text-primary)' }}
+          <InfoTooltip
+            title={move.moveName}
+            subtitle={moveTip.metaLine}
+            description={moveTip.description}
+            onBeforeOpen={onEnsureDexLoaded}
           >
-            {move.moveName}
-          </span>
+            <span
+              className="truncate text-sm font-semibold"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {move.moveName}
+            </span>
+          </InfoTooltip>
           <span
             className="font-mono text-[11px]"
             style={{ color: 'var(--text-muted)' }}

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { ChevronDown, ChevronUp, Pencil, RotateCcw, SlidersHorizontal, Sparkles } from 'lucide-react';
 import type {
   BoostableStat,
@@ -8,8 +8,17 @@ import type {
 } from '@pokerun/shared';
 import type { MoveCalcSummary } from '../../engine/damageEngine';
 import { useI18n } from '../../i18n/I18nContext';
+import {
+  getAbilityTooltip,
+  getCachedDexDescriptions,
+  getItemTooltip,
+  getNatureTooltip,
+  loadDexDescriptions,
+  type DexDescriptionsBundle,
+} from '../../utils/dexTooltips';
 import { getPokemonSpriteCandidates } from '../../utils/sprites';
 import { getTypeDotColor, STATUS_COLORS } from '../../utils/typeColors';
+import { InfoTooltip } from '../common/InfoTooltip';
 import { SpriteImage } from '../common/SpriteImage';
 import { MoveResultRow } from './MoveResultRow';
 
@@ -105,9 +114,16 @@ export function PokemonFighterCard({
   onChangeMeta,
   onResetOverride,
 }: PokemonFighterCardProps) {
-  const { t } = useI18n();
+  const { lang, t } = useI18n();
   const [editingMeta, setEditingMeta] = useState(false);
   const [showTurnControls, setShowTurnControls] = useState(false);
+  const [dexBundle, setDexBundle] = useState<DexDescriptionsBundle | null>(() =>
+    getCachedDexDescriptions(),
+  );
+  const ensureDexLoaded = useCallback(() => {
+    if (dexBundle) return;
+    void loadDexDescriptions().then((b) => setDexBundle(b));
+  }, [dexBundle]);
   const itemDatalistId = `rr41-items-${side}-${mon.id}`;
   const hpPct =
     realMaxHp > 0
@@ -118,7 +134,7 @@ export function PokemonFighterCard({
 
   return (
     <section
-      className="flex flex-col overflow-hidden rounded-xl border"
+      className="flex flex-col rounded-xl border"
       style={{
         backgroundColor: 'var(--bg-surface)',
         borderColor: 'var(--border-strong)',
@@ -185,12 +201,37 @@ export function PokemonFighterCard({
                 </div>
               </div>
 
-              <p className="mt-1 text-xs" style={{ color: 'var(--text-secondary)' }}>
-                {mon.ability || t('noAbility')} ·{' '}
-                <strong style={{ color: 'var(--text-primary)' }}>
-                  {mon.item || t('noItem')}
-                </strong>{' '}
-                · {mon.nature}
+              <p className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5 text-xs" style={{ color: 'var(--text-secondary)' }}>
+                {mon.ability ? (
+                  <InfoTooltip
+                    title={mon.ability}
+                    description={getAbilityTooltip(mon.ability, lang, dexBundle)}
+                    onBeforeOpen={ensureDexLoaded}
+                  >
+                    {mon.ability}
+                  </InfoTooltip>
+                ) : (
+                  <span>{t('noAbility')}</span>
+                )}
+                <span>·</span>
+                {mon.item ? (
+                  <InfoTooltip
+                    title={mon.item}
+                    description={getItemTooltip(mon.item, lang, dexBundle)}
+                    onBeforeOpen={ensureDexLoaded}
+                  >
+                    <strong style={{ color: 'var(--text-primary)' }}>{mon.item}</strong>
+                  </InfoTooltip>
+                ) : (
+                  <strong style={{ color: 'var(--text-primary)' }}>{t('noItem')}</strong>
+                )}
+                <span>·</span>
+                <InfoTooltip
+                  title={mon.nature}
+                  description={getNatureTooltip(mon.nature, lang)}
+                >
+                  {mon.nature}
+                </InfoTooltip>
               </p>
             </div>
           </div>
@@ -377,6 +418,8 @@ export function PokemonFighterCard({
               <MoveResultRow
                 move={mv}
                 perspective={side === 'player' ? 'offense' : 'threat'}
+                dexBundle={dexBundle}
+                onEnsureDexLoaded={ensureDexLoaded}
               />
             </div>
           ))
